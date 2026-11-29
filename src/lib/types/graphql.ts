@@ -175,6 +175,12 @@ export interface GqlUnresolvedPlaceName {
   lastSeenAt: string;
   /** Up to 5, newest first. */
   signals: GqlUnresolvedPlaceNameSignal[];
+  /** The outcome of the row's newest place proposal; null when it has none.
+   *  Read only behind the `place_research` flag, so absent without it. */
+  researchOutcome?: GqlPlaceNameProposal["outcome"] | null;
+  /** Whether a place research Task of the row is PENDING or LEASED. Read
+   *  only behind the `place_research` flag. */
+  researchOpen?: boolean;
 }
 
 /** The typed result of one place research Task (clear-api

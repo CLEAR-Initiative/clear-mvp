@@ -3264,7 +3264,19 @@
           "failed": "Could not request research. Try again.",
           "read": "Could not read the research of this place name."
         },
-        "retry": "Try again"
+        "retry": "Try again",
+        "badge": {
+          "running": "Research running",
+          "found": "Researched: found",
+          "not_found": "Researched: not found",
+          "not_a_place": "Researched: not a place"
+        },
+        "filter": {
+          "label": "Research filter",
+          "all": "All",
+          "researched": "Researched",
+          "found": "Place found"
+        }
       }
     },
     "placesView": {
