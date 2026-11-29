@@ -287,3 +287,36 @@ describe("place research", () => {
   });
 });
 
+
+describe("the queue's research badge and filter", () => {
+  it("gives each row its badge: an open Task first, then the newest proposal's outcome", async () => {
+    const { placeResearchBadge } = await import("./place-names");
+    expect(placeResearchBadge({ researchOutcome: "found", researchOpen: false })).toBe("found");
+    expect(placeResearchBadge({ researchOutcome: "not_found", researchOpen: false })).toBe("not_found");
+    expect(placeResearchBadge({ researchOutcome: "not_a_place", researchOpen: false })).toBe("not_a_place");
+    expect(placeResearchBadge({ researchOutcome: null, researchOpen: true })).toBe("running");
+    expect(placeResearchBadge({ researchOutcome: "found", researchOpen: true })).toBe("running");
+    expect(placeResearchBadge({ researchOutcome: null, researchOpen: false })).toBeNull();
+    // A row read with the flag off has neither field.
+    expect(placeResearchBadge({})).toBeNull();
+  });
+
+  it("maps each list filter to clear-api's research filter", async () => {
+    const { PLACE_RESEARCH_FILTERS, placeResearchFilterArg } = await import("./place-names");
+    expect(PLACE_RESEARCH_FILTERS).toEqual(["all", "researched", "found"]);
+    expect(placeResearchFilterArg("all")).toBeNull();
+    expect(placeResearchFilterArg("researched")).toBe("ANY");
+    expect(placeResearchFilterArg("found")).toBe("FOUND");
+  });
+
+  it("has the badge and filter text in every locale", async () => {
+    for (const locale of ["en", "fr", "es", "ar"]) {
+      const messages = (await import(`../../messages/${locale}.json`)) as {
+        default: { inbox: { place: { research: { badge: Record<string, string>; filter: Record<string, string> } } } };
+      };
+      const { badge, filter } = messages.default.inbox.place.research;
+      expect(Object.keys(badge).sort()).toEqual(["found", "not_a_place", "not_found", "running"]);
+      expect(Object.keys(filter).sort()).toEqual(["all", "found", "label", "researched"]);
+    }
+  });
+});

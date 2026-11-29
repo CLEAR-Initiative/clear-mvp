@@ -10,7 +10,13 @@ import type {
   GqlUnresolvedPlaceName,
   PlaceAliasCountry,
 } from "~/lib/types/graphql";
-import { PLACE_ALIAS_SOURCES, PLACE_NAME_RESOLUTION_KINDS, aliasCountries } from "~/lib/place-names";
+import {
+  PLACE_ALIAS_SOURCES,
+  PLACE_NAME_RESOLUTION_KINDS,
+  PLACE_RESEARCH_FILTERS,
+  aliasCountries,
+  placeResearchFilterArg,
+} from "~/lib/place-names";
 
 /**
  * The unresolved place-name queue (clear-api ADR-0019): place names that
@@ -24,33 +30,52 @@ const QUEUE_PAGE_MAX = 200;
 /** Pages read at most: 2000 names. Beyond that the list says it is cut. */
 const QUEUE_PAGE_READS_MAX = 10;
 
+const QUEUE_ROW_FIELDS = `
+  id
+  nameNorm
+  nameAsWritten
+  nameAr
+  countryCode
+  stateLocationId
+  countryLocationId
+  stateLocation { id name level }
+  status
+  signalCount
+  firstSeenAt
+  lastSeenAt
+  signals(first: 5) {
+    signalId
+    nameAsWritten
+    reason
+    seenAt
+    relocatedAt
+    areaLocation { id name level }
+    signal { id title description publishedAt }
+  }
+`;
+
 const QUEUE_QUERY = `
   query UnresolvedPlaceNames($first: Int, $offset: Int) {
     unresolvedPlaceNames(status: OPEN, first: $first, offset: $offset) {
       totalCount
       hasMore
+      items { ${QUEUE_ROW_FIELDS} }
+    }
+  }
+`;
+
+// A second document: clear-api rejects a document with an argument or a
+// field it does not have, and the research filter and fields are newer than
+// the queue. Only a reader with the `place_research` flag sends it.
+const QUEUE_WITH_RESEARCH_QUERY = `
+  query UnresolvedPlaceNamesWithResearch($first: Int, $offset: Int, $research: UnresolvedPlaceNameResearchFilter) {
+    unresolvedPlaceNames(status: OPEN, research: $research, first: $first, offset: $offset) {
+      totalCount
+      hasMore
       items {
-        id
-        nameNorm
-        nameAsWritten
-        nameAr
-        countryCode
-        stateLocationId
-        countryLocationId
-        stateLocation { id name level }
-        status
-        signalCount
-        firstSeenAt
-        lastSeenAt
-        signals(first: 5) {
-          signalId
-          nameAsWritten
-          reason
-          seenAt
-          relocatedAt
-          areaLocation { id name level }
-          signal { id title description publishedAt }
-        }
+        ${QUEUE_ROW_FIELDS}
+        researchOutcome
+        researchOpen
       }
     }
   }
@@ -236,33 +261,53 @@ export const placeNamesRouter = createTRPCRouter({
    * Every page is read (clear-api gives 200 a page), so search and the list
    * reach a name below the first page. `totalCount` is clear-api's count:
    * larger than `items` only past the read limit, and the Inbox then says
-   * the list is cut. */
-  queue: protectedProcedure.query(async ({ ctx }): Promise<{ items: GqlUnresolvedPlaceName[]; totalCount: number }> => {
-    try {
-      const items: GqlUnresolvedPlaceName[] = [];
-      // A row recorded mid-read shifts the pages, so one can come back twice.
-      const seen = new Set<string>();
-      let totalCount = 0;
-      for (let read = 0; read < QUEUE_PAGE_READS_MAX; read++) {
-        const data = await graphqlFetch<{
-          unresolvedPlaceNames: { items: GqlUnresolvedPlaceName[]; totalCount: number; hasMore: boolean };
-        }>(QUEUE_QUERY, { first: QUEUE_PAGE_MAX, offset: read * QUEUE_PAGE_MAX }, cookieHeaders(ctx));
-        const page = data.unresolvedPlaceNames;
-        totalCount = page?.totalCount ?? 0;
-        for (const row of page?.items ?? []) {
-          if (!seen.has(row.id)) {
-            seen.add(row.id);
-            items.push(row);
+   * the list is cut.
+   *
+   * With `research` (the `place_research` flag is on) each row also carries
+   * its research badge fields, and clear-api keeps only the rows of the
+   * filter. clear-api filters, not the browser: the count is then the count
+   * of the filter, and a researched row below the read limit is still
+   * listed. The order of the list is the same with every filter. */
+  queue: protectedProcedure
+    .input(z.object({ research: z.enum(PLACE_RESEARCH_FILTERS) }).optional())
+    .query(async ({ ctx, input }): Promise<{ items: GqlUnresolvedPlaceName[]; totalCount: number }> => {
+      const readAll = async (document: string, extra: Record<string, unknown>) => {
+        const items: GqlUnresolvedPlaceName[] = [];
+        // A row recorded mid-read shifts the pages, so one can come back twice.
+        const seen = new Set<string>();
+        let totalCount = 0;
+        for (let read = 0; read < QUEUE_PAGE_READS_MAX; read++) {
+          const data = await graphqlFetch<{
+            unresolvedPlaceNames: { items: GqlUnresolvedPlaceName[]; totalCount: number; hasMore: boolean };
+          }>(document, { first: QUEUE_PAGE_MAX, offset: read * QUEUE_PAGE_MAX, ...extra }, cookieHeaders(ctx));
+          const page = data.unresolvedPlaceNames;
+          totalCount = page?.totalCount ?? 0;
+          for (const row of page?.items ?? []) {
+            if (!seen.has(row.id)) {
+              seen.add(row.id);
+              items.push(row);
+            }
           }
+          if (!page?.hasMore || (page.items ?? []).length === 0) break;
         }
-        if (!page?.hasMore || (page.items ?? []).length === 0) break;
+        return { items, totalCount: Math.max(totalCount, items.length) };
+      };
+      try {
+        if (!input) return await readAll(QUEUE_QUERY, {});
+        const research = placeResearchFilterArg(input.research);
+        try {
+          return await readAll(QUEUE_WITH_RESEARCH_QUERY, research ? { research } : {});
+        } catch (err) {
+          if (!isGraphqlSchemaUnavailable(err)) throw err;
+          // A clear-api without the research fields: no row is researched
+          // there. Every row still lists, with no badge.
+          return research ? { items: [], totalCount: 0 } : await readAll(QUEUE_QUERY, {});
+        }
+      } catch (err) {
+        if (isGraphqlSchemaUnavailable(err)) return { items: [], totalCount: 0 };
+        toTrpcError(err);
       }
-      return { items, totalCount: Math.max(totalCount, items.length) };
-    } catch (err) {
-      if (isGraphqlSchemaUnavailable(err)) return { items: [], totalCount: 0 };
-      toTrpcError(err);
-    }
-  }),
+    }),
 
   /** How many open rows wait for the reader, for the nav badge. */
   queueCount: protectedProcedure.query(async ({ ctx }): Promise<{ count: number }> => {

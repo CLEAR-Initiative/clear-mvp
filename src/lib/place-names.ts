@@ -70,6 +70,32 @@ export function placeResearchIsOpen(research: GqlPlaceNameResearch | null | unde
   return research?.taskStatus === "PENDING" || research?.taskStatus === "LEASED";
 }
 
+/** How the queue list is filtered by place research: every row, the rows
+ *  with a place proposal, or the rows whose newest proposal is `found`. */
+export const PLACE_RESEARCH_FILTERS = ["all", "researched", "found"] as const;
+export type PlaceResearchFilter = (typeof PLACE_RESEARCH_FILTERS)[number];
+
+/** clear-api's `UnresolvedPlaceNameResearchFilter` for a list filter. Null:
+ *  no filter. clear-api filters, so its count is the count of the filter. */
+export function placeResearchFilterArg(filter: PlaceResearchFilter): "ANY" | "FOUND" | null {
+  if (filter === "researched") return "ANY";
+  if (filter === "found") return "FOUND";
+  return null;
+}
+
+/** What the badge of a queue row says. */
+export type PlaceResearchBadge = "running" | "found" | "not_found" | "not_a_place";
+
+/** The badge of a queue row, or null for a row with no research. An open
+ *  Task comes first, as in the pane: a new result is on its way. A row read
+ *  without the research fields (flag off) has no badge. */
+export function placeResearchBadge(
+  row: Pick<GqlUnresolvedPlaceName, "researchOutcome" | "researchOpen">,
+): PlaceResearchBadge | null {
+  if (row.researchOpen) return "running";
+  return row.researchOutcome ?? null;
+}
+
 /** The list and map key of a researched suggestion. */
 export function proposalKey(proposal: Pick<GqlPlaceNameProposal, "id">): string {
   return `r:${proposal.id}`;

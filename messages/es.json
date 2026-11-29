@@ -3264,7 +3264,19 @@
           "failed": "No se pudo solicitar la investigación. Inténtelo de nuevo.",
           "read": "No se pudo leer la investigación de este nombre de lugar."
         },
-        "retry": "Reintentar"
+        "retry": "Reintentar",
+        "badge": {
+          "running": "Investigación en curso",
+          "found": "Investigado: encontrado",
+          "not_found": "Investigado: no encontrado",
+          "not_a_place": "Investigado: no es un lugar"
+        },
+        "filter": {
+          "label": "Filtro de investigación",
+          "all": "Todos",
+          "researched": "Investigados",
+          "found": "Lugar encontrado"
+        }
       }
     },
     "placesView": {

@@ -91,13 +91,19 @@ const researchRefetch = vi.fn();
 let researchReadError = false;
 const researchSetData = vi.fn();
 const researchInvalidate = vi.fn();
+const queueInvalidate = vi.fn();
 const requestResearchMutate = vi.fn();
 let requestResearchError: { message: string; data?: { code?: string } } | null = null;
 const suggestionsInput = vi.fn();
 const outlineIds = vi.fn();
 vi.mock("~/trpc/react", () => ({
   api: {
-    useUtils: () => ({ placeNames: { research: { setData: researchSetData, invalidate: researchInvalidate } } }),
+    useUtils: () => ({
+      placeNames: {
+        research: { setData: researchSetData, invalidate: researchInvalidate },
+        queue: { invalidate: queueInvalidate },
+      },
+    }),
     useQueries: (build: (q: unknown) => unknown[]) => {
       const q = { locations: { getById: (input: { id: string }) => input.id } };
       const ids = build(q) as string[];
@@ -629,6 +635,8 @@ describe("PlaceNamePane", () => {
       expect(input).toEqual({ id: "pn-1" });
       expect(update(null)).toMatchObject({ taskStatus: "PENDING", latestTask: { id: "task-9", status: "PENDING" }, proposal: null });
       expect(researchInvalidate).toHaveBeenCalledWith({ id: "pn-1" });
+      // The row's badge in the list follows.
+      expect(queueInvalidate).toHaveBeenCalled();
       // Never the name.
       expect(track).toHaveBeenCalledWith("place_name.research_requested", { again: "false" });
     });

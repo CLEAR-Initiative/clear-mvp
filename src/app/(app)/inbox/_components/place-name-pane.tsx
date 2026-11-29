@@ -178,6 +178,8 @@ export function PlaceNamePane({
             proposal: previous?.proposal ?? null,
           }));
           void utils.placeNames.research.invalidate({ id: row.id });
+          // The row's badge in the list says "Research running".
+          void utils.placeNames.queue.invalidate();
         },
         onError: (err) => {
           const code = err.data?.code;

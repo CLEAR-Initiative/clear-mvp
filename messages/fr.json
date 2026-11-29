@@ -3264,7 +3264,19 @@
           "failed": "Impossible de demander la recherche. Réessayez.",
           "read": "Impossible de lire la recherche pour ce nom de lieu."
         },
-        "retry": "Réessayer"
+        "retry": "Réessayer",
+        "badge": {
+          "running": "Recherche en cours",
+          "found": "Recherché : trouvé",
+          "not_found": "Recherché : non trouvé",
+          "not_a_place": "Recherché : pas un lieu"
+        },
+        "filter": {
+          "label": "Filtre de recherche",
+          "all": "Tous",
+          "researched": "Recherchés",
+          "found": "Lieu trouvé"
+        }
       }
     },
     "placesView": {
