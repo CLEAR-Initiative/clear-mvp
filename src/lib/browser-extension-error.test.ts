@@ -53,6 +53,17 @@ describe("isBrowserExtensionError", () => {
     ).toBe(false);
   });
 
+  it("keeps an app frame whose path merely contains an extension URL", () => {
+    expect(
+      isBrowserExtensionError(withFrames("https://app.clearinitiative.io/debug/chrome-extension://abc/content.js")),
+    ).toBe(false);
+  });
+
+  it("keeps an error with a frame that has no URL", () => {
+    expect(isBrowserExtensionError(withFrames("chrome-extension://abc/content.js", ""))).toBe(false);
+    expect(isBrowserExtensionError(withFrames("chrome-extension://abc/content.js", "   "))).toBe(false);
+  });
+
   it("keeps an ordinary app error", () => {
     expect(isBrowserExtensionError(withFrames("https://app.clearinitiative.io/_next/static/chunks/main.js"))).toBe(false);
     expect(isBrowserExtensionError({ type: undefined, message: "plain message" })).toBe(false);

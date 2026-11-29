@@ -12,8 +12,14 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
 /** URL schemes that only extension code runs from. */
-const EXTENSION_URL =
-  /\b(?:chrome-extension|moz-extension|safari-extension|safari-web-extension|ms-browser-extension):\/\//i;
+const EXTENSION_SCHEMES =
+  "(?:chrome-extension|moz-extension|safari-extension|safari-web-extension|ms-browser-extension):\\/\\/";
+
+/** A frame URL that is extension code. Anchored, so an app path that merely contains one doesn't match. */
+const EXTENSION_FRAME_URL = new RegExp(`^${EXTENSION_SCHEMES}`, "i");
+
+/** An extension URL anywhere in a stack string, where it follows the error message. */
+const EXTENSION_URL_IN_TEXT = new RegExp(`\\b${EXTENSION_SCHEMES}`, "i");
 
 type StackFrame = { filename?: string; abs_path?: string };
 
@@ -32,21 +38,22 @@ function framesOf(event: ErrorEvent): StackFrame[] {
  *   names the extension URL.
  *
  * An event with any frame from our own code is kept, even if an extension
- * frame is also on the stack.
+ * frame is also on the stack. So is an event with a frame that has no URL:
+ * we can't tell where it came from, so we keep the error.
  */
 export function isBrowserExtensionError(event: ErrorEvent): boolean {
   const frames = framesOf(event);
   if (frames.length > 0) {
-    const urls = frames
-      .map((frame) => frame.filename ?? frame.abs_path)
-      .filter((url): url is string => typeof url === "string" && url.length > 0);
-    return urls.length > 0 && urls.every((url) => EXTENSION_URL.test(url));
+    return frames.every((frame) => {
+      const url = (frame.filename ?? frame.abs_path ?? "").trim();
+      return url.length > 0 && EXTENSION_FRAME_URL.test(url);
+    });
   }
 
   const serialized = event.extra?.__serialized__;
   if (serialized && typeof serialized === "object") {
     const { stack } = serialized as { stack?: unknown };
-    if (typeof stack === "string" && EXTENSION_URL.test(stack)) return true;
+    if (typeof stack === "string" && EXTENSION_URL_IN_TEXT.test(stack)) return true;
   }
   return false;
 }
