@@ -1,0 +1,25 @@
+# Code owners for the protected paths (T3) in the CLEAR Engineering Release Standards, §2 and §2A.
+# A PR that touches a path below needs an approval from one of its owners on the PR's latest commit.
+# bot-greptile-automerge.yml enforces this: it does not merge a PR until an owner has approved.
+# A path not listed here has no owner and follows the normal tier rules.
+# The last matching line wins. Owners agreed by James on 2026-11-30.
+# clear-mvp holds no data model of its own: the schema is owned in clear-api.
+
+# Auth and permissions
+/src/middleware.ts                 @positonic
+/src/lib/auth-client.ts            @positonic
+/src/app/api/auth/                 @positonic
+/src/server/api/routers/auth.ts    @positonic
+
+# Deployment config and the review system (workflows, reviewer config, this file)
+/Dockerfile                        @positonic @Prajjawalk
+/docker-compose*.yml               @positonic @Prajjawalk
+/next.config.js                    @positonic @Prajjawalk
+/.coderabbit.yaml                  @positonic @Prajjawalk
+/.github/                          @positonic @Prajjawalk
+
+# Agent instructions
+/AGENTS.md                         @positonic
+/CLAUDE.md                         @positonic
+/.claude/                          @positonic
+/.agents/                          @positonic
