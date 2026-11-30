@@ -20,10 +20,16 @@ export async function fetchAllPages<T extends { id: string }>(fetchPage: FetchPa
 
   const pages: T[][] = new Array<T[]>(offsets.length);
   let next = 0;
+  let failed = false;
   const worker = async () => {
-    while (next < offsets.length) {
+    while (!failed && next < offsets.length) {
       const index = next++;
-      pages[index] = (await fetchPage(offsets[index]!, API_PAGE_MAX)).items;
+      try {
+        pages[index] = (await fetchPage(offsets[index]!, API_PAGE_MAX)).items;
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, offsets.length) }, worker));

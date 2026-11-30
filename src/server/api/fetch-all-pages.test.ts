@@ -39,6 +39,20 @@ describe("fetchAllPages", () => {
     expect(result.map((r) => r.id)).toEqual(all.map((r) => r.id));
   });
 
+  it("starts no new requests after a page fails", async () => {
+    const all = rows(2000);
+    let calls = 0;
+    const fetchPage = async (offset: number, limit: number) => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 1));
+      if (offset === API_PAGE_MAX) throw new Error("page failed");
+      return { items: all.slice(offset, offset + limit), totalCount: all.length };
+    };
+    await expect(fetchAllPages(fetchPage)).rejects.toThrow("page failed");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls).toBe(7);
+  });
+
   it("keeps at most 6 requests in flight", async () => {
     const server = cappedServer(rows(2000));
     const result = await fetchAllPages(server.fetchPage);
