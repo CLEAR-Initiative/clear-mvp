@@ -65,6 +65,27 @@ describe("parseCycleUpdates", () => {
     expect(parsed[0]!.items.map((i) => i.href)).toEqual([null, null, null, null, "/map?x=1"]);
   });
 
+  it("rejects links a browser would read as another origin", () => {
+    const hrefs = ["/\t/outside.example", "/\\outside.example", "/\n/outside.example", "/%2F/ok", "/detection#x"];
+    const parsed = parseCycleUpdates([
+      { ...DOC, items: hrefs.map((href, n) => ({ _key: String(n), title: `Item ${n}`, href })) },
+    ]);
+    expect(parsed[0]!.items.map((i) => i.href)).toEqual([null, null, null, "/%2F/ok", "/detection#x"]);
+  });
+
+  it("drops documents with a malformed end date, and a start date that is malformed or after the end", () => {
+    const parsed = parseCycleUpdates([
+      { ...DOC, _id: "bad-end", endsOn: "14 Nov 2026" },
+      { ...DOC, _id: "impossible-end", endsOn: "2026-02-30" },
+      { ...DOC, _id: "reversed", startsOn: "2026-11-20" },
+      { ...DOC, _id: "bad-start", startsOn: "soon", endsOn: "2026-10-01" },
+    ]);
+    expect(parsed.map((u) => [u.id, u.startsOn])).toEqual([
+      ["reversed", null],
+      ["bad-start", null],
+    ]);
+  });
+
   it("keeps only Sanity CDN images", () => {
     const parsed = parseCycleUpdates([
       { ...DOC, items: [{ _key: "a", title: "A", imageUrl: "https://tracker.example/pixel.png" }] },
