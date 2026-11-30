@@ -4799,6 +4799,8 @@
         "allCrisisTypes": "Tous les types de crise",
         "crisisTypeLabel": "Type de crise",
         "removeFilter": "Retirer {name}",
+        "selectedCount": "{count} sélectionnés",
+        "clearCrisisTypes": "Effacer les types de crise",
         "signalsNote": "Les signaux ne peuvent pas encore être filtrés par type de crise.",
         "noOptions": "Aucune option",
         "optionSelected": "sélectionné",

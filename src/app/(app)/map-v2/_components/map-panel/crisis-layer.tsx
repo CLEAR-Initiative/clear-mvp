@@ -54,7 +54,6 @@ export function CrisisLayer({
         })
       : []),
   ]);
-  const pills = filterPills(picked, hierarchy).map((pill) => ({ value: pill.value, label: sentenceCase(pill.name) }));
   const isKey = (value: string) => parseCrisisTypeKey(value) !== null;
   const withoutKey = (value: string) => picked.filter((key) => key !== value);
   const changeFilters = (next: string[]) => {
@@ -70,7 +69,23 @@ export function CrisisLayer({
     if (category) changeFilters(toggleCategory(picked, category));
   };
   const remove = (value: string) => changeFilters(isKey(value) ? withoutKey(value) : removeCategory(picked, value));
-  const removeLabel = (name: string) => t("panel.crisisLayer.removeFilter", { name });
+  const valuePills = filterPills(picked, hierarchy).map((pill) => ({
+    key: pill.value,
+    label: sentenceCase(pill.name),
+    removeLabel: t("panel.crisisLayer.removeFilter", { name: sentenceCase(pill.name) }),
+    onRemove: () => remove(pill.value),
+  }));
+  const pills =
+    valuePills.length >= 3
+      ? [
+          {
+            key: "collapsed",
+            label: t("panel.crisisLayer.selectedCount", { count: valuePills.length }),
+            removeLabel: t("panel.crisisLayer.clearCrisisTypes"),
+            onRemove: () => changeFilters([]),
+          },
+        ]
+      : valuePills;
 
   const changeLevel = (kind: DetectionKind | null) => {
     setLevel(kind);
@@ -150,14 +165,12 @@ export function CrisisLayer({
         <FilterSelect
           label={t("panel.crisisLayer.crisisTypeLabel")}
           placeholder={t("panel.crisisLayer.allCrisisTypes")}
-          removeLabel={removeLabel}
           emptyLabel={t("panel.crisisLayer.noOptions")}
           selectedLabel={t("panel.crisisLayer.optionSelected")}
           partlySelectedLabel={t("panel.crisisLayer.optionPartlySelected")}
           options={options}
           pills={pills}
           onToggle={toggle}
-          onRemove={remove}
           disabled={filtersDisabled}
           describedBy={filtersOff ? noteId : undefined}
         />

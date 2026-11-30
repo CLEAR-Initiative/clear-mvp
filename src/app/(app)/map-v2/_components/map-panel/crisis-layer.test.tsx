@@ -251,6 +251,23 @@ describe("CrisisLayer", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" })).toHaveFocus());
   });
 
+  it("collapses three pills into one that clears the whole filter", async () => {
+    const { lastParams } = renderSection({
+      layers: JSON.stringify([layer("events")]),
+      crisisType: "conflict::riots,natural hazard::flood,famine::famine",
+    });
+
+    expect(screen.getByText("panel.crisisLayer.selectedCount")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "panel.crisisLayer.removeFilter" })).not.toBeInTheDocument();
+
+    const clear = screen.getByRole("button", { name: "panel.crisisLayer.clearCrisisTypes" });
+    clear.focus();
+    fireEvent.click(clear);
+
+    await waitFor(() => expect(lastParams()?.has("crisisType")).toBe(false));
+    expect(screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" })).toHaveFocus();
+  });
+
   it("announces the highlighted option on the trigger", async () => {
     renderSection({ layers: JSON.stringify([layer("events")]) });
     const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" });

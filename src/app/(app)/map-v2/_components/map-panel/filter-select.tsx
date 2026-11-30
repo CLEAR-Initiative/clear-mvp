@@ -9,19 +9,17 @@ import dropdownClasses from "./panel-dropdown.module.css";
 import { panelDropdownProps } from "./panel-dropdown";
 
 export type FilterOption = { value: string; label: string; state: CategoryState; indent: boolean };
-export type FilterPillView = { value: string; label: string };
+export type FilterPillView = { key: string; label: string; removeLabel: string; onRemove: () => void };
 
 type FilterSelectProps = {
   label: string;
   placeholder: string;
-  removeLabel: (name: string) => string;
   emptyLabel: string;
   selectedLabel: string;
   partlySelectedLabel: string;
   options: FilterOption[];
   pills: FilterPillView[];
   onToggle: (value: string) => void;
-  onRemove: (value: string) => void;
   disabled?: boolean;
   describedBy?: string;
 };
@@ -29,14 +27,12 @@ type FilterSelectProps = {
 export function FilterSelect({
   label,
   placeholder,
-  removeLabel,
   emptyLabel,
   selectedLabel,
   partlySelectedLabel,
   options,
   pills,
   onToggle,
-  onRemove,
   disabled = false,
   describedBy,
 }: FilterSelectProps) {
@@ -59,16 +55,16 @@ export function FilterSelect({
         >
           <IconFilter size={20} stroke={1.5} aria-hidden className={classes.icon} />
           {pills.map((pill) => (
-            <span key={pill.value} className={classes.pill}>
+            <span key={pill.key} className={classes.pill}>
               <span className={classes.pillLabel}>{pill.label}</span>
               <UnstyledButton
                 className={classes.pillClear}
-                aria-label={removeLabel(pill.label)}
+                aria-label={pill.removeLabel}
                 disabled={disabled}
                 onClick={(event) => {
                   event.stopPropagation();
                   combobox.closeDropdown();
-                  onRemove(pill.value);
+                  pill.onRemove();
                   triggerRef.current?.focus();
                 }}
               >
