@@ -442,7 +442,8 @@ _Avoid_: "disaster type" for this level (that also names the specific type below
 **Map panel**:
 The panel on `/map-v2` that sits next to the app nav and floats over the map, on screens
 992px or wider. With nothing selected it shows the place header, where the user picks the
-**Map place**, above the Crisis layer section, where the user picks the **Detection level**. With a **Map selection** it shows the **Stack list** or the
+**Map place**, above the Crisis layer section, where the user picks the **Detection level**
+and filters it by **Crisis category** and **Crisis type**. With a **Map selection** it shows the **Stack list** or the
 detail (**Signal detail**, **Event detail**) of that selection.
 A signal, event or alert without a title reads "Untitled signal" or "Untitled event" (an
 alert reads as its event) everywhere in the panel: not its type, description or id. The type
