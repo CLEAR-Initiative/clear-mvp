@@ -42,11 +42,34 @@ function text(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
-/** Same rule as the `href` validation in clear-website studio/schemaTypes/documents/cycle-update.ts. */
+const CHECK_ORIGIN = "https://clear-app.invalid";
+
+/**
+ * An in-app path, or null. Backslashes and control characters are rejected
+ * outright (browsers strip or rewrite them, e.g. "/\t/evil.example" becomes
+ * "//evil.example"); the rest must resolve to the app's own origin.
+ * The Studio's `href` validation in clear-website
+ * studio/schemaTypes/documents/cycle-update.ts mirrors this rule.
+ */
 function inAppHref(value: unknown): string | null {
   const href = text(value);
-  if (!href || !href.startsWith("/") || href.startsWith("//")) return null;
-  return href;
+  if (!href || !href.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(href)) return null;
+  try {
+    const url = new URL(href, CHECK_ORIGIN);
+    // Normalising can turn "/a/..//x" into "//x", which names another host.
+    if (url.origin !== CHECK_ORIGIN || url.pathname.startsWith("//")) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+/** A real calendar day as "YYYY-MM-DD", or null. */
+function calendarDay(value: unknown): string | null {
+  const day = text(value);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const date = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day) ? day : null;
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -74,13 +97,14 @@ function parseDoc(raw: unknown): CycleUpdate | null {
   const doc = record(raw);
   const id = text(doc?._id);
   const title = text(doc?.title);
-  const endsOn = text(doc?.endsOn);
+  const endsOn = calendarDay(doc?.endsOn);
   if (!doc || !id || !title || !endsOn) return null;
+  const startsOn = calendarDay(doc.startsOn);
   const items = Array.isArray(doc.items) ? doc.items : [];
   return {
     id,
     title,
-    startsOn: text(doc.startsOn),
+    startsOn: startsOn && startsOn <= endsOn ? startsOn : null,
     endsOn,
     intro: text(doc.intro),
     items: items.map(parseItem).filter((i): i is CycleUpdateItem => i !== null),
