@@ -56,7 +56,9 @@ function inAppHref(value: unknown): string | null {
   if (!href || !href.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(href)) return null;
   try {
     const url = new URL(href, CHECK_ORIGIN);
-    return url.origin === CHECK_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : null;
+    // Normalising can turn "/a/..//x" into "//x", which names another host.
+    if (url.origin !== CHECK_ORIGIN || url.pathname.startsWith("//")) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;
   }

@@ -66,11 +66,11 @@ describe("parseCycleUpdates", () => {
   });
 
   it("rejects links a browser would read as another origin", () => {
-    const hrefs = ["/\t/outside.example", "/\\outside.example", "/\n/outside.example", "/%2F/ok", "/detection#x"];
+    const hrefs = ["/\t/outside.example", "/\\outside.example", "/\n/outside.example", "/%2F/ok", "/detection#x", "/a/..//outside.example"];
     const parsed = parseCycleUpdates([
       { ...DOC, items: hrefs.map((href, n) => ({ _key: String(n), title: `Item ${n}`, href })) },
     ]);
-    expect(parsed[0]!.items.map((i) => i.href)).toEqual([null, null, null, "/%2F/ok", "/detection#x"]);
+    expect(parsed[0]!.items.map((i) => i.href)).toEqual([null, null, null, "/%2F/ok", "/detection#x", null]);
   });
 
   it("drops documents with a malformed end date, and a start date that is malformed or after the end", () => {
