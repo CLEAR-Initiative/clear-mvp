@@ -42,6 +42,7 @@ function text(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
+/** Same rule as the `href` validation in clear-website studio/schemaTypes/documents/cycle-update.ts. */
 function inAppHref(value: unknown): string | null {
   const href = text(value);
   if (!href || !href.startsWith("/") || href.startsWith("//")) return null;
