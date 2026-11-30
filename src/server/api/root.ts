@@ -24,6 +24,7 @@ import { invitationsRouter } from "~/server/api/routers/invitations";
 import { subscriptionsRouter } from "~/server/api/routers/subscriptions";
 import { tasksRouter } from "~/server/api/routers/tasks";
 import { notificationsRouter } from "~/server/api/routers/notifications";
+import { whatsNewRouter } from "~/server/api/routers/whatsNew";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 export const appRouter = createTRPCRouter({
@@ -49,6 +50,7 @@ export const appRouter = createTRPCRouter({
   situationAnalysis: situationAnalysisRouter,
   crises: crisesRouter,
   teams: teamsRouter,
+  whatsNew: whatsNewRouter,
   featureFlags: featureFlagsRouter,
   subscriptions: subscriptionsRouter,
   tasks: tasksRouter,

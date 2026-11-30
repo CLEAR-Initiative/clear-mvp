@@ -2255,7 +2255,8 @@
     "country": {
       "label": "País",
       "placeholder": "Elige un país"
-    }
+    },
+    "whatsNew": "Novedades"
   },
   "noAccess": {
     "title": "En espera de acceso",
@@ -4931,5 +4932,12 @@
       "low": "Baja",
       "high": "Alta"
     }
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "subtitle": "Lo que cambió en CLEAR en cada ciclo de desarrollo.",
+    "empty": "Todavía no hay novedades. La primera aparecerá aquí al final del ciclo actual.",
+    "error": "No se pudieron cargar las novedades. Inténtelo de nuevo en un momento.",
+    "openInApp": "Abrir en CLEAR"
   }
 }

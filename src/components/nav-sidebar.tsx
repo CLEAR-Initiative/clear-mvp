@@ -22,6 +22,7 @@ import {
   IconDoorExit,
   IconShieldCog,
   IconSpeakerphone,
+  IconSparkles,
   IconChevronLeft,
   IconChevronRight,
   IconMenu2,
@@ -452,6 +453,29 @@ export function NavSidebar({
           <NotificationsBell variant="drawer" onNavigate={closeMobile} />
 
           <UnstyledButton
+            component={Link}
+            href="/whats-new"
+            onClick={closeMobile}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: spacingPx[3],
+              padding: spacingPx[3],
+              width: "100%",
+              borderRadius: 6,
+              color: colors.textSecondary,
+              marginBottom: spacingPx[1],
+              background: "transparent",
+              minHeight: 44,
+              textDecoration: "none",
+            }}
+            className="hover:bg-[var(--color-bg-muted)] transition-colors"
+          >
+            <IconSparkles size={18} style={{ opacity: 0.7, flexShrink: 0 }} />
+            <Text fw={500} style={{ fontSize: fontSizesPx.lg }}>{t("whatsNew")}</Text>
+          </UnstyledButton>
+
+          <UnstyledButton
             onClick={() => { closeMobile(); openFeedback(); }}
             style={{
               display: "flex",
@@ -842,6 +866,34 @@ export function NavSidebar({
         {/* Bottom actions */}
         <Box style={{ borderTop: `1px solid ${colors.border}`, padding: spacingPx[3], flexShrink: 0 }}>
           <NotificationsBell variant="sidebar" collapsed={collapsed} />
+
+          {/* What's new */}
+          {(() => {
+            const inner = (
+              <UnstyledButton
+                component={Link}
+                href="/whats-new"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: spacingPx[3],
+                  padding: spacingPx[3],
+                  width: "100%",
+                  borderRadius: 6,
+                  background: "transparent",
+                  color: colors.textSecondary,
+                  transition: "background 150ms",
+                  marginBottom: spacingPx[1],
+                  textDecoration: "none",
+                }}
+                className="hover:bg-[var(--color-bg-muted)] transition-colors"
+              >
+                <IconSparkles size={18} style={{ opacity: 0.7, flexShrink: 0 }} />
+                <Text fw={500} style={{ fontSize: fontSizesPx.lg, ...labelStyle }}>{t("whatsNew")}</Text>
+              </UnstyledButton>
+            );
+            return collapsed ? <Tooltip label={t("whatsNew")} position="right" withArrow>{inner}</Tooltip> : inner;
+          })()}
 
           {/* Feedback */}
           {(() => {

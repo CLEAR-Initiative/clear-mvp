@@ -96,6 +96,7 @@ on specific features. [`.env.example`](./.env.example) documents each one.
 | `NRC_FIND_API_URL`, `NRC_FIND_API_TOKEN` | CLEAR Agent | NRC Find, NRC's internal knowledge base. |
 | `NEXT_PUBLIC_LOGIE_BLOCKAGES_URL` | Map access-constraints layer | See [`docs/clear-api-logie-ingest.md`](./docs/clear-api-logie-ingest.md). |
 | `NOTION_TOKEN`, `NOTION_FEEDBACK_DB_ID` | Feedback form | `/api/feedback` writes to this Notion database. |
+| `SANITY_READ_TOKEN`, `SANITY_APP_DATASET`, `SANITY_PROJECT_ID` | What's new page | A read-only (Viewer) token for the private Sanity dataset that holds Cycle updates. Dataset defaults to `app`, project to `gkt5ajwz`. Unset = the page shows its empty state. Server-only: never a `NEXT_PUBLIC_` variable. |
 | `ACAPS_API_TOKEN` | INFORM Severity data | ACAPS API token. |
 | `SENTRY_DSN`, `SENTRY_ENV`, `NEXT_PUBLIC_SENTRY_DSN` | Error tracking | GlitchTip (Sentry-compatible). Leave unset locally. |
 | `NEXT_PUBLIC_SENTRY_RELEASE` | Error tracking | The release on each error event (`clear-mvp@MAJOR.MINOR.PATCH`). The image build sets it. Leave unset locally. |
