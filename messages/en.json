@@ -4855,7 +4855,16 @@
         "disasters": "Disasters",
         "showDisasters": "Show disasters",
         "placeholder": "Select detections",
-        "clear": "Clear detections"
+        "clear": "Clear detections",
+        "allCrisisTypes": "All crisis types",
+        "crisisTypeLabel": "Crisis type",
+        "removeFilter": "Remove {name}",
+        "selectedCount": "{count} crisis types selected",
+        "clearCrisisTypes": "Clear crisis types",
+        "signalsNote": "Signals can't be filtered by crisis type yet.",
+        "noOptions": "Nothing to pick",
+        "optionSelected": "selected",
+        "optionPartlySelected": "partly selected"
       }
     },
     "place": {

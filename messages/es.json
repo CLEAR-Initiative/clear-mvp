@@ -4855,7 +4855,16 @@
         "disasters": "Desastres",
         "showDisasters": "Mostrar desastres",
         "placeholder": "Seleccionar detecciones",
-        "clear": "Borrar detecciones"
+        "clear": "Borrar detecciones",
+        "allCrisisTypes": "Todos los tipos de crisis",
+        "crisisTypeLabel": "Tipo de crisis",
+        "removeFilter": "Quitar {name}",
+        "selectedCount": "{count} tipos de crisis seleccionados",
+        "clearCrisisTypes": "Borrar los tipos de crisis",
+        "signalsNote": "Las señales aún no se pueden filtrar por tipo de crisis.",
+        "noOptions": "No hay opciones",
+        "optionSelected": "seleccionado",
+        "optionPartlySelected": "parcialmente seleccionado"
       }
     },
     "place": {
