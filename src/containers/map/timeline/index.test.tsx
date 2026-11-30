@@ -46,7 +46,7 @@ vi.mock("../hooks/use-map-place", () => ({
 }));
 
 vi.mock("../hooks/use-map-filters", () => ({
-  useMapFilters: () => ({ eventTypes: undefined, held: false }),
+  useMapFilters: () => ({ eventTypes: undefined, held: false, severityRange: {} }),
 }));
 
 const { Timeline } = await import("./index");

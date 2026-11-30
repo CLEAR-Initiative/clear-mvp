@@ -15,6 +15,7 @@ export function dailyCountsInput(
   extent: TimelineExtent,
   locationId: string | null,
   eventTypes?: string[],
+  severityRange?: { severityMin?: number; severityMax?: number },
 ) {
   if (!kind) return null;
   return {
@@ -25,6 +26,7 @@ export function dailyCountsInput(
     includeDummy: true,
     ...(locationId ? { locationId } : {}),
     ...(kind !== "signal" && eventTypes?.length ? { eventTypes } : {}),
+    ...severityRange,
   };
 }
 
@@ -33,8 +35,8 @@ export function useDailyCounts(
   kind: DetectionKind | null,
 ): { counts: number[]; status: DailyCountsStatus } {
   const { status: placeStatus, place } = useMapPlace();
-  const { eventTypes, held } = useMapFilters();
-  const input = dailyCountsInput(kind, extent, placeLocationId(place), eventTypes);
+  const { eventTypes, held, severityRange } = useMapFilters();
+  const input = dailyCountsInput(kind, extent, placeLocationId(place), eventTypes, severityRange);
   const query = api.alerts.entityStats.useQuery(input && placeStatus !== "loading" && !(held && kind !== "signal") ? input : skipToken, {
     staleTime: 60_000,
     refetchOnWindowFocus: false,

@@ -14,6 +14,7 @@ import {
   sentenceCase,
   toggleCategory,
 } from "~/containers/map/filters/model";
+import { SEVERITY_LEVELS, toggleSeverity, type SeverityLevel } from "~/containers/map/filters/severity";
 import { useDetectionLevel } from "~/containers/map/hooks/use-detection-level";
 import { useMapFilters } from "~/containers/map/hooks/use-map-filters";
 import { DETECTION_LAYER_IDS } from "~/containers/map/layers/detection-layers";
@@ -31,6 +32,7 @@ export function CrisisLayer({
   onFilterChange: () => void;
 }) {
   const t = useTranslations("mapV2");
+  const tCommon = useTranslations("common");
   const { level, setLevel } = useDetectionLevel();
   const lastLevel = useRef<DetectionKind>(level ?? "alert");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,7 +40,7 @@ export function CrisisLayer({
   const [open, setOpen] = useState(true);
   const bodyId = useId();
   const activeCount = level ? 1 : 0;
-  const { status, hierarchy, filters, setCrisisTypes } = useMapFilters();
+  const { status, hierarchy, filters, setCrisisTypes, severity, setSeverity } = useMapFilters();
   const noteId = `${bodyId}-note`;
   const filtersOff = level === "signal";
   const filtersDisabled = (level !== "event" && level !== "alert") || status !== "ready";
@@ -86,6 +88,40 @@ export function CrisisLayer({
           },
         ]
       : valuePills;
+
+  const pickedLevels = severity === "all" ? [] : severity;
+  const severityOptions: FilterOption[] = SEVERITY_LEVELS.map((value) => ({
+    value,
+    label: tCommon(`severities.${value}`),
+    state: pickedLevels.includes(value) ? "all" : "none",
+    indent: false,
+  }));
+  const toggleLevel = (value: string) => {
+    const severityLevel = SEVERITY_LEVELS.find((item) => item === value);
+    if (!severityLevel) return;
+    setSeverity(toggleSeverity(severity, severityLevel));
+    onFilterChange();
+  };
+  const severityPill = (severityLevel: SeverityLevel) => ({
+    key: severityLevel,
+    label: tCommon(`severities.${severityLevel}`),
+    removeLabel: t("panel.crisisLayer.removeFilter", { name: tCommon(`severities.${severityLevel}`) }),
+    onRemove: () => toggleLevel(severityLevel),
+  });
+  const severityPills =
+    pickedLevels.length >= 3
+      ? [
+          {
+            key: "collapsed",
+            label: t("panel.crisisLayer.severitiesSelected", { count: pickedLevels.length }),
+            removeLabel: t("panel.crisisLayer.clearSeverities"),
+            onRemove: () => {
+              setSeverity("all");
+              onFilterChange();
+            },
+          },
+        ]
+      : pickedLevels.map(severityPill);
 
   const changeLevel = (kind: DetectionKind | null) => {
     setLevel(kind);
@@ -179,6 +215,17 @@ export function CrisisLayer({
             {t("panel.crisisLayer.signalsNote")}
           </p>
         )}
+        <FilterSelect
+          label={t("panel.crisisLayer.severityLabel")}
+          placeholder={t("panel.crisisLayer.allSeverities")}
+          emptyLabel={t("panel.crisisLayer.noOptions")}
+          selectedLabel={t("panel.crisisLayer.optionSelected")}
+          partlySelectedLabel={t("panel.crisisLayer.optionPartlySelected")}
+          options={severityOptions}
+          pills={severityPills}
+          onToggle={toggleLevel}
+          disabled={level === null}
+        />
       </div>
     </section>
   );
