@@ -4799,7 +4799,7 @@
         "allCrisisTypes": "Todos los tipos de crisis",
         "crisisTypeLabel": "Tipo de crisis",
         "removeFilter": "Quitar {name}",
-        "selectedCount": "{count} seleccionados",
+        "selectedCount": "{count} tipos de crisis seleccionados",
         "clearCrisisTypes": "Borrar los tipos de crisis",
         "signalsNote": "Las señales aún no se pueden filtrar por tipo de crisis.",
         "noOptions": "No hay opciones",

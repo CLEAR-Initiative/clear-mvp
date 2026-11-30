@@ -4799,7 +4799,7 @@
         "allCrisisTypes": "كل أنواع الأزمات",
         "crisisTypeLabel": "نوع الأزمة",
         "removeFilter": "إزالة {name}",
-        "selectedCount": "{count} محددة",
+        "selectedCount": "تم تحديد {count} من أنواع الأزمات",
         "clearCrisisTypes": "مسح أنواع الأزمات",
         "signalsNote": "لا يمكن بعد تصفية الإشارات حسب نوع الأزمة.",
         "noOptions": "لا توجد خيارات",

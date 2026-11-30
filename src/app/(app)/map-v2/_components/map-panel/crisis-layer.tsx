@@ -80,7 +80,7 @@ export function CrisisLayer({
       ? [
           {
             key: "collapsed",
-            label: t("panel.crisisLayer.selectedCount", { count: valuePills.length }),
+            label: t("panel.crisisLayer.selectedCount", { count: picked.length }),
             removeLabel: t("panel.crisisLayer.clearCrisisTypes"),
             onRemove: () => changeFilters([]),
           },
