@@ -813,6 +813,19 @@ overwrite of a number the monthly window already stood behind.
 _Avoid_: rendering a placeholder dash for a missing datapoint; treating
 confidence as absence; sending **INFORM Severity** to the yearly window.
 
+### What's new
+
+**Cycle update**:
+The note that tells signed-in users what changed in CLEAR during one development Cycle: a
+short intro and a list of shipped items, each saying what it means for the reader. One per
+Cycle, written by the team in the CMS, not generated from tickets.
+_Avoid_: "changelog" (the engineering list of tickets), "release notes" (a release is a
+deploy, and one Cycle spans many), "newsletter" (the public issue on the website).
+
+**What's new page**:
+The `/whats-new` page that lists **Cycle updates**, newest first. Only signed-in users see it.
+_Avoid_: "updates page" (ambiguous with data updates).
+
 ## Relationships
 
 - A **Thread** contains many question/**Answer** turns

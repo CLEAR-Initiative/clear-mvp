@@ -2255,7 +2255,8 @@
     "country": {
       "label": "Country",
       "placeholder": "Choose a country"
-    }
+    },
+    "whatsNew": "What's new"
   },
   "noAccess": {
     "title": "Waiting for Access",
@@ -4931,5 +4932,12 @@
       "low": "Low",
       "high": "High"
     }
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "subtitle": "What changed in CLEAR in each development Cycle.",
+    "empty": "No updates yet. The first one will appear here at the end of the current Cycle.",
+    "error": "What's new couldn't load. Try again in a moment.",
+    "openInApp": "Open in CLEAR"
   }
 }
