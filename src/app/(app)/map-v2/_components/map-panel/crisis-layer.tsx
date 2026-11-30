@@ -4,13 +4,22 @@ import { useId, useRef, useState } from "react";
 import { Select, Switch, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { IconBulb, IconChevronDown, IconChevronsDown, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import { sentenceCase } from "~/containers/map/filters/model";
+import {
+  categoryState,
+  crisisTypeKey,
+  filterPills,
+  hasCrisisTypes,
+  parseCrisisTypeKey,
+  removeCategory,
+  sentenceCase,
+  toggleCategory,
+} from "~/containers/map/filters/model";
 import { useDetectionLevel } from "~/containers/map/hooks/use-detection-level";
 import { useMapFilters } from "~/containers/map/hooks/use-map-filters";
 import { DETECTION_LAYER_IDS } from "~/containers/map/layers/detection-layers";
 import { isDetectionKind, type DetectionKind } from "~/containers/map/selection";
 import classes from "./crisis-layer.module.css";
-import { FilterSelect, type FilterGroup } from "./filter-select";
+import { FilterSelect, type FilterOption } from "./filter-select";
 
 const LEVEL_ORDER: DetectionKind[] = ["alert", "event", "signal"];
 
@@ -29,16 +38,39 @@ export function CrisisLayer({
   const [open, setOpen] = useState(true);
   const bodyId = useId();
   const activeCount = level ? 1 : 0;
-  const { status, hierarchy, filters, setCategory, setCrisisType } = useMapFilters();
+  const { status, hierarchy, filters, setCrisisTypes } = useMapFilters();
   const noteId = `${bodyId}-note`;
   const filtersOff = level === "signal";
   const filtersDisabled = (level !== "event" && level !== "alert") || status !== "ready";
 
-  const categoryGroups: FilterGroup[] = [{ label: null, options: hierarchy.map((l1) => l1.name) }];
-  const pickedCategory = hierarchy.find((l1) => l1.name === filters.category);
-  const crisisTypeGroups: FilterGroup[] = pickedCategory
-    ? [{ label: null, options: pickedCategory.groups.map((g) => g.name) }]
-    : hierarchy.map((l1) => ({ label: sentenceCase(l1.name), options: l1.groups.map((g) => g.name) }));
+  const picked = filters.crisisTypes;
+  const categories = hierarchy.filter((l1) => l1.groups.length > 0);
+  const options: FilterOption[] = categories.flatMap((l1) => [
+    { value: l1.name, label: sentenceCase(l1.name), state: categoryState(l1, picked), indent: false },
+    ...(hasCrisisTypes(l1)
+      ? l1.groups.map((g): FilterOption => {
+          const value = crisisTypeKey(l1.name, g.name);
+          return { value, label: sentenceCase(g.name), state: picked.includes(value) ? "all" : "none", indent: true };
+        })
+      : []),
+  ]);
+  const pills = filterPills(picked, hierarchy).map((pill) => ({ value: pill.value, label: sentenceCase(pill.name) }));
+  const isKey = (value: string) => parseCrisisTypeKey(value) !== null;
+  const withoutKey = (value: string) => picked.filter((key) => key !== value);
+  const changeFilters = (next: string[]) => {
+    setCrisisTypes(next);
+    onFilterChange();
+  };
+  const toggle = (value: string) => {
+    if (isKey(value)) {
+      changeFilters(picked.includes(value) ? withoutKey(value) : [...picked, value]);
+      return;
+    }
+    const category = hierarchy.find((l1) => l1.name === value);
+    if (category) changeFilters(toggleCategory(picked, category));
+  };
+  const remove = (value: string) => changeFilters(isKey(value) ? withoutKey(value) : removeCategory(picked, value));
+  const removeLabel = (name: string) => t("panel.crisisLayer.removeFilter", { name });
 
   const changeLevel = (kind: DetectionKind | null) => {
     setLevel(kind);
@@ -116,28 +148,16 @@ export function CrisisLayer({
           }}
         />
         <FilterSelect
-          placeholder={t("panel.crisisLayer.allCategories")}
-          clearLabel={t("panel.crisisLayer.clearCategory")}
-          emptyLabel={t("panel.crisisLayer.noOptions")}
-          value={filters.category}
-          groups={categoryGroups}
-          onChange={(name) => {
-            setCategory(name);
-            onFilterChange();
-          }}
-          disabled={filtersDisabled}
-          describedBy={filtersOff ? noteId : undefined}
-        />
-        <FilterSelect
+          label={t("panel.crisisLayer.crisisTypeLabel")}
           placeholder={t("panel.crisisLayer.allCrisisTypes")}
-          clearLabel={t("panel.crisisLayer.clearCrisisType")}
+          removeLabel={removeLabel}
           emptyLabel={t("panel.crisisLayer.noOptions")}
-          value={filters.crisisType}
-          groups={crisisTypeGroups}
-          onChange={(name) => {
-            setCrisisType(name);
-            onFilterChange();
-          }}
+          selectedLabel={t("panel.crisisLayer.optionSelected")}
+          partlySelectedLabel={t("panel.crisisLayer.optionPartlySelected")}
+          options={options}
+          pills={pills}
+          onToggle={toggle}
+          onRemove={remove}
           disabled={filtersDisabled}
           describedBy={filtersOff ? noteId : undefined}
         />

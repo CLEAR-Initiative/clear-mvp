@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HierarchyLevel1 } from "~/components/disaster-type-picker";
-import { NO_FILTERS, resolveMapFilters } from "./model";
+import { filterEventTypes, filterPills, NO_FILTERS, resolveMapFilters, toggleCategory } from "./model";
 
 const hierarchy: HierarchyLevel1[] = [
   {
@@ -17,31 +17,50 @@ const hierarchy: HierarchyLevel1[] = [
       { name: "riots", codes: ["rd", "ri"] },
     ],
   },
+  { name: "famine", groups: [{ name: "famine", codes: ["fa"] }] },
 ];
 
 describe("resolveMapFilters", () => {
-  it("fills in the category of a crisis type", () => {
-    expect(resolveMapFilters({ category: null, crisisType: "battles" }, hierarchy)).toEqual({
-      filters: { category: "conflict", crisisType: "battles" },
-      changed: true,
-    });
+  it("drops unknown and malformed keys", () => {
+    expect(
+      resolveMapFilters({ crisisTypes: ["weather::hail", "conflict::hail", "conflict", "conflict::riots"] }, hierarchy),
+    ).toEqual({ filters: { crisisTypes: ["conflict::riots"] }, changed: true });
   });
 
-  it("drops a crisis type outside the category", () => {
-    expect(resolveMapFilters({ category: "natural hazard", crisisType: "battles" }, hierarchy)).toEqual({
-      filters: { category: "natural hazard", crisisType: null },
-      changed: true,
-    });
+  it("keeps valid filters unchanged", () => {
+    const filters = { crisisTypes: ["conflict::riots", "famine::famine"] };
+    expect(resolveMapFilters(filters, hierarchy)).toEqual({ filters, changed: false });
   });
+});
 
-  it("drops unknown names", () => {
-    expect(resolveMapFilters({ category: "weather", crisisType: "hail" }, hierarchy)).toEqual({
-      filters: NO_FILTERS,
-      changed: true,
-    });
+describe("filterEventTypes", () => {
+  it("expands picked types to event codes and gives undefined when nothing is picked", () => {
+    const codes = filterEventTypes({ crisisTypes: ["conflict::riots", "famine::famine"] }, hierarchy);
+    expect(codes?.sort()).toEqual(["fa", "rd", "ri"]);
+    expect(filterEventTypes(NO_FILTERS, hierarchy)).toBeUndefined();
   });
+});
 
-  it("keeps a valid pair unchanged", () => {
-    expect(resolveMapFilters({ category: "conflict", crisisType: "riots" }, hierarchy).changed).toBe(false);
+describe("filterPills", () => {
+  it("gives one pill for a fully picked category and one per type otherwise", () => {
+    expect(
+      filterPills(["conflict::battles", "conflict::riots", "natural hazard::flood", "famine::famine"], hierarchy),
+    ).toEqual([
+      { value: "natural hazard::flood", name: "flood", category: false },
+      { value: "conflict", name: "conflict", category: true },
+      { value: "famine", name: "famine", category: true },
+    ]);
+  });
+});
+
+describe("toggleCategory", () => {
+  const conflict = hierarchy[1]!;
+
+  it("completes a category that is none or some picked, and clears one that is all picked", () => {
+    expect(toggleCategory([], conflict)).toEqual(["conflict::battles", "conflict::riots"]);
+    expect(toggleCategory(["conflict::riots"], conflict)).toEqual(["conflict::riots", "conflict::battles"]);
+    expect(toggleCategory(["conflict::battles", "conflict::riots", "famine::famine"], conflict)).toEqual([
+      "famine::famine",
+    ]);
   });
 });

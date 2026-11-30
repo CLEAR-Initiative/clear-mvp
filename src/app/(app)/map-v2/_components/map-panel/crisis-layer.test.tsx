@@ -29,6 +29,7 @@ const hierarchy = [
       { name: "riots", codes: ["rd", "ri"] },
     ],
   },
+  { name: "famine", groups: [{ name: "famine", codes: ["fa"] }] },
 ];
 vi.mock("~/trpc/react", () => ({
   api: {
@@ -185,54 +186,74 @@ describe("CrisisLayer", () => {
     expect(detectionIds(lastLayers())).toEqual(["alerts"]);
   });
 
-  it("drops a crisis type outside a newly picked category", async () => {
-    const { lastParams } = renderSection({
-      layers: JSON.stringify([layer("events")]),
-      category: "conflict",
-      crisisType: "battles",
-    });
+  it("adds a crisis type and keeps the dropdown open", async () => {
+    const { lastParams } = renderSection({ layers: JSON.stringify([layer("events")]) });
 
-    fireEvent.click(screen.getByRole("button", { name: /Conflict/ }));
-    fireEvent.click(await screen.findByRole("option", { name: "Natural hazard" }));
+    fireEvent.click(screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Riots" }));
 
-    await waitFor(() => expect(lastParams()?.get("category")).toBe("natural hazard"));
-    expect(lastParams()?.has("crisisType")).toBe(false);
+    await waitFor(() => expect(lastParams()?.get("crisisType")).toBe("conflict::riots"));
+    expect(screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 
-  it("disables both filters at Signals and says why", () => {
-    renderSection({ layers: JSON.stringify([layer("signals")]), category: "conflict" });
+  it("removes every type of a category with its pill and keeps focus on the filter", async () => {
+    const { lastParams } = renderSection({
+      layers: JSON.stringify([layer("events")]),
+      crisisType: "natural hazard::flood",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Conflict" }));
+    await waitFor(() =>
+      expect(lastParams()?.get("crisisType")).toBe("natural hazard::flood,conflict::battles,conflict::riots"),
+    );
+
+    const removeConflict = screen.getAllByRole("button", { name: "panel.crisisLayer.removeFilter" }).at(-1)!;
+    removeConflict.focus();
+    fireEvent.click(removeConflict);
+
+    await waitFor(() => expect(lastParams()?.get("crisisType")).toBe("natural hazard::flood"));
+    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("disables the filter at Signals and says why", () => {
+    renderSection({ layers: JSON.stringify([layer("signals")]), crisisType: "conflict::riots" });
 
     expect(screen.getByText("panel.crisisLayer.signalsNote")).toBeInTheDocument();
-    for (const name of ["panel.crisisLayer.allCrisisTypes", /Conflict/]) {
-      expect(screen.getByRole("button", { name })).toBeDisabled();
-    }
+    expect(screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" })).toBeDisabled();
   });
 
   it("keeps focus on the filter after a pick", async () => {
     renderSection({ layers: JSON.stringify([layer("events")]) });
-    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCategories" });
+    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" });
 
     trigger.focus();
     fireEvent.click(trigger);
     fireEvent.click(await screen.findByRole("option", { name: "Conflict" }));
 
-    await waitFor(() => expect(screen.getByRole("button", { name: /Conflict/ })).toHaveFocus());
+    const filter = () => screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" });
+    await waitFor(() => expect(filter()).toHaveFocus());
   });
 
   it("clears a filter from the keyboard and keeps focus on the filter", async () => {
-    renderSection({ layers: JSON.stringify([layer("events")]), category: "conflict" });
-    const clear = screen.getByRole("button", { name: "panel.crisisLayer.clearCategory" });
+    renderSection({ layers: JSON.stringify([layer("events")]), crisisType: "conflict::riots" });
+    const clear = screen.getByRole("button", { name: "panel.crisisLayer.removeFilter" });
 
     clear.focus();
     expect(fireEvent.keyDown(clear, { key: "Enter", code: "Enter" })).toBe(true);
     fireEvent.click(clear);
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "panel.crisisLayer.allCategories" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" })).toHaveFocus());
   });
 
   it("announces the highlighted option on the trigger", async () => {
     renderSection({ layers: JSON.stringify([layer("events")]) });
-    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCategories" });
+    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" });
 
     fireEvent.click(trigger);
     await screen.findByRole("option", { name: "Conflict" });

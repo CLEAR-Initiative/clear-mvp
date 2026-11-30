@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react";
-import { parseAsString, useQueryStates } from "nuqs";
+import { parseAsArrayOf, parseAsString, useQueryStates } from "nuqs";
 import type { HierarchyLevel1 } from "~/components/disaster-type-picker";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { api } from "~/trpc/react";
@@ -9,7 +9,7 @@ export type MapFiltersStatus = "loading" | "ready" | "error";
 
 const EMPTY_HIERARCHY: HierarchyLevel1[] = [];
 
-const filterParams = { category: parseAsString, crisisType: parseAsString };
+const filterParams = { crisisType: parseAsArrayOf(parseAsString).withDefault([]) };
 
 export function useMapFilters() {
   const [params, setParams] = useQueryStates(filterParams, { history: "replace" });
@@ -21,10 +21,7 @@ export function useMapFilters() {
 
   const status: MapFiltersStatus = hierarchyQuery.isError ? "error" : hierarchyQuery.isPending ? "loading" : "ready";
 
-  const raw = useMemo<MapFilters>(
-    () => ({ category: params.category, crisisType: params.crisisType }),
-    [params.category, params.crisisType],
-  );
+  const raw = useMemo<MapFilters>(() => ({ crisisTypes: params.crisisType }), [params.crisisType]);
   const resolved = useMemo(
     () => (status === "ready" ? resolveMapFilters(raw, hierarchy) : null),
     [status, raw, hierarchy],
@@ -35,12 +32,12 @@ export function useMapFilters() {
     () => (resolved ? filterEventTypes(resolved.filters, hierarchy) : undefined),
     [resolved, hierarchy],
   );
-  const held = status === "loading" && (raw.category !== null || raw.crisisType !== null);
+  const held = status === "loading" && raw.crisisTypes.length > 0;
 
   const changed = resolved?.changed ?? false;
   const resolvedFilters = resolved?.filters;
   useEffect(() => {
-    if (changed && resolvedFilters) void setParams(resolvedFilters);
+    if (changed && resolvedFilters) void setParams({ crisisType: resolvedFilters.crisisTypes });
   }, [changed, resolvedFilters, setParams]);
 
   useEffect(() => {
@@ -49,28 +46,12 @@ export function useMapFilters() {
     }
   }, [hierarchyQuery.error]);
 
-  const setCategory = useCallback(
-    (name: string | null) => {
-      const keepType =
-        name !== null &&
-        filters.crisisType !== null &&
-        (hierarchy.find((l1) => l1.name === name)?.groups.some((g) => g.name === filters.crisisType) ?? false);
-      void setParams({ category: name, crisisType: keepType ? filters.crisisType : null });
+  const setCrisisTypes = useCallback(
+    (crisisTypes: string[]) => {
+      void setParams({ crisisType: crisisTypes });
     },
-    [filters.crisisType, hierarchy, setParams],
+    [setParams],
   );
 
-  const setCrisisType = useCallback(
-    (name: string | null) => {
-      if (name === null) {
-        void setParams({ crisisType: null });
-        return;
-      }
-      const category = hierarchy.find((l1) => l1.groups.some((g) => g.name === name))?.name ?? null;
-      void setParams({ category, crisisType: name });
-    },
-    [hierarchy, setParams],
-  );
-
-  return { status, hierarchy, filters, eventTypes, held, setCategory, setCrisisType };
+  return { status, hierarchy, filters, eventTypes, held, setCrisisTypes };
 }

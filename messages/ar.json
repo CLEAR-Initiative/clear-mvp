@@ -4796,12 +4796,13 @@
         "showDisasters": "إظهار الكوارث",
         "placeholder": "اختر عمليات الرصد",
         "clear": "مسح عمليات الرصد",
-        "allCategories": "كل الفئات",
         "allCrisisTypes": "كل أنواع الأزمات",
-        "clearCategory": "مسح الفئة",
-        "clearCrisisType": "مسح نوع الأزمة",
-        "signalsNote": "لا يمكن بعد تصفية الإشارات حسب الفئة أو نوع الأزمة.",
-        "noOptions": "لا توجد خيارات"
+        "crisisTypeLabel": "نوع الأزمة",
+        "removeFilter": "إزالة {name}",
+        "signalsNote": "لا يمكن بعد تصفية الإشارات حسب نوع الأزمة.",
+        "noOptions": "لا توجد خيارات",
+        "optionSelected": "محدد",
+        "optionPartlySelected": "محدد جزئيا"
       }
     },
     "place": {
