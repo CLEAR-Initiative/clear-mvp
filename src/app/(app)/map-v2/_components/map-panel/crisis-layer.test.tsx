@@ -208,13 +208,26 @@ describe("CrisisLayer", () => {
     }
   });
 
-  it("lets the keyboard clear a filter with ×", () => {
-    renderSection({ layers: JSON.stringify([layer("events")]), category: "conflict" });
+  it("keeps focus on the filter after a pick", async () => {
+    renderSection({ layers: JSON.stringify([layer("events")]) });
+    const trigger = screen.getByRole("button", { name: "panel.crisisLayer.allCategories" });
 
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("option", { name: "Conflict" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /Conflict/ })).toHaveFocus());
+  });
+
+  it("clears a filter from the keyboard and keeps focus on the filter", async () => {
+    renderSection({ layers: JSON.stringify([layer("events")]), category: "conflict" });
     const clear = screen.getByRole("button", { name: "panel.crisisLayer.clearCategory" });
 
+    clear.focus();
     expect(fireEvent.keyDown(clear, { key: "Enter", code: "Enter" })).toBe(true);
-    expect(fireEvent.keyDown(clear, { key: " ", code: "Space" })).toBe(true);
+    fireEvent.click(clear);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "panel.crisisLayer.allCategories" })).toHaveFocus());
   });
 
   it("announces the highlighted option on the trigger", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Combobox, UnstyledButton, useCombobox } from "@mantine/core";
 import { IconCheck, IconChevronDown, IconFilter, IconX } from "@tabler/icons-react";
 import { sentenceCase } from "~/containers/map/filters/model";
@@ -32,9 +33,18 @@ export function FilterSelect({
 }: FilterSelectProps) {
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
   const open = combobox.dropdownOpened;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    triggerRef.current?.focus();
+  }, [value]);
 
   const submit = (next: string) => {
     combobox.closeDropdown();
+    refocus.current = next !== value;
     onChange(next);
   };
 
@@ -58,7 +68,7 @@ export function FilterSelect({
           {value ? (
             <span className={classes.pill}>
               <Combobox.EventsTarget targetType="button">
-                <UnstyledButton className={classes.pillLabel} disabled={disabled} aria-describedby={describedBy}>
+                <UnstyledButton ref={triggerRef} className={classes.pillLabel} disabled={disabled} aria-describedby={describedBy}>
                   {sentenceCase(value)}
                 </UnstyledButton>
               </Combobox.EventsTarget>
@@ -69,6 +79,7 @@ export function FilterSelect({
                 onClick={(event) => {
                   event.stopPropagation();
                   combobox.closeDropdown();
+                  refocus.current = true;
                   onChange(null);
                 }}
               >
@@ -77,7 +88,7 @@ export function FilterSelect({
             </span>
           ) : (
             <Combobox.EventsTarget targetType="button">
-              <UnstyledButton className={classes.target} disabled={disabled} aria-describedby={describedBy}>
+              <UnstyledButton ref={triggerRef} className={classes.target} disabled={disabled} aria-describedby={describedBy}>
                 {placeholder}
               </UnstyledButton>
             </Combobox.EventsTarget>
