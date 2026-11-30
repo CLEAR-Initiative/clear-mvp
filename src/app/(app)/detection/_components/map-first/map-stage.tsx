@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Box } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import type { CrisisMapApi, MapMarker, MarkerScreenPoint } from "~/components/map/crisis-map";
+import { useFeatureEnabled } from "~/components/feature-flags-provider";
+import type { BaseMapType, CrisisMapApi, MapMarker, MarkerScreenPoint } from "~/components/map/crisis-map";
 import { clientRectCenterInContainer } from "~/lib/map/pin-elevation";
 import type { BoundaryLevel } from "~/app/(app)/map/_components/map-settings-popover";
 import { MapPanelBar } from "~/app/(app)/map/_components/map-panel-bar";
@@ -170,11 +171,14 @@ const MapLayer = memo(function MapLayer(props: MapLayerProps) {
     scopeCountryIsos, mapboxAdmin1Isos, boundaryLevel, onBoundaryLevelChange, focusCountryPCode, focusCountryName,
     focusCountryGeometry, mapApiRef, onMapMove, hideStateLabels, connector,
   } = props;
+  const [selectedBasemap, setSelectedBasemap] = useState<BaseMapType>("simple");
+  const baseMapType = useFeatureEnabled("detection_basemaps") ? selectedBasemap : undefined;
   const [showPopulation, setShowPopulation] = useState(false);
   return (
     <>
       <CrisisMap
         markers={markers}
+        baseMapType={baseMapType}
         center={center}
         zoom={zoom}
         className="w-full h-full"
@@ -200,6 +204,8 @@ const MapLayer = memo(function MapLayer(props: MapLayerProps) {
         {connector}
       </CrisisMap>
       <MapPanelBar
+        baseMapType={baseMapType}
+        onBaseMapTypeChange={setSelectedBasemap}
         showPopulation={showPopulation}
         onShowPopulationChange={setShowPopulation}
         boundaryLevel={boundaryLevel}

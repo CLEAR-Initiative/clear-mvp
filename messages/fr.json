@@ -387,6 +387,12 @@
       "approveFailed": "Impossible d'approuver l'utilisateur"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Fonds de carte de Détection",
+          "description": "Choisir un fond de carte simple, topographique ou satellite dans Détection."
+        }
+      },
       "stats": {
         "total": "Total des fonctionnalités",
         "enabled": "Activées",

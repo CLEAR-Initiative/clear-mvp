@@ -387,6 +387,12 @@
       "approveFailed": "No se pudo aprobar al usuario"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Mapas base de Detección",
+          "description": "Elige un mapa base simple, topográfico o satelital en Detección."
+        }
+      },
       "stats": {
         "total": "Total de funciones",
         "enabled": "Activadas",

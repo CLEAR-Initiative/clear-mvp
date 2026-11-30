@@ -88,6 +88,36 @@ test.beforeAll(async ({ playwright }) => {
   await enableFeatureFlags(playwright, ["agent"]);
 });
 
+test("Detection Layers switches between Simple, Topography and Satellite", async ({ page, playwright }) => {
+  await enableFeatureFlags(playwright, ["detection_basemaps"]);
+  await page.goto("/detection", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("map-layers-toggle").click();
+  await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
+
+  const hasTerrainRelief = () => page.evaluate(() =>
+    Boolean((window.__clearE2EMap as MapboxMap | undefined)?.getLayer("terrain-hillshade")),
+  );
+  await page.getByText("Topography", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Topography" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") await expect.poll(hasTerrainRelief).toBe(true);
+
+  await page.getByText("Simple", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") await expect.poll(hasTerrainRelief).toBe(false);
+
+  await page.getByText("Satellite", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Satellite" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") {
+    await expect.poll(() => page.evaluate(() => {
+      const map = window.__clearE2EMap as MapboxMap | undefined;
+      if (!map?.isStyleLoaded()) return false;
+      return Object.values(map.getStyle()?.sources ?? {}).some(
+        (source) => source.type === "raster" && source.url?.includes("mapbox.satellite"),
+      );
+    })).toBe(true);
+  }
+});
+
 test("selecting an offscreen signal from the feed or preview arrows frames both locations and restores the zoom", async ({ page }) => {
   test.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas in the E2E image");
   const nyala = "IDP camp overcrowding reported in Nyala";
