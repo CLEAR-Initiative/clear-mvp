@@ -3,6 +3,7 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/
 import { graphqlFetch, cookieHeaders } from "~/server/api/graphql";
 import type { GqlAlert, GqlEvent, GqlSignal, GqlCrisis } from "~/lib/types/graphql";
 import { sanitizeEventListGeometry, sanitizeLocationGeometry } from "~/lib/geo/to-map-point";
+import { API_PAGE_MAX, fetchAllPages, type PaginatedResult } from "~/server/api/fetch-all-pages";
 
 const LOCATION_FIELDS = `
   id name level geoId ancestorIds geometry pointType
@@ -287,12 +288,6 @@ const EVENT_ORDER = ["LAST_SIGNAL_DESC", "LAST_SIGNAL_ASC", "CREATED_DESC", "CRE
 const ENTITY_KIND = ["signal", "event", "alert"] as const;
 const STATS_GROUP_BY = ["none", "type", "severity", "day", "week", "month"] as const;
 
-interface PaginatedResult<T> {
-  items: T[];
-  totalCount: number;
-  hasMore: boolean;
-}
-
 export const alertsRouter = createTRPCRouter({
   getAlerts: protectedProcedure
     .input(
@@ -414,13 +409,8 @@ export const alertsRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const status = input?.activeOnly === true ? "published" : input?.status;
 
-      const alerts: GqlAlert[] = [];
-      let offset = 0;
-      const limit = 500;
-      let hasMore = true;
-
-      while (hasMore) {
-        const data = await graphqlFetch<{ alertsPage: PaginatedResult<GqlAlert> }>(
+      const alerts = await fetchAllPages((offset, limit) =>
+        graphqlFetch<{ alertsPage: PaginatedResult<GqlAlert> }>(
           ALERTS_FOR_MAP_PAGE_QUERY,
           {
             input: {
@@ -436,12 +426,8 @@ export const alertsRouter = createTRPCRouter({
             },
           },
           cookieHeaders(ctx),
-        );
-
-        alerts.push(...data.alertsPage.items);
-        hasMore = data.alertsPage.hasMore;
-        offset += limit;
-      }
+        ).then((data) => data.alertsPage),
+      );
 
       for (const alert of alerts) {
         sanitizeLocationGeometry(alert.representativePoint ?? null);
@@ -463,13 +449,8 @@ export const alertsRouter = createTRPCRouter({
       }).optional(),
     )
     .query(async ({ ctx, input }) => {
-      const events: GqlEvent[] = [];
-      let offset = 0;
-      const limit = 500;
-      let hasMore = true;
-
-      while (hasMore) {
-        const data = await graphqlFetch<{ eventsPage: PaginatedResult<GqlEvent> }>(
+      const events = await fetchAllPages((offset, limit) =>
+        graphqlFetch<{ eventsPage: PaginatedResult<GqlEvent> }>(
           EVENTS_FOR_MAP_PAGE_QUERY,
           {
             input: {
@@ -484,12 +465,8 @@ export const alertsRouter = createTRPCRouter({
             },
           },
           cookieHeaders(ctx),
-        );
-
-        events.push(...data.eventsPage.items);
-        hasMore = data.eventsPage.hasMore;
-        offset += limit;
-      }
+        ).then((data) => data.eventsPage),
+      );
 
       for (const event of events) {
         sanitizeLocationGeometry(event.representativePoint ?? null);
@@ -575,7 +552,7 @@ export const alertsRouter = createTRPCRouter({
   alertsPage: protectedProcedure
     .input(
       z.object({
-        limit: z.number().int().min(1).max(500).optional(),
+        limit: z.number().int().min(1).max(API_PAGE_MAX).optional(),
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(ALERT_ORDER).optional(),
         status: z.enum(["draft", "published", "archived"]).optional(),
@@ -599,7 +576,7 @@ export const alertsRouter = createTRPCRouter({
   eventsPage: protectedProcedure
     .input(
       z.object({
-        limit: z.number().int().min(1).max(500).optional(),
+        limit: z.number().int().min(1).max(API_PAGE_MAX).optional(),
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(EVENT_ORDER).optional(),
         _v: z.number().int().optional(),
