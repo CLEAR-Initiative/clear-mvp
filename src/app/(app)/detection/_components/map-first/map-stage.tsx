@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Box } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useFeatureEnabled } from "~/components/feature-flags-provider";
+import { api } from "~/trpc/react";
 import type { BaseMapType, CrisisMapApi, MapMarker, MarkerScreenPoint } from "~/components/map/crisis-map";
 import { clientRectCenterInContainer } from "~/lib/map/pin-elevation";
 import type { BoundaryLevel } from "~/app/(app)/map/_components/map-settings-popover";
@@ -40,6 +41,7 @@ interface MapStageProps {
   mapboxAdmin1Isos?: string[];
   boundaryLevel?: BoundaryLevel;
   onBoundaryLevelChange?: (level: BoundaryLevel) => void;
+  countryLocationId: string | null;
   focusCountryPCode?: string;
   focusCountryName?: string;
   focusCountryGeometry?: unknown;
@@ -62,7 +64,7 @@ export function MapStage(props: MapStageProps) {
   const {
     markers, selectedMarkerId, hoveredMarkerId, onMarkerClick, onMarkerHover, preview, center, zoom, fitBoundsGeometry, adminBoundaries, adminBoundaryLevel,
     scopeCountryIsos, mapboxAdmin1Isos, boundaryLevel, onBoundaryLevelChange, focusCountryPCode, focusCountryName,
-    focusCountryGeometry, listHidden, onToggleList, placeLabels, onPickPlace, onDistrictZoom, children, mapApiRef,
+    countryLocationId, focusCountryGeometry, listHidden, onToggleList, placeLabels, onPickPlace, onDistrictZoom, children, mapApiRef,
   } = props;
   const t = useTranslations("detection.mapFirst");
   const stageRef = useRef<HTMLDivElement>(null);
@@ -131,6 +133,7 @@ export function MapStage(props: MapStageProps) {
         mapboxAdmin1Isos={mapboxAdmin1Isos}
         boundaryLevel={boundaryLevel}
         onBoundaryLevelChange={onBoundaryLevelChange}
+        countryLocationId={countryLocationId}
         focusCountryPCode={focusCountryPCode}
         focusCountryName={focusCountryName}
         focusCountryGeometry={focusCountryGeometry}
@@ -169,11 +172,17 @@ const MapLayer = memo(function MapLayer(props: MapLayerProps) {
   const {
     markers, selectedMarkerId, hoveredMarkerId, onMarkerClick, onMarkerHover, onSelectedElement, center, zoom, fitBoundsGeometry, adminBoundaries, adminBoundaryLevel,
     scopeCountryIsos, mapboxAdmin1Isos, boundaryLevel, onBoundaryLevelChange, focusCountryPCode, focusCountryName,
-    focusCountryGeometry, mapApiRef, onMapMove, hideStateLabels, connector,
+    countryLocationId, focusCountryGeometry, mapApiRef, onMapMove, hideStateLabels, connector,
   } = props;
   const [selectedBasemap, setSelectedBasemap] = useState<BaseMapType>("simple");
   const baseMapType = useFeatureEnabled("detection_basemaps") ? selectedBasemap : undefined;
   const [showPopulation, setShowPopulation] = useState(false);
+  const populationEnabled = showPopulation && !!countryLocationId;
+  const populationQuery = api.locations.getPopulationBoundaries.useQuery(
+    { countryId: countryLocationId ?? undefined },
+    { enabled: populationEnabled, staleTime: Infinity, refetchOnWindowFocus: false },
+  );
+  const populationBoundaries = populationEnabled ? populationQuery.data : undefined;
   return (
     <>
       <CrisisMap
@@ -188,6 +197,7 @@ const MapLayer = memo(function MapLayer(props: MapLayerProps) {
         focusCountryGeometry={focusCountryGeometry}
         fitBoundsGeometry={fitBoundsGeometry}
         adminBoundaries={adminBoundaries}
+        populationBoundaries={populationBoundaries}
         adminBoundaryLevel={adminBoundaryLevel}
         scopeCountryIsos={scopeCountryIsos}
         mapboxAdmin1Isos={mapboxAdmin1Isos}
@@ -206,8 +216,9 @@ const MapLayer = memo(function MapLayer(props: MapLayerProps) {
       <MapPanelBar
         baseMapType={baseMapType}
         onBaseMapTypeChange={setSelectedBasemap}
-        showPopulation={showPopulation}
+        showPopulation={countryLocationId ? showPopulation : undefined}
         onShowPopulationChange={setShowPopulation}
+        populationLoading={populationEnabled && populationQuery.isFetching && !populationBoundaries?.length}
         boundaryLevel={boundaryLevel}
         onBoundaryLevelChange={onBoundaryLevelChange}
         placement="right"
