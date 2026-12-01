@@ -162,6 +162,14 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     tier: 4,
     defaultEnabled: false,
   },
+  {
+    key: "crisis",
+    label: "Crises",
+    description:
+      "Crisis records while they are redesigned (Ticket #1665). Off: no Create crisis or Add to crisis on the Detection bulk bar or the Event page, no links to a crisis, and /crisis/<id> returns 404. Existing crises stay in clear-api. Not the map's Crisis layer, which filters by crisis type.",
+    tier: 4,
+    defaultEnabled: false,
+  },
 ];
 
 export const TIER_LABELS: Record<number, string> = {
