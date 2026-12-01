@@ -166,9 +166,10 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     key: "crisis",
     label: "Crises",
     description:
-      "Crisis records while they are redesigned (Ticket #1665). Off: no Create crisis or Add to crisis on the Detection bulk bar or the Event page, no links to a crisis, and /crisis/<id> returns 404. Existing crises stay in clear-api. Not the map's Crisis layer, which filters by crisis type.",
-    tier: 4,
-    defaultEnabled: false,
+      "Crisis records: the Crises list at /crises (nav item), Create crisis and Add to crisis on the Detection bulk bar and the Event page, the Map's Crisis marker view, and /crisis/<id>. Off: all of these are hidden and the pages return 404; existing crises stay in clear-api. Not the map-v2 Crisis layer, which filters by crisis type.",
+    tier: 3,
+    defaultEnabled: true,
+    route: "/crises",
   },
 ];
 

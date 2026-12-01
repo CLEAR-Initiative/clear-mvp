@@ -15,6 +15,8 @@ const RECOMMEND_CANDIDATE_LIMIT = 100;
 export interface GqlCrisis {
   id: string;
   title: string | null;
+  /** ISO time. The list query returns it (the Crises page sorts on it); `get` does not. */
+  createdAt?: string;
   summary: string | null;
   severity: number;
   generalLocation: GqlLocation | null;
@@ -119,6 +121,7 @@ const CRISIS_LIST_LOCATION_FIELDS = `
 const CRISIS_LIST_FIELDS = `
   id
   title
+  createdAt
   summary
   severity
   generalLocation { ${CRISIS_LIST_LOCATION_FIELDS} }
