@@ -5,7 +5,7 @@ import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import { usePanelSelection } from "../use-panel-selection";
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: (namespace?: string) => (key: string) => (namespace === "common" ? `common.${key}` : key),
 }));
 
 const MOCK_IDS = ["alerts", "events", "signals", "roads"];
@@ -203,6 +203,7 @@ describe("CrisisLayer", () => {
     const { lastParams } = renderSection({
       layers: JSON.stringify([layer("events")]),
       crisisType: "natural hazard::flood",
+      severity: "all",
     });
 
     fireEvent.click(screen.getByRole("button", { name: "panel.crisisLayer.crisisTypeLabel" }));
@@ -241,7 +242,7 @@ describe("CrisisLayer", () => {
   });
 
   it("clears a filter from the keyboard and keeps focus on the filter", async () => {
-    renderSection({ layers: JSON.stringify([layer("events")]), crisisType: "conflict::riots" });
+    renderSection({ layers: JSON.stringify([layer("events")]), crisisType: "conflict::riots", severity: "all" });
     const clear = screen.getByRole("button", { name: "panel.crisisLayer.removeFilter" });
 
     clear.focus();
@@ -255,6 +256,7 @@ describe("CrisisLayer", () => {
     const { lastParams } = renderSection({
       layers: JSON.stringify([layer("events")]),
       crisisType: "conflict::riots,natural hazard::flood,famine::famine",
+      severity: "all",
     });
 
     expect(screen.getByText("panel.crisisLayer.selectedCount")).toBeInTheDocument();
@@ -266,6 +268,17 @@ describe("CrisisLayer", () => {
 
     await waitFor(() => expect(lastParams()?.has("crisisType")).toBe(false));
     expect(screen.getByRole("button", { name: "panel.crisisLayer.allCrisisTypes" })).toHaveFocus();
+  });
+
+  it("narrows all severities to one level and goes back to all when it is unticked", async () => {
+    const { lastParams } = renderSection({ layers: JSON.stringify([layer("alerts")]), severity: "all" });
+
+    fireEvent.click(screen.getByRole("button", { name: "panel.crisisLayer.allSeverities" }));
+    fireEvent.click(await screen.findByRole("option", { name: /common\.severities\.medium/ }));
+    await waitFor(() => expect(lastParams()?.get("severity")).toBe("medium"));
+
+    fireEvent.click(screen.getByRole("button", { name: /panel\.crisisLayer\.removeFilter/ }));
+    await waitFor(() => expect(lastParams()?.get("severity")).toBe("all"));
   });
 
   it("announces the highlighted option on the trigger", async () => {

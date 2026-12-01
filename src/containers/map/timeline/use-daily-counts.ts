@@ -2,6 +2,7 @@ import { skipToken } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { api } from "~/trpc/react";
+import type { SeverityQuery } from "../filters/severity";
 import { useMapFilters } from "../hooks/use-map-filters";
 import { useMapPlace } from "../hooks/use-map-place";
 import { placeLocationId } from "../place/model";
@@ -15,6 +16,7 @@ export function dailyCountsInput(
   extent: TimelineExtent,
   locationId: string | null,
   eventTypes?: string[],
+  severityQuery?: SeverityQuery,
 ) {
   if (!kind) return null;
   return {
@@ -25,6 +27,7 @@ export function dailyCountsInput(
     includeDummy: true,
     ...(locationId ? { locationId } : {}),
     ...(kind !== "signal" && eventTypes?.length ? { eventTypes } : {}),
+    ...severityQuery,
   };
 }
 
@@ -33,8 +36,8 @@ export function useDailyCounts(
   kind: DetectionKind | null,
 ): { counts: number[]; status: DailyCountsStatus } {
   const { status: placeStatus, place } = useMapPlace();
-  const { eventTypes, held } = useMapFilters();
-  const input = dailyCountsInput(kind, extent, placeLocationId(place), eventTypes);
+  const { eventTypes, held, severityQuery } = useMapFilters();
+  const input = dailyCountsInput(kind, extent, placeLocationId(place), eventTypes, severityQuery);
   const query = api.alerts.entityStats.useQuery(input && placeStatus !== "loading" && !(held && kind !== "signal") ? input : skipToken, {
     staleTime: 60_000,
     refetchOnWindowFocus: false,

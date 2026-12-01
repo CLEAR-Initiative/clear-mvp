@@ -3,13 +3,17 @@ import { parseAsArrayOf, parseAsString, useQueryStates } from "nuqs";
 import type { HierarchyLevel1 } from "~/components/disaster-type-picker";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { api } from "~/trpc/react";
+import { resolveSeverity, severityParam, severityQuery, type SeveritySelection } from "../filters/severity";
 import { filterEventTypes, NO_FILTERS, resolveMapFilters, type MapFilters } from "../filters/model";
 
 export type MapFiltersStatus = "loading" | "ready" | "error";
 
 const EMPTY_HIERARCHY: HierarchyLevel1[] = [];
 
-const filterParams = { crisisType: parseAsArrayOf(parseAsString).withDefault([]) };
+const filterParams = {
+  crisisType: parseAsArrayOf(parseAsString).withDefault([]),
+  severity: parseAsArrayOf(parseAsString),
+};
 
 export function useMapFilters() {
   const [params, setParams] = useQueryStates(filterParams, { history: "replace" });
@@ -32,6 +36,8 @@ export function useMapFilters() {
     () => (resolved ? filterEventTypes(resolved.filters, hierarchy) : undefined),
     [resolved, hierarchy],
   );
+  const { severity, changed: severityChanged } = useMemo(() => resolveSeverity(params.severity), [params.severity]);
+  const query = useMemo(() => severityQuery(severity), [severity]);
   const held = status === "loading" && raw.crisisTypes.length > 0;
 
   const changed = resolved?.changed ?? false;
@@ -39,6 +45,10 @@ export function useMapFilters() {
   useEffect(() => {
     if (changed && resolvedFilters) void setParams({ crisisType: resolvedFilters.crisisTypes });
   }, [changed, resolvedFilters, setParams]);
+
+  useEffect(() => {
+    if (severityChanged) void setParams({ severity: severityParam(severity) });
+  }, [severityChanged, severity, setParams]);
 
   useEffect(() => {
     if (hierarchyQuery.error) {
@@ -53,5 +63,12 @@ export function useMapFilters() {
     [setParams],
   );
 
-  return { status, hierarchy, filters, eventTypes, held, setCrisisTypes };
+  const setSeverity = useCallback(
+    (next: SeveritySelection) => {
+      void setParams({ severity: severityParam(next) });
+    },
+    [setParams],
+  );
+
+  return { status, hierarchy, filters, eventTypes, held, setCrisisTypes, severity, severityQuery: query, setSeverity };
 }
