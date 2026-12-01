@@ -370,6 +370,18 @@ legend. In Heatmap, the heat gives way to single signals once the map reaches co
 _Avoid_: "aggregation mode" (the old map's code name, picked by zoom, not by the user);
 "alerts density".
 
+**Map search**:
+On map v2, finding a place name or coordinates and moving the camera there, with a **Search
+pin** on the spot. It only moves the camera: the **Map place**, the panel and the filters do
+not change.
+_Avoid_: "place search" for it (that is the location-challenge form); treating it as a way
+to pick the map place; searching **Detections** with it.
+
+**Search pin**:
+The marker that shows where the last **Map search** went. It stays while the search bar
+shows that place, and goes when the user clears the search or changes the **Map place**.
+_Avoid_: "marker" alone (markers are **Detections**).
+
 **Basemap triad**:
 Exactly one basemap is active: **Simple**, **Topography**, or **Satellite**. Not a
 Satellite checkbox stacked on Simple.

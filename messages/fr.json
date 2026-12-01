@@ -4935,6 +4935,13 @@
       "heatmap": "Carte de chaleur",
       "low": "Faible",
       "high": "Élevée"
+    },
+    "search": {
+      "open": "Rechercher un lieu ou des coordonnées",
+      "placeholder": "Lieu ou lat, lng",
+      "clear": "Effacer la recherche",
+      "noResults": "Aucun lieu trouvé",
+      "error": "Recherche indisponible"
     }
   },
   "whatsNew": {
