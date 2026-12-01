@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { useFeatureFlags } from "~/components/feature-flags-provider";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -327,6 +328,14 @@ function MapPageContent() {
     const prefs = resolveMapPreferences(getMapPreferences(activeTeamId));
     return prefs.dataView;
   });
+
+  // Crises are hidden while they are redesigned (Ticket #1246): a crisis view
+  // saved in preferences or linked by ?crisis= falls back to alerts.
+  const { flags: featureFlags, isLoading: featureFlagsLoading } = useFeatureFlags();
+  const crisisEnabled = featureFlags.crisis ?? false;
+  useEffect(() => {
+    if (!featureFlagsLoading && !crisisEnabled && dataView === "crisis") setDataView("alert");
+  }, [featureFlagsLoading, crisisEnabled, dataView]);
 
   /** Map load error (offline / style load failure) */
   const [mapLoadError, setMapLoadError] = useState<{ message: string; isOffline: boolean } | null>(null);

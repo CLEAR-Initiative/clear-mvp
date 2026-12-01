@@ -136,6 +136,9 @@ for a place alias in code.
 A decider asks a Worker to research an unresolved place name with **Research this place**. The pane shows "Research is waiting" (the Task is PENDING) or "Research is running" (LEASED), and asks clear-api again every 10 seconds while a Task is open. The Worker's **place proposal** then shows as a researched suggestion with its confidence, its reason, its sources and a pin, or as "not found" / "not a place" with the reason. **Use this place** resolves the name with a `POINT` answer and the proposal's id. The Worker never resolves a name. In the queue list each row shows a badge: "Research running" (a Task is open; this comes first), or "Researched: found", "Researched: not found", "Researched: not a place" (the outcome of the newest proposal). A filter lists all rows, the researched rows, or the rows with a found place. clear-api filters, so the count is the count of the filter. The order of the list does not change: it stays by impact. Defined in clear-api's CONTEXT.md and ADR-0019.
 _Avoid_: AI suggestion, auto-resolve
 
+**Crisis** (flag `crisis`, off by default):
+A group of Events that a person names and follows as one situation. Crises are being redesigned (Ticket #1665), so the flag hides them. With the flag off, nobody can create a crisis or add an Event to one (Detection bulk bar, Event page), the Map has no Crisis marker view, and `/crisis/<id>` is a 404. The crises in clear-api stay. The map-v2 **Crisis layer** section is a different thing: it filters Alerts, Events and Signals by crisis type and does not depend on this flag.
+
 **Place alias** (clear-api `PlaceAlias`, clear-api ADR-0019):
 A spelling that CLEAR maps to one of its own locations, used before GeoNames when a Signal
 is placed. The Places tab's **Aliases** view is the list of them: spelling, the place it

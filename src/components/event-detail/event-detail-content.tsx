@@ -59,6 +59,7 @@ import { CommentsSection } from "~/components/comments-section";
 import { areaPopulationOf, formatIdp, idpPerCapitaOf } from "~/lib/area-context";
 import { FeedbackSection } from "~/components/feedback-section";
 import { AddToCrisisButton } from "~/components/event-detail/add-to-crisis-button";
+import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import { RequestEnrichmentButton } from "~/components/event-detail/request-enrichment-button";
 import { EnrichmentSection } from "~/components/event-detail/enrichment-section";
 import { severityColors } from "~/lib/constants/severity";
@@ -158,6 +159,8 @@ export function EventDetailContent({
   // TODO: after Prisma migration use event.types (list) instead of eventType
 
   const t = useTranslations("eventDetail");
+  // Crises are hidden while they are redesigned (Ticket #1246).
+  const crisisEnabled = useFeatureEnabled("crisis");
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -1050,13 +1053,15 @@ export function EventDetailContent({
                     >
                       Bookmark
                     </Button> */}
-                    <AddToCrisisButton
-                      eventId={event.id}
-                      eventTitle={event.title}
-                      defaultSeverity={
-                        event.severity ?? Math.round((event.rank ?? 0) * 5)
-                      }
-                    />
+                    {crisisEnabled && (
+                      <AddToCrisisButton
+                        eventId={event.id}
+                        eventTitle={event.title}
+                        defaultSeverity={
+                          event.severity ?? Math.round((event.rank ?? 0) * 5)
+                        }
+                      />
+                    )}
                     <RequestEnrichmentButton eventId={event.id} />
                   </Stack>
                 </Box>
