@@ -4884,6 +4884,20 @@
       "countryLabel": "بلد الخريطة",
       "regionLabel": "منطقة الخريطة"
     },
+    "savedViews": {
+      "button": "العروض المحفوظة",
+      "saveCurrent": "حفظ العرض الحالي",
+      "alreadySaved": "هذا العرض محفوظ بالفعل",
+      "defaultName": "عرض محفوظ",
+      "nameLabel": "اسم العرض",
+      "rename": "إعادة التسمية",
+      "delete": "حذف",
+      "confirmDelete": "حذف \"{name}\"؟",
+      "cancel": "إلغاء",
+      "empty": "لا توجد عروض محفوظة بعد",
+      "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "nameInvalid": "استخدم من 1 إلى 80 حرفًا."
+    },
     "mapSettings": {
       "title": "إعدادات الخريطة",
       "roads": "الطرق",

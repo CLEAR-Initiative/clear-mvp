@@ -527,6 +527,18 @@ Fix for table-of-contents and in-page search in **API documentation** — not a 
 product global command palette.
 _Avoid_: booking this as in-app Cmd-K search; conflating with Detection/Map filters.
 
+**Saved view**:
+A map state on map v2 that a user saved under a name so they can open it again. The user
+can see their saved views and rename them. It keeps how the map looks (view, basemap,
+layers, time, filters, map settings) and the selected place. It does not keep an open
+detection or an open stack list. A rolling time range ("last 7 days") stays rolling: it
+counts back from the moment the view is opened. A saved view is private: only the user
+who saved it sees it. The user can rename or delete it, but not change the map state it
+holds; to change that, they save a new view. The map counts as showing a saved view when
+everything matches except a small camera move (under half a zoom level, and under about 50
+pixels of pan); a bigger move is a new view the user can save.
+_Avoid_: "bookmark" (reserved for saving a single **Detection**); "favourite"; "preset".
+
 ### Foresight
 
 **Foresight**:

@@ -10,7 +10,7 @@ import {
   timelineExtent,
 } from "../timeframe/model";
 
-const timeframeParser = createParser({
+export const timeframeParser = createParser({
   parse: parseTimeframe,
   serialize: serializeTimeframe,
   eq: (a, b) => serializeTimeframe(a) === serializeTimeframe(b),

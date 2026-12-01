@@ -4884,6 +4884,20 @@
       "countryLabel": "Pays de la carte",
       "regionLabel": "Région de la carte"
     },
+    "savedViews": {
+      "button": "Vues enregistrées",
+      "saveCurrent": "Enregistrer la vue actuelle",
+      "alreadySaved": "Cette vue est déjà enregistrée",
+      "defaultName": "Vue enregistrée",
+      "nameLabel": "Nom de la vue",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer « {name} » ?",
+      "cancel": "Annuler",
+      "empty": "Aucune vue enregistrée",
+      "saveFailed": "Échec de l’enregistrement. Réessayez.",
+      "nameInvalid": "Utilisez entre 1 et 80 caractères."
+    },
     "mapSettings": {
       "title": "Paramètres de la carte",
       "roads": "Routes",
