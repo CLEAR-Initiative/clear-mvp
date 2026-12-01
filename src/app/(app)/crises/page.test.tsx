@@ -86,4 +86,24 @@ describe("CrisesPage", () => {
     renderPage();
     expect(screen.getByText("crises.loadError")).toBeTruthy();
   });
+
+  it("names the state of a crisis placed in a district", () => {
+    listResult.data = [
+      {
+        ...crisis("d", "Shelling in Kadugli", "2026-11-30T08:00:00Z"),
+        generalLocation: {
+          id: "l3",
+          name: "Kadugli",
+          level: 3,
+          ancestorIds: ["l0", "l1"],
+          ancestors: [
+            { id: "l0", name: "Sudan", level: 0 },
+            { id: "l1", name: "South Kordofan", level: 1 },
+          ],
+        },
+      },
+    ];
+    renderPage();
+    expect(screen.getByText("South Kordofan")).toBeTruthy();
+  });
 });

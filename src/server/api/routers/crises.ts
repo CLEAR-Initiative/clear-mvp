@@ -111,10 +111,15 @@ const CRISIS_FIELDS = `
   events { ${EVENT_FIELDS} }
 `;
 
-/** Country scoping only — no geometry walk (list payloads stay slim). */
+/**
+ * Country scoping plus the place name — no geometry walk (list payloads stay
+ * slim). `ancestors` carries names only, so a district or town still shows
+ * its state on the Crises page (resolveLocationName).
+ */
 const CRISIS_LIST_LOCATION_FIELDS = `
   id name level ancestorIds
   parent { id parent { id parent { id } } }
+  ancestors { id name level }
 `;
 
 /** Cheaper field set for list views - no per-event detail. */
