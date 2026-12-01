@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SEVERITY, resolveSeverity, severityRange } from "./severity";
+import { DEFAULT_SEVERITY, resolveSeverity, severityQuery } from "./severity";
 
-describe("severityRange", () => {
-  it("sends the span of the picked levels, and no bounds for all", () => {
-    expect(severityRange(DEFAULT_SEVERITY)).toEqual({ severityMin: 4, severityMax: 5 });
-    expect(severityRange(["critical", "low"])).toEqual({ severityMin: 1, severityMax: 5 });
-    expect(severityRange(["low"])).toEqual({ severityMin: 1, severityMax: 2 });
-    expect(severityRange("all")).toEqual({});
+describe("severityQuery", () => {
+  it("sends the picked scores, unknown as its own flag, and nothing for all", () => {
+    expect(severityQuery(DEFAULT_SEVERITY)).toEqual({ severities: [5, 4], includeUnknownSeverity: false });
+    expect(severityQuery(["critical", "low", "unknown"])).toEqual({ severities: [5, 1, 2], includeUnknownSeverity: true });
+    expect(severityQuery(["unknown"])).toEqual({ severityMax: 0, includeUnknownSeverity: true });
+    expect(severityQuery("all")).toEqual({});
   });
 });
 

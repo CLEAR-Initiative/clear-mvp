@@ -1,4 +1,4 @@
-export const SEVERITY_LEVELS = ["critical", "high", "medium", "low"] as const;
+export const SEVERITY_LEVELS = ["critical", "high", "medium", "low", "unknown"] as const;
 
 export type SeverityLevel = (typeof SEVERITY_LEVELS)[number];
 
@@ -6,11 +6,14 @@ export type SeveritySelection = "all" | SeverityLevel[];
 
 export const DEFAULT_SEVERITY: SeverityLevel[] = ["critical", "high"];
 
-const LEVEL_BOUNDS: Record<SeverityLevel, [number, number]> = {
-  critical: [5, 5],
-  high: [4, 4],
-  medium: [3, 3],
+export type SeverityQuery = { severities?: number[]; severityMax?: number; includeUnknownSeverity?: boolean };
+
+const LEVEL_SCORES: Record<SeverityLevel, number[]> = {
+  critical: [5],
+  high: [4],
+  medium: [3],
   low: [1, 2],
+  unknown: [],
 };
 
 function inOrder(levels: readonly string[]): SeverityLevel[] {
@@ -42,13 +45,13 @@ export function resolveSeverity(raw: string[] | null): { severity: SeveritySelec
   return { severity, changed };
 }
 
-export function severityRange(severity: SeveritySelection): { severityMin?: number; severityMax?: number } {
+export function severityQuery(severity: SeveritySelection): SeverityQuery {
   if (severity === "all") return {};
-  const bounds = severity.map((level) => LEVEL_BOUNDS[level]);
-  return {
-    severityMin: Math.min(...bounds.map(([min]) => min)),
-    severityMax: Math.max(...bounds.map(([, max]) => max)),
-  };
+  const severities = severity.flatMap((level) => LEVEL_SCORES[level]);
+  const includeUnknownSeverity = severity.includes("unknown");
+  // clear-api reads an empty severities list as no filter, so an empty range asks for unknown only.
+  if (severities.length === 0) return { severityMax: 0, includeUnknownSeverity };
+  return { severities, includeUnknownSeverity };
 }
 
 export function toggleSeverity(severity: SeveritySelection, level: SeverityLevel): SeveritySelection {

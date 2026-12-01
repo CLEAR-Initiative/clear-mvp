@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { GqlAlert, GqlEvent, GqlLocation, GqlSignal } from "~/lib/types/graphql";
 import { api } from "~/trpc/react";
+import type { SeverityQuery } from "../filters/severity";
 import { locationPoint, signalPoint } from "../layers/detections/to-features";
 import { placeLocationId } from "../place/model";
 import type { DetectionKind, LngLatPoint } from "../selection";
@@ -71,9 +72,9 @@ export function detectionsQueryInput(
   range: { from: string; to?: string },
   locationId: string | null,
   eventTypes?: string[],
-  severityRange?: { severityMin?: number; severityMax?: number },
+  severityQuery?: SeverityQuery,
 ) {
-  const input = { ...range, includeDummy: true as const, ...(locationId ? { locationId } : {}), ...severityRange };
+  const input = { ...range, includeDummy: true as const, ...(locationId ? { locationId } : {}), ...severityQuery };
   if (kind === "signal") return input;
   const filtered = eventTypes?.length ? { ...input, eventTypes } : input;
   return kind === "alert" ? { ...filtered, status: "published" as const } : filtered;
@@ -87,18 +88,18 @@ export function useDetectionsForMap(kind: DetectionKind | null) {
   const range = useTimeframeQuery();
   const { status, place } = useMapPlace();
   const locationId = placeLocationId(place);
-  const { eventTypes, held, severityRange } = useMapFilters();
+  const { eventTypes, held, severityQuery } = useMapFilters();
   const placeReady = status !== "loading";
   const filtersReady = !held;
-  const signals = api.signals.forMap.useQuery(detectionsQueryInput("signal", range, locationId, undefined, severityRange), {
+  const signals = api.signals.forMap.useQuery(detectionsQueryInput("signal", range, locationId, undefined, severityQuery), {
     placeholderData: (prev) => prev,
     enabled: kind === "signal" && placeReady,
   });
-  const events = api.alerts.eventsForMap.useQuery(detectionsQueryInput("event", range, locationId, eventTypes, severityRange), {
+  const events = api.alerts.eventsForMap.useQuery(detectionsQueryInput("event", range, locationId, eventTypes, severityQuery), {
     placeholderData: (prev) => prev,
     enabled: kind === "event" && placeReady && filtersReady,
   });
-  const alerts = api.alerts.alertsForMap.useQuery(detectionsQueryInput("alert", range, locationId, eventTypes, severityRange), {
+  const alerts = api.alerts.alertsForMap.useQuery(detectionsQueryInput("alert", range, locationId, eventTypes, severityQuery), {
     placeholderData: (prev) => prev,
     enabled: kind === "alert" && placeReady && filtersReady,
   });

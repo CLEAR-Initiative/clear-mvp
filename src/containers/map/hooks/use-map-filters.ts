@@ -3,7 +3,7 @@ import { parseAsArrayOf, parseAsString, useQueryStates } from "nuqs";
 import type { HierarchyLevel1 } from "~/components/disaster-type-picker";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { api } from "~/trpc/react";
-import { resolveSeverity, severityParam, severityRange, type SeveritySelection } from "../filters/severity";
+import { resolveSeverity, severityParam, severityQuery, type SeveritySelection } from "../filters/severity";
 import { filterEventTypes, NO_FILTERS, resolveMapFilters, type MapFilters } from "../filters/model";
 
 export type MapFiltersStatus = "loading" | "ready" | "error";
@@ -37,7 +37,7 @@ export function useMapFilters() {
     [resolved, hierarchy],
   );
   const { severity, changed: severityChanged } = useMemo(() => resolveSeverity(params.severity), [params.severity]);
-  const range = useMemo(() => severityRange(severity), [severity]);
+  const query = useMemo(() => severityQuery(severity), [severity]);
   const held = status === "loading" && raw.crisisTypes.length > 0;
 
   const changed = resolved?.changed ?? false;
@@ -70,5 +70,5 @@ export function useMapFilters() {
     [setParams],
   );
 
-  return { status, hierarchy, filters, eventTypes, held, setCrisisTypes, severity, severityRange: range, setSeverity };
+  return { status, hierarchy, filters, eventTypes, held, setCrisisTypes, severity, severityQuery: query, setSeverity };
 }
