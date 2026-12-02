@@ -40,7 +40,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useFormatter, useMessages, useNow, useTranslations } from "next-intl";
 import { type ChangeEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { api } from "~/trpc/react";
@@ -996,6 +996,7 @@ function UsersPanel() {
 /* ─── Features panel ──────────────────────────────────────── */
 function FeaturesPanel() {
   const t = useTranslations("admin.features");
+  const flagMessages: Partial<Record<string, { label: string; description: string }>> = useMessages().admin.features.flags;
   const { features, isLoading, toggle } = useFeatureFlags();
 
   if (isLoading || !features.length) {
@@ -1023,6 +1024,7 @@ function FeaturesPanel() {
         <Stack gap={0}>
           {features.map((feature, i) => {
             const isCore = feature.tier === 1;
+            const { label, description } = flagMessages[feature.key] ?? feature;
             return (
               <Group
                 key={feature.key}
@@ -1038,18 +1040,19 @@ function FeaturesPanel() {
                 <Box style={{ flex: 1, minWidth: 0 }}>
                   <Group gap={8} mb={2}>
                     <Text fw={500} c={colors.textPrimary} style={{ fontSize: fontSizesPx.lg }}>
-                      {feature.label}
+                      {label}
                     </Text>
                     {isCore && (
                       <IconLock size={14} style={{ color: colors.textMuted }} />
                     )}
                   </Group>
                   <Text c={colors.textSecondary} style={{ fontSize: fontSizesPx.md }}>
-                    {feature.description}
+                    {description}
                   </Text>
                 </Box>
                 <Switch
                   checked={feature.enabled}
+                  aria-label={label}
                   disabled={isCore}
                   onChange={(e) => toggle(feature.key, e.currentTarget.checked)}
                   size="md"

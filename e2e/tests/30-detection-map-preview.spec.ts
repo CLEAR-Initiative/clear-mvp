@@ -88,6 +88,151 @@ test.beforeAll(async ({ playwright }) => {
   await enableFeatureFlags(playwright, ["agent"]);
 });
 
+async function hasSatelliteImagery(page: Page) {
+  return page.evaluate(() => {
+    const map = window.__clearE2EMap as MapboxMap | undefined;
+    return !!map?.isStyleLoaded() && Object.values(map.getStyle()?.sources ?? {}).some(
+      (source) => source.type === "raster" && source.url?.includes("mapbox.satellite"),
+    );
+  });
+}
+
+test("Detection Layers switches between Simple, Topography and Satellite", async ({ page, playwright }) => {
+  await enableFeatureFlags(playwright, ["detection_basemaps"]);
+  await page.goto("/detection", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("map-layers-toggle").click();
+  await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
+
+  const hasTerrainRelief = () => page.evaluate(() =>
+    Boolean((window.__clearE2EMap as MapboxMap | undefined)?.getLayer("terrain-hillshade")),
+  );
+  await page.getByText("Topography", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Topography" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") await expect.poll(hasTerrainRelief).toBe(true);
+
+  await page.getByText("Simple", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") await expect.poll(hasTerrainRelief).toBe(false);
+
+  await page.getByText("Satellite", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Satellite" })).toBeChecked();
+  if (process.env.E2E_REAL_MAP === "1") {
+    await expect.poll(() => hasSatelliteImagery(page)).toBe(true);
+  }
+});
+
+test("Satellite selected while the first basemap loads is applied", async ({ page, playwright }) => {
+  test.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas");
+  await enableFeatureFlags(playwright, ["detection_basemaps"]);
+  const initialStyle = /\/styles\/v1\/mapbox\/(light|dark)-v11\?/;
+  // Hold the actual Simple style until the user has chosen Satellite.
+  await page.route(initialStyle, async (route) => {
+    await page.getByRole("radio", { name: "Satellite", checked: true }).waitFor({ state: "attached" });
+    await route.continue();
+  }, { times: 1 });
+  await Promise.all([
+    page.waitForRequest(initialStyle),
+    page.goto("/detection", { waitUntil: "domcontentloaded" }),
+  ]);
+  await page.getByTestId("map-layers-toggle").click();
+  await page.getByText("Satellite", { exact: true }).click();
+  await expect.poll(() => hasSatelliteImagery(page)).toBe(true);
+});
+
+test("switching basemaps preserves the selected state's highlight and the user's camera", async ({ page, playwright }) => {
+  test.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas");
+  await enableFeatureFlags(playwright, ["detection_basemaps"]);
+  const sudan = await countryIdByName(page, "Sudan");
+  await page.goto(`/detection?tab=events&c=${sudan}`, { waitUntil: "domcontentloaded" });
+  const state = page.getByRole("button", { name: "Khartoum", exact: true });
+  await state.click();
+  await expect(state).toHaveAttribute("aria-pressed", "true");
+  await page.waitForFunction(() => {
+    const map = window.__clearE2EMap as MapboxMap | undefined;
+    return map?.getLayer("region-highlight-fill") && !map.isMoving();
+  });
+  await page.evaluate(() => {
+    (window.__clearE2EMap as MapboxMap).jumpTo({ center: [31.92, 15.85], zoom: 9.25 });
+  });
+  await page.getByTestId("map-layers-toggle").click();
+  for (const basemap of ["Topography", "Simple", "Satellite", "Topography"]) {
+    await page.getByText(basemap, { exact: true }).click();
+    await expect.poll(() => page.evaluate(() => {
+      const map = window.__clearE2EMap as MapboxMap;
+      if (!map.isStyleLoaded() || map.isMoving() || !map.getLayer("region-highlight-fill")) return null;
+      const { lng, lat } = map.getCenter();
+      return {
+        topography: !!map.getLayer("terrain-hillshade"),
+        satellite: Object.values(map.getStyle()?.sources ?? {}).some(
+          (source) => source.type === "raster" && source.url?.includes("mapbox.satellite"),
+        ),
+        countryOpacity: map.getLayer("focus-highlight-fill") ? map.getPaintProperty("focus-highlight-fill", "fill-opacity") : null,
+        camera: [lng, lat, map.getZoom()],
+      };
+    }), { message: `${basemap} keeps the state highlighted and the manual camera position` }).toEqual({
+      topography: basemap === "Topography",
+      satellite: basemap === "Satellite",
+      countryOpacity: basemap === "Simple" ? 0 : null,
+      camera: [expect.closeTo(31.92, 4), expect.closeTo(15.85, 4), expect.closeTo(9.25, 4)],
+    });
+  }
+});
+
+// A service worker can fetch the unmodified seed data before the page route supplies its district polygon.
+const populationTest = test.extend({ serviceWorkers: "block" });
+populationTest("Detection Population draws districts for the selected country and clears them on exit", async ({ page }) => {
+  populationTest.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas");
+  const sudan = await countryIdByName(page, "Sudan");
+  const requestedCountries: string[] = [];
+  await page.route("**/api/trpc/*getPopulationBoundaries*", async (route) => {
+    const url = new URL(route.request().url());
+    const index = url.pathname.split("/").pop()!.split(",").indexOf("locations.getPopulationBoundaries");
+    const input = JSON.parse(url.searchParams.get("input")!);
+    requestedCountries.push((input[index] ?? input).json.countryId);
+    const response = await route.fetch();
+    const body = await response.json();
+    const data = (Array.isArray(body) ? body[index] : body).result.data;
+    // Seeded Sudan districts have points and no population. Give one district a
+    // polygon and count so the real renderer can paint it in this browser only.
+    data.json = [{ ...data.json[0], population: "42000", geometry: {
+      type: "Polygon",
+      coordinates: [[[32.45, 15.5], [32.67, 15.5], [32.56, 15.7], [32.45, 15.5]]],
+    } }];
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto(`/detection?tab=events&c=${sudan}`, { waitUntil: "domcontentloaded" });
+  // The server sends the Layers button before the country map is interactive.
+  await expect(page.getByRole("button", { name: "Khartoum", exact: true })).toBeVisible();
+  await page.getByTestId("map-layers-toggle").click();
+  const population = page.locator('[data-tour="map-layers-panel"] div').filter({ hasText: /^Population$/ })
+    .locator('input[type="checkbox"]');
+  await expect(population).toBeVisible();
+  expect(requestedCountries).toEqual([]);
+  const drawnPopulation = () => page.evaluate(() => {
+    const map = window.__clearE2EMap as MapboxMap | undefined;
+    if (!map?.getLayer("population-fill")) return null;
+    return map.queryRenderedFeatures(map.project([32.56, 15.56]), { layers: ["population-fill"] })[0]?.properties?.population;
+  });
+  await population.check();
+  await page.waitForFunction(() => {
+    const map = window.__clearE2EMap as MapboxMap | undefined;
+    return map?.getLayer("population-fill") && !map.isMoving();
+  });
+  await page.evaluate(() => {
+    (window.__clearE2EMap as MapboxMap).jumpTo({ center: [32.56, 15.56], zoom: 9 });
+  });
+  await expect.poll(drawnPopulation).toBe(42000);
+  await population.uncheck();
+  await expect.poll(drawnPopulation).toBeNull();
+  await population.check();
+  await expect.poll(drawnPopulation).toBe(42000);
+  await page.getByTestId("detection-country-select").click();
+  await page.getByRole("option", { name: "All Countries", exact: true }).click();
+  await expect(population).toBeHidden();
+  await expect.poll(drawnPopulation).toBeNull();
+  expect(requestedCountries).toEqual([sudan]);
+});
+
 test("selecting an offscreen signal from the feed or preview arrows frames both locations and restores the zoom", async ({ page }) => {
   test.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas in the E2E image");
   const nyala = "IDP camp overcrowding reported in Nyala";
