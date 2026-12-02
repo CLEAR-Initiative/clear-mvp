@@ -32,7 +32,10 @@ export function usePlaceFit(status: MapPlaceStatus, place: MapPlace): FitTo | nu
     previous.current = placeId;
     latest.current = placeId;
     if (first && (urlHasView || placeId === null)) return;
-    if (cameraMoved) return;
+    if (cameraMoved) {
+      setFitTo(null);
+      return;
+    }
 
     if (placeId === null) {
       setFitTo(null);

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import type { MapPlace } from "~/containers/map/place/model";
 
 let searchParams = new URLSearchParams();
@@ -45,5 +45,18 @@ describe("usePlaceFit", () => {
     rerender({ place: { kind: "global" } });
     expect(fetchLocation).not.toHaveBeenCalled();
     expect(setView).not.toHaveBeenCalled();
+  });
+
+  it("drops the last fit when a place arrives with its own camera, so the same place can fit again", async () => {
+    fetchLocation.mockResolvedValue({
+      geometry: { type: "Polygon", coordinates: [[[14, 8], [24, 8], [24, 23], [14, 23], [14, 8]]] },
+    });
+    const { result, rerender } = renderAt(sudan);
+    searchParams = new URLSearchParams("place=tcd&center=30,15&zoom=5");
+    rerender({ place: chad });
+    await waitFor(() => expect(result.current?.key).toBe("tcd"));
+    searchParams = new URLSearchParams("place=sdn&center=30,15&zoom=6");
+    rerender({ place: sudan });
+    expect(result.current).toBeNull();
   });
 });
