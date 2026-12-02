@@ -63,6 +63,11 @@ describe("isSameSavedView", () => {
     expect(isSameSavedView(saved, at("center=30.1,15.05&zoom=6&basemap=satellite"))).toBe(true);
   });
 
+  it("matches after a small pan across the date line", () => {
+    const fiji = at("center=179.99,-17&zoom=6&basemap=satellite");
+    expect(isSameSavedView(fiji, at("center=-179.99,-17&zoom=6&basemap=satellite"))).toBe(true);
+  });
+
   it("does not match after a pan across the screen", () => {
     expect(isSameSavedView(saved, at("center=32,15&zoom=6&basemap=satellite"))).toBe(false);
   });
@@ -70,6 +75,11 @@ describe("isSameSavedView", () => {
   it("matches within half a zoom level and not beyond", () => {
     expect(isSameSavedView(saved, at("center=30,15&zoom=6.4&basemap=satellite"))).toBe(true);
     expect(isSameSavedView(saved, at("center=30,15&zoom=6.6&basemap=satellite"))).toBe(false);
+  });
+
+  it("matches the same crisis types picked in another order", () => {
+    const flood = at("center=30,15&zoom=6&basemap=satellite&crisisType=flood,drought");
+    expect(isSameSavedView(flood, at("center=30,15&zoom=6&basemap=satellite&crisisType=drought,flood"))).toBe(true);
   });
 
   it("does not match when anything besides the camera differs", () => {

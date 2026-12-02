@@ -25,7 +25,11 @@ const load = createLoader(savedViewParsers);
 
 export function canonicalQuery(state: SavedViewState): string {
   const { severity } = resolveSeverity(state.severity);
-  const explicit = { ...state, severity: severity === "all" ? ["all"] : severity };
+  const explicit = {
+    ...state,
+    crisisType: [...state.crisisType].sort(),
+    severity: severity === "all" ? ["all"] : severity,
+  };
   const query = serialize(explicit).replace(/^\?/, "");
   if (query === "") return "";
   return query
@@ -50,7 +54,8 @@ function mercator([lng, lat]: readonly [number, number]): [number, number] {
 function pixelDistance(a: readonly [number, number], b: readonly [number, number], zoom: number): number {
   const [ax, ay] = mercator(a);
   const [bx, by] = mercator(b);
-  return Math.hypot(ax - bx, ay - by) * TILE_SIZE * 2 ** zoom;
+  const dx = Math.abs(ax - bx);
+  return Math.hypot(Math.min(dx, 1 - dx), ay - by) * TILE_SIZE * 2 ** zoom;
 }
 
 export function isSameSavedView(a: string, b: string): boolean {
