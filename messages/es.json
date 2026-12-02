@@ -4943,6 +4943,13 @@
       "heatmap": "Mapa de calor",
       "low": "Baja",
       "high": "Alta"
+    },
+    "search": {
+      "open": "Buscar lugares o coordenadas",
+      "placeholder": "Lugar o lat, lng",
+      "clear": "Borrar búsqueda",
+      "noResults": "No se encontraron lugares",
+      "error": "Búsqueda no disponible"
     }
   },
   "whatsNew": {

@@ -4943,6 +4943,13 @@
       "heatmap": "Heatmap",
       "low": "Low",
       "high": "High"
+    },
+    "search": {
+      "open": "Search places or coordinates",
+      "placeholder": "Place or lat, lng",
+      "clear": "Clear search",
+      "noResults": "No places found",
+      "error": "Search unavailable"
     }
   },
   "whatsNew": {
