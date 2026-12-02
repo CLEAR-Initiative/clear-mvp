@@ -178,8 +178,10 @@ test("switching basemaps preserves the selected state's highlight and the user's
   }
 });
 
-test("Detection Population draws districts for the selected country and clears them on exit", async ({ page }) => {
-  test.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas");
+// A service worker can fetch the unmodified seed data before the page route supplies its district polygon.
+const populationTest = test.extend({ serviceWorkers: "block" });
+populationTest("Detection Population draws districts for the selected country and clears them on exit", async ({ page }) => {
+  populationTest.skip(process.env.E2E_REAL_MAP !== "1", "requires the real Mapbox canvas");
   const sudan = await countryIdByName(page, "Sudan");
   const requestedCountries: string[] = [];
   await page.route("**/api/trpc/*getPopulationBoundaries*", async (route) => {
