@@ -387,6 +387,12 @@
       "approveFailed": "Could not approve user"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Detection basemaps",
+          "description": "Choose Simple, Topography or Satellite on the Detection map."
+        }
+      },
       "stats": {
         "total": "Total Features",
         "enabled": "Enabled",

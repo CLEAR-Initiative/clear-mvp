@@ -798,6 +798,7 @@ export function MapFirstView(props: MapFirstViewProps) {
           mapboxAdmin1Isos={mapboxAdmin1Isos}
           boundaryLevel={boundaryLevel}
           onBoundaryLevelChange={onBoundaryLevelChange}
+          countryLocationId={countryLocationId}
           focusCountryPCode={focusCountryPCode}
           focusCountryName={focusCountryName}
           focusCountryGeometry={focusCountryGeometry}

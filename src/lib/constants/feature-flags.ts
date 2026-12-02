@@ -70,6 +70,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
 
   // Tier 4 - Lower Priority
   {
+    key: "detection_basemaps",
+    label: "Detection basemaps",
+    description: "Choose Simple, Topography or Satellite on the Detection map.",
+    tier: 4,
+    defaultEnabled: false,
+  },
+  {
     key: "knowledge_hub",
     label: "Knowledge Hub",
     description: "Document library and contacts panel",
