@@ -1230,7 +1230,8 @@
           "other": "Otras organizaciones"
         }
       }
-    }
+    },
+    "backToCrises": "Volver a las crisis"
   },
   "dashboard": {
     "rightPanel": {
@@ -2243,7 +2244,8 @@
       "operations": "Operaciones",
       "cash": "Asistencia en efectivo",
       "knowledge": "Centro de conocimiento",
-      "agent": "Agente"
+      "agent": "Agente",
+      "crises": "Crisis"
     },
     "itemSoon": "{label} (pronto)",
     "expand": "Expandir",
@@ -2261,7 +2263,8 @@
     "country": {
       "label": "País",
       "placeholder": "Elige un país"
-    }
+    },
+    "whatsNew": "Novedades"
   },
   "noAccess": {
     "title": "En espera de acceso",
@@ -4861,7 +4864,20 @@
         "disasters": "Desastres",
         "showDisasters": "Mostrar desastres",
         "placeholder": "Seleccionar detecciones",
-        "clear": "Borrar detecciones"
+        "clear": "Borrar detecciones",
+        "allCrisisTypes": "Todos los tipos de crisis",
+        "crisisTypeLabel": "Tipo de crisis",
+        "removeFilter": "Quitar {name}",
+        "selectedCount": "{count} tipos de crisis seleccionados",
+        "clearCrisisTypes": "Borrar los tipos de crisis",
+        "severityLabel": "Gravedad",
+        "allSeverities": "Todas las gravedades",
+        "severitiesSelected": "{count} gravedades seleccionadas",
+        "clearSeverities": "Borrar las gravedades",
+        "signalsNote": "Las señales aún no se pueden filtrar por tipo de crisis.",
+        "noOptions": "No hay opciones",
+        "optionSelected": "seleccionado",
+        "optionPartlySelected": "parcialmente seleccionado"
       }
     },
     "place": {
@@ -4928,5 +4944,22 @@
       "low": "Baja",
       "high": "Alta"
     }
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "subtitle": "Lo que cambió en CLEAR en cada ciclo de desarrollo.",
+    "empty": "Todavía no hay novedades. La primera aparecerá aquí al final del ciclo actual.",
+    "error": "No se pudieron cargar las novedades. Inténtelo de nuevo en un momento.",
+    "openInApp": "Abrir en CLEAR"
+  },
+  "crises": {
+    "title": "Crisis",
+    "subtitle": "Todas las crisis que puede ver, las más recientes primero.",
+    "listTitle": "{count, plural, one {# crisis} other {# crisis}}",
+    "loadError": "No se pudieron cargar las crisis. Inténtelo de nuevo.",
+    "empty": "Aún no hay crisis. Cree una desde un evento: Añadir a crisis y luego Crear crisis.",
+    "untitled": "Crisis sin título",
+    "eventCount": "{count, plural, one {# evento} other {# eventos}}",
+    "created": "Creada el {date}"
   }
 }

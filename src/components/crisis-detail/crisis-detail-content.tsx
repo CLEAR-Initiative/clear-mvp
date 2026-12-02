@@ -420,7 +420,7 @@ export function CrisisDetailContent({
         </Text>
         {mode === "page" && (
           <Link
-            href={referrer === "map" ? mapReturnHref() : "/insights"}
+            href={referrer === "map" ? mapReturnHref() : "/crises"}
             style={{
               display: "inline-block",
               marginTop: 16,
@@ -429,7 +429,7 @@ export function CrisisDetailContent({
               fontWeight: 500,
             }}
           >
-            &larr; {t("backToAnalysis")}
+            &larr; {t("backToCrises")}
           </Link>
         )}
       </Box>
@@ -501,13 +501,13 @@ export function CrisisDetailContent({
         >
           <Group justify="space-between">
             <Link
-              href={referrer === "map" ? mapReturnHref() : "/insights"}
+              href={referrer === "map" ? mapReturnHref() : "/crises"}
               style={{ textDecoration: "none" }}
             >
               <Group gap={6} className="hover:opacity-70" style={{ cursor: "pointer" }}>
                 <IconArrowLeft size={14} color="var(--color-text-secondary)" />
                 <Text size="sm" c="var(--color-text-secondary)" fw={500}>
-                  {t("backToAnalysis")}
+                  {t("backToCrises")}
                 </Text>
               </Group>
             </Link>

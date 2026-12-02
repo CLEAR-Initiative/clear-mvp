@@ -169,6 +169,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     tier: 4,
     defaultEnabled: false,
   },
+  {
+    key: "crisis",
+    label: "Crises",
+    description:
+      "Crisis records: the Crises list at /crises (nav item), Create crisis and Add to crisis on the Detection bulk bar and the Event page, the Map's Crisis marker view, and /crisis/<id>. Off: all of these are hidden and the pages return 404; existing crises stay in clear-api. Not the map-v2 Crisis layer, which filters by crisis type.",
+    tier: 3,
+    defaultEnabled: true,
+    route: "/crises",
+  },
 ];
 
 export const TIER_LABELS: Record<number, string> = {

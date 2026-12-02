@@ -1230,7 +1230,8 @@
           "other": "منظمات أخرى"
         }
       }
-    }
+    },
+    "backToCrises": "العودة إلى الأزمات"
   },
   "dashboard": {
     "rightPanel": {
@@ -2243,7 +2244,8 @@
       "operations": "العمليات",
       "cash": "المساعدة النقدية",
       "knowledge": "مركز المعرفة",
-      "agent": "الوكيل"
+      "agent": "الوكيل",
+      "crises": "الأزمات"
     },
     "itemSoon": "{label} (قريباً)",
     "expand": "توسيع",
@@ -2261,7 +2263,8 @@
     "country": {
       "label": "البلد",
       "placeholder": "اختر بلدًا"
-    }
+    },
+    "whatsNew": "ما الجديد"
   },
   "noAccess": {
     "title": "في انتظار الوصول",
@@ -4861,7 +4864,20 @@
         "disasters": "الكوارث",
         "showDisasters": "إظهار الكوارث",
         "placeholder": "اختر عمليات الرصد",
-        "clear": "مسح عمليات الرصد"
+        "clear": "مسح عمليات الرصد",
+        "allCrisisTypes": "كل أنواع الأزمات",
+        "crisisTypeLabel": "نوع الأزمة",
+        "removeFilter": "إزالة {name}",
+        "selectedCount": "تم تحديد {count} من أنواع الأزمات",
+        "clearCrisisTypes": "مسح أنواع الأزمات",
+        "severityLabel": "الخطورة",
+        "allSeverities": "جميع مستويات الخطورة",
+        "severitiesSelected": "{count} مستويات خطورة محددة",
+        "clearSeverities": "مسح مستويات الخطورة",
+        "signalsNote": "لا يمكن بعد تصفية الإشارات حسب نوع الأزمة.",
+        "noOptions": "لا توجد خيارات",
+        "optionSelected": "محدد",
+        "optionPartlySelected": "محدد جزئيا"
       }
     },
     "place": {
@@ -4928,5 +4944,22 @@
       "low": "منخفضة",
       "high": "مرتفعة"
     }
+  },
+  "whatsNew": {
+    "title": "ما الجديد",
+    "subtitle": "ما الذي تغيّر في CLEAR في كل دورة تطوير.",
+    "empty": "لا توجد تحديثات بعد. سيظهر أول تحديث هنا في نهاية الدورة الحالية.",
+    "error": "تعذّر تحميل ما الجديد. حاول مرة أخرى بعد قليل.",
+    "openInApp": "فتح في CLEAR"
+  },
+  "crises": {
+    "title": "الأزمات",
+    "subtitle": "كل الأزمات التي يمكنك رؤيتها، الأحدث أولاً.",
+    "listTitle": "{count, plural, one {أزمة واحدة} other {# أزمات}}",
+    "loadError": "تعذّر تحميل الأزمات. حاول مرة أخرى.",
+    "empty": "لا توجد أزمات بعد. أنشئ واحدة من حدث: أضف إلى أزمة، ثم أنشئ أزمة جديدة.",
+    "untitled": "أزمة بلا عنوان",
+    "eventCount": "{count, plural, one {حدث واحد} other {# أحداث}}",
+    "created": "أُنشئت في {date}"
   }
 }

@@ -3,6 +3,7 @@ import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { graphqlFetch, cookieHeaders } from "~/server/api/graphql";
 import type { GqlSignal, GqlSignalDetail } from "~/lib/types/graphql";
 import { sanitizeLocationGeometry, sanitizeSignalListGeometry } from "~/lib/geo/to-map-point";
+import { API_PAGE_MAX, fetchAllPages, type PaginatedResult } from "~/server/api/fetch-all-pages";
 
 /** Other sites only need a point and a name for the minimap. */
 const SITE_LOCATION_FIELDS = `id name level geometry`;
@@ -177,12 +178,6 @@ const SIGNALS_PAGE_QUERY = `
 const SIGNAL_ORDER = ["PUBLISHED_DESC", "PUBLISHED_ASC", "SEVERITY_DESC", "SEVERITY_ASC"] as const;
 const dateLike = z.union([z.date(), z.string()]).optional();
 
-interface PaginatedResult<T> {
-  items: T[];
-  totalCount: number;
-  hasMore: boolean;
-}
-
 export const signalsRouter = createTRPCRouter({
   list: protectedProcedure
     .input(z.object({ teamId: z.string().nullish(), includeDummy: z.boolean().optional() }).optional())
@@ -209,19 +204,16 @@ export const signalsRouter = createTRPCRouter({
         teamId: z.string().nullish(),
         locationId: z.string().nullish(),
         includeDummy: z.boolean().optional(),
+        severities: z.array(z.number().int().min(1).max(5)).optional(),
+        severityMax: z.number().int().min(0).max(5).optional(),
+        includeUnknownSeverity: z.boolean().optional(),
         from: dateLike,
         to: dateLike,
       }).optional(),
     )
     .query(async ({ ctx, input }) => {
-      // Paginate through all results using signalsPage (server-side filtering)
-      const signals: GqlSignal[] = [];
-      let offset = 0;
-      const limit = 500;
-      let hasMore = true;
-
-      while (hasMore) {
-        const data = await graphqlFetch<{ signalsPage: PaginatedResult<GqlSignal> }>(
+      const signals = await fetchAllPages((offset, limit) =>
+        graphqlFetch<{ signalsPage: PaginatedResult<GqlSignal> }>(
           SIGNALS_PAGE_QUERY,
           {
             input: {
@@ -231,16 +223,15 @@ export const signalsRouter = createTRPCRouter({
               ...(input?.locationId ? { locationId: input.locationId } : {}),
               ...(input?.from ? { from: input.from } : {}),
               ...(input?.to ? { to: input.to } : {}),
+              ...(input?.severities?.length ? { severities: input.severities } : {}),
+              ...(input?.severityMax != null ? { severityMax: input.severityMax } : {}),
+              ...(input?.includeUnknownSeverity != null ? { includeUnknownSeverity: input.includeUnknownSeverity } : {}),
               includeDummy: input?.includeDummy ?? true,
             },
           },
           cookieHeaders(ctx),
-        );
-
-        signals.push(...data.signalsPage.items);
-        hasMore = data.signalsPage.hasMore;
-        offset += limit;
-      }
+        ).then((data) => data.signalsPage),
+      );
 
       // Sanitize geometries: replace Polygon/MultiPolygon with centroid Points
       for (const signal of signals) {
@@ -256,7 +247,7 @@ export const signalsRouter = createTRPCRouter({
   signalsPage: protectedProcedure
     .input(
       z.object({
-        limit: z.number().int().min(1).max(500).optional(),
+        limit: z.number().int().min(1).max(API_PAGE_MAX).optional(),
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(SIGNAL_ORDER).optional(),
         teamId: z.string().nullish(),
