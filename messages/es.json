@@ -387,6 +387,12 @@
       "approveFailed": "No se pudo aprobar al usuario"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Mapas base de Detección",
+          "description": "Elige un mapa base simple, topográfico o satelital en Detección."
+        }
+      },
       "stats": {
         "total": "Total de funciones",
         "enabled": "Activadas",
@@ -1224,7 +1230,8 @@
           "other": "Otras organizaciones"
         }
       }
-    }
+    },
+    "backToCrises": "Volver a las crisis"
   },
   "dashboard": {
     "rightPanel": {
@@ -2237,7 +2244,8 @@
       "operations": "Operaciones",
       "cash": "Asistencia en efectivo",
       "knowledge": "Centro de conocimiento",
-      "agent": "Agente"
+      "agent": "Agente",
+      "crises": "Crisis"
     },
     "itemSoon": "{label} (pronto)",
     "expand": "Expandir",
@@ -4949,6 +4957,13 @@
       "heatmap": "Mapa de calor",
       "low": "Baja",
       "high": "Alta"
+    },
+    "search": {
+      "open": "Buscar lugares o coordenadas",
+      "placeholder": "Lugar o lat, lng",
+      "clear": "Borrar búsqueda",
+      "noResults": "No se encontraron lugares",
+      "error": "Búsqueda no disponible"
     }
   },
   "whatsNew": {
@@ -4957,5 +4972,15 @@
     "empty": "Todavía no hay novedades. La primera aparecerá aquí al final del ciclo actual.",
     "error": "No se pudieron cargar las novedades. Inténtelo de nuevo en un momento.",
     "openInApp": "Abrir en CLEAR"
+  },
+  "crises": {
+    "title": "Crisis",
+    "subtitle": "Todas las crisis que puede ver, las más recientes primero.",
+    "listTitle": "{count, plural, one {# crisis} other {# crisis}}",
+    "loadError": "No se pudieron cargar las crisis. Inténtelo de nuevo.",
+    "empty": "Aún no hay crisis. Cree una desde un evento: Añadir a crisis y luego Crear crisis.",
+    "untitled": "Crisis sin título",
+    "eventCount": "{count, plural, one {# evento} other {# eventos}}",
+    "created": "Creada el {date}"
   }
 }

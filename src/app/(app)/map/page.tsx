@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { useFeatureFlags } from "~/components/feature-flags-provider";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -206,7 +207,14 @@ function MapPageContent() {
   const searchParams = useSearchParams();
   const urlFocusEventId = searchParams.get("event");
   const urlFocusSignalId = searchParams.get("signal");
-  const urlFocusCrisisId = searchParams.get("crisis");
+  // Crises are hidden while they are redesigned (Ticket #1246): with the
+  // `crisis` flag off, ?crisis= and a remembered crisis focus are ignored.
+  // Until flags load, keep the link, so the initial state is right when the
+  // flag is on; it drops once flags say off.
+  const { flags: featureFlags, isLoading: featureFlagsLoading } = useFeatureFlags();
+  const crisisEnabled = featureFlags.crisis ?? false;
+  const crisisAllowed = crisisEnabled || featureFlagsLoading;
+  const urlFocusCrisisId = crisisAllowed ? searchParams.get("crisis") : null;
   // An Agent navigation deep link (?countryId&regionId&timeframe) sets the
   // filters for this visit only, ahead of stored state and any remembered
   // focus; the user changing the country drops it.
@@ -281,6 +289,7 @@ function MapPageContent() {
     if (hasMapDeepLink) return;
     const session = readMapFocusSession();
     if (!session || session.kind === "place") return;
+    if (session.kind === "crisis" && !crisisAllowed) return;
     const key = `${session.kind}:${session.id}`;
     if (reapplyFocusKeyRef.current === key) return;
     reapplyFocusKeyRef.current = key;
@@ -291,6 +300,7 @@ function MapPageContent() {
     urlFocusCrisisId,
     focusDismissed,
     hasMapDeepLink,
+    crisisAllowed,
     router,
   ]);
   
@@ -327,6 +337,12 @@ function MapPageContent() {
     const prefs = resolveMapPreferences(getMapPreferences(activeTeamId));
     return prefs.dataView;
   });
+
+  // A crisis view saved in preferences falls back to alerts while crises are
+  // hidden (see crisisEnabled above).
+  useEffect(() => {
+    if (!featureFlagsLoading && !crisisEnabled && dataView === "crisis") setDataView("alert");
+  }, [featureFlagsLoading, crisisEnabled, dataView]);
 
   /** Map load error (offline / style load failure) */
   const [mapLoadError, setMapLoadError] = useState<{ message: string; isOffline: boolean } | null>(null);

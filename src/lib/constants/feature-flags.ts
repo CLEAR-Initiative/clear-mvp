@@ -70,6 +70,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
 
   // Tier 4 - Lower Priority
   {
+    key: "detection_basemaps",
+    label: "Detection basemaps",
+    description: "Choose Simple, Topography or Satellite on the Detection map.",
+    tier: 4,
+    defaultEnabled: false,
+  },
+  {
     key: "knowledge_hub",
     label: "Knowledge Hub",
     description: "Document library and contacts panel",
@@ -161,6 +168,15 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
       "Rebuilt map at /map-v2, in progress (src/containers/map). Not in the nav. The route returns 404 while this is off.",
     tier: 4,
     defaultEnabled: false,
+  },
+  {
+    key: "crisis",
+    label: "Crises",
+    description:
+      "Crisis records: the Crises list at /crises (nav item), Create crisis and Add to crisis on the Detection bulk bar and the Event page, the Map's Crisis marker view, and /crisis/<id>. Off: all of these are hidden and the pages return 404; existing crises stay in clear-api. Not the map-v2 Crisis layer, which filters by crisis type.",
+    tier: 3,
+    defaultEnabled: true,
+    route: "/crises",
   },
 ];
 

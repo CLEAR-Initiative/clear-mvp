@@ -387,6 +387,12 @@
       "approveFailed": "Could not approve user"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Detection basemaps",
+          "description": "Choose Simple, Topography or Satellite on the Detection map."
+        }
+      },
       "stats": {
         "total": "Total Features",
         "enabled": "Enabled",
@@ -1224,7 +1230,8 @@
           "other": "Other organizations"
         }
       }
-    }
+    },
+    "backToCrises": "Back to crises"
   },
   "dashboard": {
     "rightPanel": {
@@ -2237,7 +2244,8 @@
       "operations": "Operations",
       "cash": "Cash Assistance",
       "knowledge": "Knowledge Hub",
-      "agent": "Agent"
+      "agent": "Agent",
+      "crises": "Crises"
     },
     "itemSoon": "{label} (soon)",
     "expand": "Expand",
@@ -4949,6 +4957,13 @@
       "heatmap": "Heatmap",
       "low": "Low",
       "high": "High"
+    },
+    "search": {
+      "open": "Search places or coordinates",
+      "placeholder": "Place or lat, lng",
+      "clear": "Clear search",
+      "noResults": "No places found",
+      "error": "Search unavailable"
     }
   },
   "whatsNew": {
@@ -4957,5 +4972,15 @@
     "empty": "No updates yet. The first one will appear here at the end of the current Cycle.",
     "error": "What's new couldn't load. Try again in a moment.",
     "openInApp": "Open in CLEAR"
+  },
+  "crises": {
+    "title": "Crises",
+    "subtitle": "Every crisis you can see, newest first.",
+    "listTitle": "{count, plural, one {# crisis} other {# crises}}",
+    "loadError": "Couldn't load the crises. Try again.",
+    "empty": "No crises yet. Create one from an event: Add to crisis, then Create new crisis.",
+    "untitled": "Untitled crisis",
+    "eventCount": "{count, plural, one {# event} other {# events}}",
+    "created": "Created {date}"
   }
 }

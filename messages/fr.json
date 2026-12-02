@@ -387,6 +387,12 @@
       "approveFailed": "Impossible d'approuver l'utilisateur"
     },
     "features": {
+      "flags": {
+        "detection_basemaps": {
+          "label": "Fonds de carte de Détection",
+          "description": "Choisir un fond de carte simple, topographique ou satellite dans Détection."
+        }
+      },
       "stats": {
         "total": "Total des fonctionnalités",
         "enabled": "Activées",
@@ -1224,7 +1230,8 @@
           "other": "Autres organisations"
         }
       }
-    }
+    },
+    "backToCrises": "Retour aux crises"
   },
   "dashboard": {
     "rightPanel": {
@@ -2237,7 +2244,8 @@
       "operations": "Opérations",
       "cash": "Assistance monétaire",
       "knowledge": "Centre de connaissances",
-      "agent": "Agent"
+      "agent": "Agent",
+      "crises": "Crises"
     },
     "itemSoon": "{label} (bientôt)",
     "expand": "Développer",
@@ -4949,6 +4957,13 @@
       "heatmap": "Carte de chaleur",
       "low": "Faible",
       "high": "Élevée"
+    },
+    "search": {
+      "open": "Rechercher un lieu ou des coordonnées",
+      "placeholder": "Lieu ou lat, lng",
+      "clear": "Effacer la recherche",
+      "noResults": "Aucun lieu trouvé",
+      "error": "Recherche indisponible"
     }
   },
   "whatsNew": {
@@ -4957,5 +4972,15 @@
     "empty": "Aucune mise à jour pour l'instant. La première apparaîtra ici à la fin du cycle en cours.",
     "error": "Impossible de charger les nouveautés. Réessayez dans un instant.",
     "openInApp": "Ouvrir dans CLEAR"
+  },
+  "crises": {
+    "title": "Crises",
+    "subtitle": "Toutes les crises que vous pouvez voir, les plus récentes d'abord.",
+    "listTitle": "{count, plural, one {# crise} other {# crises}}",
+    "loadError": "Impossible de charger les crises. Réessayez.",
+    "empty": "Aucune crise pour l'instant. Créez-en une depuis un événement : Ajouter à une crise, puis Créer une crise.",
+    "untitled": "Crise sans titre",
+    "eventCount": "{count, plural, one {# événement} other {# événements}}",
+    "created": "Créée le {date}"
   }
 }

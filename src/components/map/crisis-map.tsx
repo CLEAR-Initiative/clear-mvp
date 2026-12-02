@@ -893,7 +893,7 @@ export function CrisisMap({
   const altitudeProbeRafRef = useRef(0);
   const altitudeProbeLngLatRef = useRef<{ lng: number; lat: number } | null>(null);
   const altitudeUnavailableLabel = t("pointAltitude.unavailable");
-  const mapReadyRef = useRef(false);
+  const [mapReady, setMapReady] = useState(false);
   const appliedStyleRef = useRef<string | null>(null);
   const mapStyleRef = useRef(mapStyle);
   mapStyleRef.current = mapStyle;
@@ -926,12 +926,13 @@ export function CrisisMap({
       if (cancelled || !mapContainer.current || map.current) return;
       mbRef.current = mapboxgl;
       mapboxgl.accessToken = MAPBOX_TOKEN;
+      const initialStyle = mapStyleRef.current;
 
       // First-visit intro: start at WORLD_VIEW (globe) if introFromGlobe is true.
       // fitBounds will fly to the country afterwards (bumped duration for intro).
       map.current = createMapboxMap(mapboxgl, {
         container: mapContainer.current,
-        style: mapStyle,
+        style: initialStyle,
         center: introFromGlobe ? WORLD_VIEW.center : center,
         zoom: introFromGlobe ? WORLD_VIEW.zoom : zoom,
         pitch: initialPitch,
@@ -945,7 +946,7 @@ export function CrisisMap({
       // Only surface pre-load failures. Mapbox fires `error` for routine
       // tile 404s after the style is up — those must not replace the map.
       map.current.on("error", (e: { error?: { message?: string; status?: number } }) => {
-        if (cancelled || mapReadyRef.current) return;
+        if (cancelled || appliedStyleRef.current !== null) return;
         const isOffline = !navigator.onLine || e.error?.status === 0;
         // Mapbox can fire several of these before giving up; one report is enough.
         if (!styleErrorReported) {
@@ -975,11 +976,10 @@ export function CrisisMap({
 
       map.current.on("load", () => {
         if (!cancelled) {
-          mapReadyRef.current = true;
           // Track the style the map was constructed with so the first user toggle
           // (basemap/roads/theme) actually calls setStyle instead of being skipped.
-          appliedStyleRef.current = mapStyleRef.current;
-          setLoaded(true);
+          appliedStyleRef.current = initialStyle;
+          setMapReady(true);
           onLoadRef.current?.();
         }
       });
@@ -1025,7 +1025,7 @@ export function CrisisMap({
 
     return () => {
       cancelled = true;
-      mapReadyRef.current = false;
+      setMapReady(false);
       appliedStyleRef.current = null;
       setLoaded(false);
       if (mapApiRef) mapApiRef.current = null;
@@ -1043,8 +1043,11 @@ export function CrisisMap({
 
   // Swap basemap style without tearing down the map so custom layers restore.
   useEffect(() => {
-    if (!map.current || !mapReadyRef.current) return;
-    if (appliedStyleRef.current === mapStyle) return;
+    if (!map.current || !mapReady) return;
+    if (appliedStyleRef.current === mapStyle) {
+      setLoaded(true);
+      return;
+    }
 
     const m = map.current;
     setLoaded(false);
@@ -1055,7 +1058,7 @@ export function CrisisMap({
     return () => {
       m.off("style.load", onStyleLoad);
     };
-  }, [mapStyle]);
+  }, [mapReady, mapStyle]);
 
   // Hybrid Topography: hillshade + DEM terrain mesh (`setTerrain`) while
   // Topography is active. Mesh off through Mapbox globe→mercator morph (z5–6)
@@ -1714,8 +1717,7 @@ export function CrisisMap({
     : "";
 
   // Fit bounds to a specific geometry (e.g. selected region).
-  useEffect(() => {
-    if (!map.current || !loaded) return;
+  const regionFit = useMemo(() => {
     const fitPoints = fitMarkerKey
       ? fitMarkerKey.split(";").map((p) => {
           const [lng, lat] = p.split(",").map(Number);
@@ -1733,7 +1735,18 @@ export function CrisisMap({
     } else if (regionBounds) {
       bounds = fitPoints.length ? extendBounds(regionBounds, fitPoints) : regionBounds;
     }
-    if (!bounds) return;
+    return bounds ? { bounds, fitToPins } : null;
+  }, [fitBoundsGeometry, fitMarkerKey]);
+
+  // A basemap reload restores style layers, but the same map keeps the
+  // camera the user chose after the last region or pin fit.
+  const lastRegionFit = useRef<{ map: MapboxGLAny; fit: typeof regionFit } | null>(null);
+  useEffect(() => {
+    if (!map.current || !loaded || !regionFit) return;
+    const last = lastRegionFit.current;
+    if (last && last.map === map.current && last.fit === regionFit) return;
+    lastRegionFit.current = { map: map.current, fit: regionFit };
+    const { bounds, fitToPins } = regionFit;
     map.current.fitBounds(
       [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
       fitBoundsCameraOptions({
@@ -1745,7 +1758,7 @@ export function CrisisMap({
         ...(fitToPins ? { maxZoom: 11 } : {}),
       }),
     );
-  }, [fitBoundsGeometry, fitMarkerKey, loaded]);
+  }, [regionFit, loaded]);
 
   // ── Region highlight: show selected region geometry, hide country fill ──
   useEffect(() => {
@@ -3469,16 +3482,18 @@ export function CrisisMap({
   }, [isDark, paintablePopulationBoundaries, loaded]);
 
   // ── Hide country highlight fill when population layer or region highlight is active ──
+  // Simple recreates the country fill when switching back from Topography.
+  // Reapply suppression on that switch only when a more specific layer is active.
+  const suppressedCountryFillBasemap = paintablePopulationBoundaries.length > 0 || fitBoundsGeometry ? baseMapType : null;
   useEffect(() => {
     if (!map.current || !loaded) return;
     const m = map.current;
     try {
       if (m.getLayer("focus-highlight-fill")) {
-        const hide = paintablePopulationBoundaries.length > 0 || !!fitBoundsGeometry;
-        setPaintPropertySafe(m, "focus-highlight-fill", "fill-opacity", hide ? 0 : 0.35);
+        setPaintPropertySafe(m, "focus-highlight-fill", "fill-opacity", suppressedCountryFillBasemap ? 0 : 0.35);
       }
     } catch (mapErr) { reportMapError(m, mapErr, "setPaintProperty"); }
-  }, [paintablePopulationBoundaries, fitBoundsGeometry, loaded]);
+  }, [paintablePopulationBoundaries, fitBoundsGeometry, loaded, suppressedCountryFillBasemap]);
 
   // ── Admin boundary polygons (A1 / A2 from backend) ─────────────────────
   useEffect(() => {
