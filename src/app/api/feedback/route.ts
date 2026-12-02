@@ -8,10 +8,15 @@
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { readCapped } from "~/lib/sentry-tunnel";
 import { getSessionUser } from "~/server/session";
 
 const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const NOTION_FEEDBACK_DB_ID = process.env.NOTION_FEEDBACK_DB_ID;
+
+// Far above a real report (10,000-char message, 50 console lines of up to
+// 5,000 chars). The body is read in chunks and dropped past this cap.
+const MAX_BODY_BYTES = 1_000_000;
 
 const FeedbackPayload = z.object({
   type: z.enum(["Bug", "Feature Request", "General"]),
@@ -39,9 +44,13 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: "Notion not configured" }, { status: 503 });
   }
 
+  const bytes = await readCapped(req, MAX_BODY_BYTES);
+  if (bytes === null) {
+    return NextResponse.json({ error: "Feedback too large." }, { status: 413 });
+  }
   let raw: unknown;
   try {
-    raw = await req.json();
+    raw = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }

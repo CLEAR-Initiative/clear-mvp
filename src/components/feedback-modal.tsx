@@ -42,7 +42,9 @@ export function FeedbackModal({ opened, onClose }: FeedbackModalProps) {
         type,
         message: message.trim(),
         pageUrl: window.location.href,
-        ...(type === "Bug" && { consoleLogs: getConsoleBuffer() }),
+        // The route clips each line to 5,000 characters and caps the body at 1 MB;
+        // clip here too so 50 long lines cannot push a report over that cap.
+        ...(type === "Bug" && { consoleLogs: getConsoleBuffer().map((line) => line.slice(0, 5_000)) }),
       };
       const res = await fetch("/api/feedback", {
         method: "POST",

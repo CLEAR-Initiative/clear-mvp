@@ -90,6 +90,14 @@ describe("POST /api/feedback", () => {
     expect(logged).toBe(`${"x".repeat(5_000)}\nshort`);
   });
 
+  it("refuses a body over 1 MB with 413 and never calls Notion", async () => {
+    getSessionUser.mockResolvedValue({ status: "authenticated", user: { id: "u1", role: "member" } });
+    const POST = await loadPost();
+    const res = await POST(request({ ...VALID, message: "x".repeat(1_100_000) }));
+    expect(res.status).toBe(413);
+    expect(notionFetch).not.toHaveBeenCalled();
+  });
+
   it("does not echo Notion's error body to the browser", async () => {
     getSessionUser.mockResolvedValue({ status: "authenticated", user: { id: "u1", role: "member" } });
     notionFetch.mockResolvedValue(new Response("internal notion detail", { status: 400 }));
