@@ -17,7 +17,12 @@ const FeedbackPayload = z.object({
   type: z.enum(["Bug", "Feature Request", "General"]),
   message: z.string().trim().min(1).max(10_000),
   pageUrl: z.string().url().max(2_000),
-  consoleLogs: z.array(z.string().max(5_000)).max(500).optional(),
+  // Console lines are optional context: clip a long line (a serialized object)
+  // instead of rejecting the whole report. The client keeps at most 50 lines.
+  consoleLogs: z
+    .array(z.string().transform((line) => line.slice(0, 5_000)))
+    .max(500)
+    .optional(),
 });
 
 export async function POST(req: Request): Promise<Response> {

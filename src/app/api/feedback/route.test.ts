@@ -78,6 +78,18 @@ describe("POST /api/feedback", () => {
     expect(notionFetch).not.toHaveBeenCalled();
   });
 
+  it("clips a very long console line instead of rejecting the report", async () => {
+    getSessionUser.mockResolvedValue({ status: "authenticated", user: { id: "u1", role: "member" } });
+    const POST = await loadPost();
+    const res = await POST(request({ ...VALID, type: "Bug", consoleLogs: ["x".repeat(20_000), "short"] }));
+    expect(res.status).toBe(200);
+    const sent = JSON.parse(String(notionFetch.mock.calls[0]?.[1]?.body)) as {
+      children: { code?: { rich_text: { text: { content: string } }[] } }[];
+    };
+    const logged = (sent.children[1]?.code?.rich_text ?? []).map((r) => r.text.content).join("");
+    expect(logged).toBe(`${"x".repeat(5_000)}\nshort`);
+  });
+
   it("does not echo Notion's error body to the browser", async () => {
     getSessionUser.mockResolvedValue({ status: "authenticated", user: { id: "u1", role: "member" } });
     notionFetch.mockResolvedValue(new Response("internal notion detail", { status: 400 }));
