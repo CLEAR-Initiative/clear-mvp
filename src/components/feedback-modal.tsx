@@ -6,7 +6,6 @@ import {
 } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import { IconCircleCheck } from "@tabler/icons-react";
-import { api } from "~/trpc/react";
 import { getConsoleBuffer } from "~/lib/console-buffer";
 
 type FeedbackType = "Bug" | "Feature Request" | "General";
@@ -25,8 +24,6 @@ export function FeedbackModal({ opened, onClose }: FeedbackModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: authData } = api.auth.me.useQuery(undefined, { staleTime: 60_000 });
-  const user = authData?.user;
 
   function handleClose() {
     setType("General");
@@ -44,7 +41,6 @@ export function FeedbackModal({ opened, onClose }: FeedbackModalProps) {
       const payload = {
         type,
         message: message.trim(),
-        userEmail: user?.email ?? "unknown",
         pageUrl: window.location.href,
         ...(type === "Bug" && { consoleLogs: getConsoleBuffer() }),
       };
