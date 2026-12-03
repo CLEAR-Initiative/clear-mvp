@@ -39,10 +39,12 @@ export function MapLayout({ initialPanelCollapsed }: { initialPanelCollapsed: bo
   const togglePanel = useCallback(() => setCollapsed(!panelCollapsed), [panelCollapsed, setCollapsed]);
   const insetProbeRef = useRef<HTMLDivElement>(null);
   const insetLeft = useInsetLeft(insetProbeRef);
-  const [timeline, setTimeline] = useState({ height: 0, open: false });
+  const [timeline, setTimeline] = useState({ height: 0, coversBottom: false });
   const onTimelineHeightChange = useCallback(
-    (height: number, open: boolean) =>
-      setTimeline((prev) => (prev.height === height && prev.open === open ? prev : { height, open })),
+    (height: number, coversBottom: boolean) =>
+      setTimeline((prev) =>
+        prev.height === height && prev.coversBottom === coversBottom ? prev : { height, coversBottom },
+      ),
     [],
   );
   const selection = usePanelSelection();
@@ -119,7 +121,7 @@ export function MapLayout({ initialPanelCollapsed }: { initialPanelCollapsed: bo
         </MapSheet>
         {insetLeft != null && (
           <MapV2
-            offset={{ left: insetLeft, bottom: timeline.open ? timeline.height : 0 }}
+            offset={{ left: insetLeft, bottom: timeline.coversBottom ? timeline.height : 0 }}
             selection={selection.mapSelection}
             onSelect={onSelect}
             fitTo={fitTo}
