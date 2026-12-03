@@ -4892,6 +4892,20 @@
       "countryLabel": "País del mapa",
       "regionLabel": "Región del mapa"
     },
+    "savedViews": {
+      "button": "Vistas guardadas",
+      "saveCurrent": "Guardar vista actual",
+      "alreadySaved": "Esta vista ya está guardada",
+      "defaultName": "Vista guardada",
+      "nameLabel": "Nombre de la vista",
+      "rename": "Renombrar",
+      "delete": "Eliminar",
+      "confirmDelete": "¿Eliminar \"{name}\"?",
+      "cancel": "Cancelar",
+      "empty": "Aún no hay vistas guardadas",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "nameInvalid": "Usa entre 1 y 80 caracteres."
+    },
     "mapSettings": {
       "title": "Ajustes del mapa",
       "roads": "Carreteras",
@@ -4943,6 +4957,13 @@
       "heatmap": "Mapa de calor",
       "low": "Baja",
       "high": "Alta"
+    },
+    "search": {
+      "open": "Buscar lugares o coordenadas",
+      "placeholder": "Lugar o lat, lng",
+      "clear": "Borrar búsqueda",
+      "noResults": "No se encontraron lugares",
+      "error": "Búsqueda no disponible"
     }
   },
   "whatsNew": {

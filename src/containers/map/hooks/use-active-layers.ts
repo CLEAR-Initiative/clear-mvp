@@ -35,7 +35,7 @@ export function parseLayers(value: string): ActiveLayer[] | null {
   return layers;
 }
 
-const layersParser = createParser({ parse: parseLayers, serialize: (layers: ActiveLayer[]) => JSON.stringify(layers) })
+export const layersParser = createParser({ parse: parseLayers, serialize: (layers: ActiveLayer[]) => JSON.stringify(layers) })
   .withDefault(DEFAULT_LAYERS);
 
 export function useActiveLayers() {

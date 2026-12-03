@@ -4,9 +4,9 @@ import { useRef } from "react";
 import { Combobox, UnstyledButton, useCombobox, VisuallyHidden } from "@mantine/core";
 import { IconCheck, IconChevronDown, IconFilter, IconMinus, IconX } from "@tabler/icons-react";
 import type { CategoryState } from "~/containers/map/filters/model";
+import dropdownClasses from "~/containers/map/dropdown/panel-dropdown.module.css";
+import { panelDropdownProps } from "~/containers/map/dropdown/panel-dropdown";
 import classes from "./filter-select.module.css";
-import dropdownClasses from "./panel-dropdown.module.css";
-import { panelDropdownProps } from "./panel-dropdown";
 
 export type FilterOption = { value: string; label: string; state: CategoryState; indent: boolean };
 export type FilterPillView = { key: string; label: string; removeLabel: string; onRemove: () => void };

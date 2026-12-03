@@ -4892,6 +4892,20 @@
       "countryLabel": "Map country",
       "regionLabel": "Map region"
     },
+    "savedViews": {
+      "button": "Saved views",
+      "saveCurrent": "Save current view",
+      "alreadySaved": "This view is already saved",
+      "defaultName": "Saved view",
+      "nameLabel": "View name",
+      "rename": "Rename",
+      "delete": "Delete",
+      "confirmDelete": "Delete \"{name}\"?",
+      "cancel": "Cancel",
+      "empty": "No saved views yet",
+      "saveFailed": "Could not save. Try again.",
+      "nameInvalid": "Use 1 to 80 characters."
+    },
     "mapSettings": {
       "title": "Map settings",
       "roads": "Roads",
@@ -4943,6 +4957,13 @@
       "heatmap": "Heatmap",
       "low": "Low",
       "high": "High"
+    },
+    "search": {
+      "open": "Search places or coordinates",
+      "placeholder": "Place or lat, lng",
+      "clear": "Clear search",
+      "noResults": "No places found",
+      "error": "Search unavailable"
     }
   },
   "whatsNew": {

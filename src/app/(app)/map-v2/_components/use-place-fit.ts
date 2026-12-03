@@ -9,7 +9,7 @@ import { geometryBounds } from "~/lib/geo/country-mask";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { api } from "~/trpc/react";
 
-/** The camera request for the map place: on every place change, and on load when the URL has no view. */
+/** The camera request for the map place: on a place change that keeps the URL camera, and on load when the URL has no view. */
 export function usePlaceFit(status: MapPlaceStatus, place: MapPlace): FitTo | null {
   const searchParams = useSearchParams();
   const [urlHasView] = useState(() => searchParams.has("center") || searchParams.has("zoom"));
@@ -18,16 +18,24 @@ export function usePlaceFit(status: MapPlaceStatus, place: MapPlace): FitTo | nu
   const [fitTo, setFitTo] = useState<FitTo | null>(null);
   const previous = useRef<string | null | undefined>(undefined);
   const latest = useRef<string | null>(null);
+  const previousCamera = useRef<string | null>(null);
 
   const placeId = status === "loading" ? undefined : placeLocationId(place);
+  const camera = `${searchParams.get("center")}|${searchParams.get("zoom")}`;
 
   useEffect(() => {
+    const cameraMoved = previousCamera.current !== null && previousCamera.current !== camera;
+    previousCamera.current = camera;
     if (placeId === undefined) return;
     const first = previous.current === undefined;
     if (previous.current === placeId) return;
     previous.current = placeId;
     latest.current = placeId;
     if (first && (urlHasView || placeId === null)) return;
+    if (cameraMoved) {
+      setFitTo(null);
+      return;
+    }
 
     if (placeId === null) {
       setFitTo(null);
@@ -42,7 +50,7 @@ export function usePlaceFit(status: MapPlaceStatus, place: MapPlace): FitTo | nu
         if (bounds) setFitTo({ bounds, key: placeId });
       })
       .catch((error: unknown) => reportHandledError(error, { feature: "map-v2-place", stage: "fit" }));
-  }, [placeId, urlHasView, setView, utils]);
+  }, [placeId, camera, urlHasView, setView, utils]);
 
   return fitTo;
 }

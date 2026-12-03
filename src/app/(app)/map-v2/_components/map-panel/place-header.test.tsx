@@ -38,6 +38,8 @@ vi.mock("~/providers/working-country-provider", () => ({
   }),
 }));
 
+vi.mock("./saved-views-menu", () => ({ SavedViewsMenu: () => null }));
+
 const { PlaceHeader } = await import("./place-header");
 const { MapSheetContext } = await import("./sheet-context");
 

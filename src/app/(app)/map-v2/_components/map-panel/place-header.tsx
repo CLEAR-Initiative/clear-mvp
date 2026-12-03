@@ -6,9 +6,10 @@ import { IconCheck, IconSearch, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useMapPlace, type PlaceOption } from "~/containers/map/hooks/use-map-place";
 import { GLOBAL_PLACE, placeLocationId, type MapPlace } from "~/containers/map/place/model";
+import dropdownClasses from "~/containers/map/dropdown/panel-dropdown.module.css";
+import { panelDropdownProps } from "~/containers/map/dropdown/panel-dropdown";
 import { GlobeIcon } from "./globe-icon";
-import dropdownClasses from "./panel-dropdown.module.css";
-import { panelDropdownProps } from "./panel-dropdown";
+import { SavedViewsMenu } from "./saved-views-menu";
 import classes from "./place-header.module.css";
 import viewClasses from "./panel-views.module.css";
 import { useMapSheet, usePeekTitle } from "./sheet-context";
@@ -92,6 +93,7 @@ export function PlaceHeader({ onPlaceChange }: { onPlaceChange: () => void }) {
             <GlobeIcon />
           </UnstyledButton>
         )}
+        <SavedViewsMenu />
         {sheet && (
           <UnstyledButton
             className={`${viewClasses.iconButton} ${classes.close}`}

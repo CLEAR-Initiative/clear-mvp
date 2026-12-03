@@ -373,6 +373,18 @@ legend. In Heatmap, the heat gives way to single signals once the map reaches co
 _Avoid_: "aggregation mode" (the old map's code name, picked by zoom, not by the user);
 "alerts density".
 
+**Map search**:
+On map v2, finding a place name or coordinates and moving the camera there, with a **Search
+pin** on the spot. It only moves the camera: the **Map place**, the panel and the filters do
+not change.
+_Avoid_: "place search" for it (that is the location-challenge form); treating it as a way
+to pick the map place; searching **Detections** with it.
+
+**Search pin**:
+The marker that shows where the last **Map search** went. It stays while the search bar
+shows that place, and goes when the user clears the search or changes the **Map place**.
+_Avoid_: "marker" alone (markers are **Detections**).
+
 **Basemap triad**:
 Exactly one basemap is active: **Simple**, **Topography**, or **Satellite**. Not a
 Satellite checkbox stacked on Simple.
@@ -529,6 +541,18 @@ _Avoid_: forcing a context menu or selecting raw text; silent copy with no feedb
 Fix for table-of-contents and in-page search in **API documentation** — not a CLEAR
 product global command palette.
 _Avoid_: booking this as in-app Cmd-K search; conflating with Detection/Map filters.
+
+**Saved view**:
+A map state on map v2 that a user saved under a name so they can open it again. The user
+can see their saved views and rename them. It keeps how the map looks (view, basemap,
+layers, time, filters, map settings) and the selected place. It does not keep an open
+detection or an open stack list. A rolling time range ("last 7 days") stays rolling: it
+counts back from the moment the view is opened. A saved view is private: only the user
+who saved it sees it. The user can rename or delete it, but not change the map state it
+holds; to change that, they save a new view. The map counts as showing a saved view when
+everything matches except a small camera move (under half a zoom level, and under about 50
+pixels of pan); a bigger move is a new view the user can save.
+_Avoid_: "bookmark" (reserved for saving a single **Detection**); "favourite"; "preset".
 
 ### Foresight
 

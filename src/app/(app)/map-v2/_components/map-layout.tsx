@@ -123,6 +123,9 @@ export function MapLayout({ initialPanelCollapsed }: { initialPanelCollapsed: bo
             selection={selection.mapSelection}
             onSelect={onSelect}
             fitTo={fitTo}
+            onSearchResultsShown={() => {
+              if (layout === "sheet") setSheetExpanded(false);
+            }}
           >
             <Timeline onHeightChange={onTimelineHeightChange} insetStart={panelCollapsed ? PANEL_TOGGLE_CLEARANCE : 0} />
           </MapV2>
