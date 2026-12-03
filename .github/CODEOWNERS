@@ -10,6 +10,8 @@
 /src/lib/auth-client.ts            @positonic
 /src/app/api/auth/                 @positonic
 /src/server/api/routers/auth.ts    @positonic
+/src/server/api/trpc.ts            @positonic
+/src/lib/roles.ts                  @positonic
 
 # Deployment config and the review system (workflows, reviewer config, this file)
 /Dockerfile                        @positonic @Prajjawalk
