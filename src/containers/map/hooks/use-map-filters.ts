@@ -10,7 +10,7 @@ export type MapFiltersStatus = "loading" | "ready" | "error";
 
 const EMPTY_HIERARCHY: HierarchyLevel1[] = [];
 
-const filterParams = {
+export const filterParams = {
   crisisType: parseAsArrayOf(parseAsString).withDefault([]),
   severity: parseAsArrayOf(parseAsString),
 };
