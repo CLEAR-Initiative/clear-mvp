@@ -3,9 +3,9 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-top: 1px;
+  width: 24px;
+  height: 24px;
+  margin-top: 3px;
   border: 1px solid var(--map-control-border);
   border-radius: 9999px;
   color: var(--color-text-primary);
