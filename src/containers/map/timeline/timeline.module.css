@@ -42,9 +42,12 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .expand > svg {
+  flex-shrink: 0;
   margin-inline-start: 8px;
 }
 
@@ -52,10 +55,23 @@
   font-weight: 900;
 }
 
+.expand > span:first-child,
+.presetMenu > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expand > span:not(:first-child),
+.presetMenu > svg {
+  flex-shrink: 0;
+}
+
 .presetMenu {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   height: 32px;
   padding-inline: 12px 8px;
   border-radius: 4px;
@@ -73,8 +89,10 @@
 }
 
 .root[data-narrow] .summary {
+  flex-shrink: 0;
   height: 24px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .root[data-narrow] .collapse {
