@@ -27,15 +27,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/pull_request_template.md
+          sparse-checkout: |
+            .github/pull_request_template.md
+            .github/scripts/check-manual-deploy-steps.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
             const pr = context.payload.pull_request;
-            const body = pr.body || '';
-            if (/^#{2,6}[ \t]*manual deploy steps[ \t]*$/im.test(body)) return;
+            // Read the description now, not from the event: the author may have
+            // edited it since the PR was opened, and the update below replaces it.
+            const { data: current } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
+            const body = current.body || '';
+            // The checker's own reader, so a heading inside a code block or an HTML
+            // comment does not count here either.
+            const { manualDeploySection } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/check-manual-deploy-steps.mjs`);
+            if (manualDeploySection(body) !== null) return;
 
             // Take the section, with its instructions, from the PR template.
             const tpl = fs.readFileSync('.github/pull_request_template.md', 'utf8');

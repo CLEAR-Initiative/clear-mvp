@@ -40,7 +40,7 @@ on:
   workflow_run:
     # The workflows that produce the required checks, across the CLEAR repos. A name a
     # repo doesn't have is ignored.
-    workflows: [Check, Check / E2E smoke, Check / Unit tests]
+    workflows: [Check, Check / E2E smoke, Check / Unit tests, PR body]
     types: [completed]
   pull_request_target:
     types: [synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
