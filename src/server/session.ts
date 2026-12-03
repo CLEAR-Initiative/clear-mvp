@@ -17,6 +17,8 @@ const SESSION_TIMEOUT_MS = 5000;
 export interface SessionUser {
   id: string;
   role: string;
+  /** The account's email, when Better Auth returns one. */
+  email?: string;
 }
 
 export type SessionLookup =
@@ -46,7 +48,10 @@ export async function getSessionUser(cookie: string | null): Promise<SessionLook
   if (res.status === 401 || res.status === 403) return { status: "unauthenticated" };
   if (!res.ok) return { status: "unavailable" };
 
-  let data: { session?: unknown; user?: { id?: unknown; role?: unknown } | null } | null;
+  let data: {
+    session?: unknown;
+    user?: { id?: unknown; role?: unknown; email?: unknown } | null;
+  } | null;
   try {
     data = (await res.json()) as typeof data;
   } catch {
@@ -59,5 +64,6 @@ export async function getSessionUser(cookie: string | null): Promise<SessionLook
   }
 
   const role = typeof data.user.role === "string" ? data.user.role.toLowerCase() : "";
-  return { status: "authenticated", user: { id: data.user.id, role } };
+  const email = typeof data.user.email === "string" ? data.user.email : undefined;
+  return { status: "authenticated", user: { id: data.user.id, role, ...(email && { email }) } };
 }
