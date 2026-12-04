@@ -87,6 +87,57 @@ describe("placeNames.queue", () => {
     expect(await caller().placeNames.suggestions({ name: "Kamo", countryCode: "SD" })).toEqual([]);
   });
 
+  it("reads the research fields and no filter for every row (flag on)", async () => {
+    graphqlFetch.mockResolvedValueOnce(page(rows(0, 2), 2, false));
+    expect(await caller().placeNames.queue({ research: "all" })).toEqual({ items: rows(0, 2), totalCount: 2 });
+    const [query, variables] = graphqlFetch.mock.calls[0] as [string, Record<string, unknown>];
+    expect(query).toContain("unresolvedPlaceNames(status: OPEN, research: $research, first: $first, offset: $offset)");
+    expect(query).toContain("researchOutcome");
+    expect(query).toContain("researchOpen");
+    expect(variables).toEqual({ first: 200, offset: 0 });
+  });
+
+  it("passes the research filter to clear-api on every page, and returns the filter's count", async () => {
+    for (const [filter, arg] of [["researched", "ANY"], ["found", "FOUND"]] as const) {
+      graphqlFetch.mockReset();
+      graphqlFetch
+        .mockResolvedValueOnce(page(rows(0, 200), 230, true))
+        .mockResolvedValueOnce(page(rows(200, 30), 230, false));
+      const result = await caller().placeNames.queue({ research: filter });
+      // clear-api's order, untouched.
+      expect(result.items.map((r) => r.id)).toEqual(rows(0, 230).map((r) => r.id));
+      expect(result.totalCount).toBe(230);
+      expect(graphqlFetch.mock.calls.map((c) => c[1])).toEqual([
+        { first: 200, offset: 0, research: arg },
+        { first: 200, offset: 200, research: arg },
+      ]);
+    }
+  });
+
+  it("does not ask for research when the flag is off", async () => {
+    graphqlFetch.mockResolvedValueOnce(page(rows(0, 1), 1, false));
+    await caller().placeNames.queue();
+    const [query] = graphqlFetch.mock.calls[0] as [string];
+    expect(query).not.toContain("research");
+  });
+
+  it("against a clear-api without the research fields: every row still lists, a filter lists none", async () => {
+    const missing = new Error('Cannot query field "researchOutcome" on type "UnresolvedPlaceName".');
+    graphqlFetch.mockRejectedValueOnce(missing).mockResolvedValueOnce(page(rows(0, 3), 3, false));
+    expect(await caller().placeNames.queue({ research: "all" })).toEqual({ items: rows(0, 3), totalCount: 3 });
+    expect((graphqlFetch.mock.calls[1] as [string])[0]).not.toContain("research");
+
+    graphqlFetch.mockReset();
+    graphqlFetch.mockRejectedValueOnce(new Error('Unknown argument "research" on field "Query.unresolvedPlaceNames".'));
+    expect(await caller().placeNames.queue({ research: "found" })).toEqual({ items: [], totalCount: 0 });
+    expect(graphqlFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a filter it does not know", async () => {
+    await expect(caller().placeNames.queue({ research: "none" as never })).rejects.toThrow();
+    expect(graphqlFetch).not.toHaveBeenCalled();
+  });
+
   it("counts the open rows for the nav badge", async () => {
     graphqlFetch.mockResolvedValueOnce({ unresolvedPlaceNames: { totalCount: 12 } });
     expect(await caller().placeNames.queueCount()).toEqual({ count: 12 });
@@ -235,3 +286,59 @@ describe("placeNames aliases", () => {
     await expect(caller().placeNames.deleteAlias({ id: "a1" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
+
+describe("placeNames research", () => {
+  const RESEARCH = {
+    taskStatus: "PENDING",
+    latestTask: { id: "t-1", status: "PENDING", createdAt: "2026-11-28T10:00:00Z" },
+    proposal: null,
+  };
+
+  it("reads the research of one row by id", async () => {
+    graphqlFetch.mockResolvedValueOnce({ unresolvedPlaceName: { id: "pn-1", research: RESEARCH } });
+    expect(await caller().placeNames.research({ id: "pn-1" })).toEqual(RESEARCH);
+    const [query, variables] = graphqlFetch.mock.calls[0] as [string, Record<string, unknown>];
+    expect(query).toContain("unresolvedPlaceName(id: $id)");
+    expect(query).toContain("sources { url quote }");
+    expect(variables).toEqual({ id: "pn-1" });
+  });
+
+  it("reads as null when the row is gone, or clear-api does not have the field yet", async () => {
+    graphqlFetch.mockResolvedValueOnce({ unresolvedPlaceName: null });
+    expect(await caller().placeNames.research({ id: "pn-1" })).toBeNull();
+    graphqlFetch.mockRejectedValueOnce(new Error('Cannot query field "unresolvedPlaceName" on type "Query".'));
+    expect(await caller().placeNames.research({ id: "pn-1" })).toBeNull();
+  });
+
+  it("requests research and returns the Task", async () => {
+    graphqlFetch.mockResolvedValueOnce({ requestPlaceNameResearch: { id: "t-1", status: "PENDING" } });
+    expect(await caller().placeNames.requestResearch({ id: "pn-1" })).toEqual({ id: "t-1", status: "PENDING" });
+    const [query, variables] = graphqlFetch.mock.calls[0] as [string, Record<string, unknown>];
+    expect(query).toContain("requestPlaceNameResearch(id: $id)");
+    expect(variables).toEqual({ id: "pn-1" });
+  });
+
+  it("the daily cap comes back as TOO_MANY_REQUESTS, a closed row as CONFLICT", async () => {
+    graphqlFetch.mockRejectedValueOnce(new GraphQLRequestError("Daily request cap reached", "FORBIDDEN", "DAILY_CAP"));
+    await expect(caller().placeNames.requestResearch({ id: "pn-1" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    graphqlFetch.mockRejectedValueOnce(new GraphQLRequestError("This place name is already resolved", "CONFLICT"));
+    await expect(caller().placeNames.requestResearch({ id: "pn-1" })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("a resolution with a proposal sends its id in a document of its own; one without never declares it", async () => {
+    const resolved = { resolveUnresolvedPlaceName: { id: "pn-1", status: "RESOLVED", signalsMoved: 2 } };
+    graphqlFetch.mockResolvedValueOnce(resolved);
+    const point = { lat: 11.7, lng: 34.3, name: "Umm Dabakir" };
+    await caller().placeNames.resolve({ id: "pn-1", resolution: { kind: "POINT", point }, proposalId: "prop-1" });
+    let [query, variables] = graphqlFetch.mock.calls[0] as [string, Record<string, unknown>];
+    expect(query).toContain("$proposalId: String");
+    expect(variables).toMatchObject({ id: "pn-1", proposalId: "prop-1", resolution: { kind: "POINT", point } });
+
+    graphqlFetch.mockResolvedValueOnce(resolved);
+    await caller().placeNames.resolve({ id: "pn-1", resolution: { kind: "POINT", point } });
+    [query, variables] = graphqlFetch.mock.calls[1] as [string, Record<string, unknown>];
+    expect(query).not.toContain("proposalId");
+    expect(variables).not.toHaveProperty("proposalId");
+  });
+});
+

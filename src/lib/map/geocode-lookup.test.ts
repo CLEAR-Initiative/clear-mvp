@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   countryFromMapboxFeature,
+  fetchGeocodeHits,
   geocodePlaceQuery,
   matchPickerCountry,
   normalizeCountryCode,
@@ -200,5 +201,48 @@ describe("geocodePlaceQuery", () => {
       ok: false,
     }) as unknown as typeof fetch;
     expect(await geocodePlaceQuery("x", "tok")).toEqual([]);
+  });
+});
+
+describe("fetchGeocodeHits", () => {
+  const originalFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it("fetchGeocodeHits maps text to name", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        features: [
+          {
+            id: "place.1",
+            text: "Kassala",
+            place_name: "Kassala, Kassala, Sudan",
+            center: [36.4, 15.45],
+            place_type: ["place"],
+          },
+        ],
+      }),
+    }) as unknown as typeof fetch;
+    const hits = await fetchGeocodeHits("kassala", "tok");
+    expect(hits[0]?.name).toBe("Kassala");
+    expect(hits[0]?.label).toBe("Kassala, Kassala, Sudan");
+  });
+
+  it("fetchGeocodeHits throws when Mapbox answers 500", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+    }) as unknown as typeof fetch;
+    await expect(fetchGeocodeHits("kassala", "tok")).rejects.toThrow();
+  });
+
+  it("fetchGeocodeHits returns [] without a token and does not fetch", async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    expect(await fetchGeocodeHits("kassala", "")).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

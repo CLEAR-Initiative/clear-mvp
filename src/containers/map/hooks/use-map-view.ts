@@ -40,7 +40,7 @@ export function isSameView(a: MapView, b: MapView): boolean {
   return serializeCenter(a.center) === serializeCenter(b.center) && serializeZoom(a.zoom) === serializeZoom(b.zoom);
 }
 
-const viewParsers = {
+export const viewParsers = {
   center: createParser({ parse: parseCenter, serialize: serializeCenter }).withDefault(WORLD_VIEW.center),
   zoom: createParser({ parse: parseZoom, serialize: serializeZoom }).withDefault(WORLD_VIEW.zoom),
 };

@@ -81,6 +81,10 @@ Don't ask for credentials in issues or pull requests.
   anyone. For anything bigger, register first so we can talk it through.
 
 
+### Manual deploy steps
+
+Every PR into `dev` has a **Manual deploy steps** section (from `.github/pull_request_template.md`). Write exactly `None`, or list each step the code needs but no code performs (an env var, a secret, a feature flag): the exact command, a `- [ ] dev` and a `- [ ] prod` checkbox, and a link to the ticket that tracks the prod step. The `Manual deploy steps` check in `pr-body.yml` fails the PR while the section is missing or blank. You own each step until prod is ticked. If a PR into `dev` is opened without the section (`gh pr create --body` skips the template), `pr-body.yml` adds an empty one and comments.
+
 ## Releasing to prod
 
 Two things reach prod users: a sync of `dev` into `prod`, and a feature flag that is turned on

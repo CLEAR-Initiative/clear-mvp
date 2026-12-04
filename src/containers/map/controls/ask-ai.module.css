@@ -26,3 +26,11 @@
   stroke: var(--map-ai-on-gradient);
   stroke-width: 2;
 }
+
+@media (max-width: 61.99em) {
+  .button {
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+  }
+}

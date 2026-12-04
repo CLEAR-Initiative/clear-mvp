@@ -1230,7 +1230,8 @@
           "other": "منظمات أخرى"
         }
       }
-    }
+    },
+    "backToCrises": "العودة إلى الأزمات"
   },
   "dashboard": {
     "rightPanel": {
@@ -2194,7 +2195,10 @@
       "clearFocus": "إزالة التركيز وعرض جميع علامات الخريطة",
       "focusFallbackEvent": "حدث مركّز",
       "focusFallbackSignal": "إشارة مركّزة",
-      "focusFallbackCrisis": "أزمة مركّزة"
+      "focusFallbackCrisis": "أزمة مركّزة",
+      "openFocusEvent": "فتح صفحة الحدث",
+      "openFocusSignal": "فتح صفحة الإشارة",
+      "openFocusCrisis": "فتح صفحة الأزمة"
     },
     "placeSearch": {
       "open": "البحث عن أماكن أو إحداثيات",
@@ -2240,7 +2244,8 @@
       "operations": "العمليات",
       "cash": "المساعدة النقدية",
       "knowledge": "مركز المعرفة",
-      "agent": "الوكيل"
+      "agent": "الوكيل",
+      "crises": "الأزمات"
     },
     "itemSoon": "{label} (قريباً)",
     "expand": "توسيع",
@@ -2258,7 +2263,8 @@
     "country": {
       "label": "البلد",
       "placeholder": "اختر بلدًا"
-    }
+    },
+    "whatsNew": "ما الجديد"
   },
   "noAccess": {
     "title": "في انتظار الوصول",
@@ -2949,8 +2955,11 @@
       "sessionOnlyTitle": "يظهر في هذه الجلسة فقط",
       "sessionOnlyCorrection": "يظهر الدبوس الأصلي والمقترح على الخريطة في هذه الجلسة. الحفظ للنظر يحتاج دعم clear-api (ما زال معلّقاً).",
       "searchLabel": "ابحث عن المكان",
-      "searchPlaceholder": "قرية أو بلدة أو معلم",
+      "searchPlaceholder": "اسم المكان أو الإحداثيات أو رابط خريطة",
       "noResults": "لم يُعثر على أماكن. جرّب تهجئة أخرى.",
+      "useCoordinates": "ضع النقطة عند {coordinates}",
+      "pasteShortLink": "رابط الخريطة القصير لا يحتوي على إحداثيات. افتح الرابط ثم انسخ العنوان الكامل من المتصفح، أو انسخ الإحداثيات.",
+      "pasteNoCoordinates": "لم يجد CLEAR إحداثيات في هذا النص. الصق رابطاً كاملاً من خرائط Google أو OpenStreetMap، أو إحداثيات مثل 11.78, 34.36.",
       "placing": "جارٍ تحديد موقعه في CLEAR…",
       "landsIn": "في CLEAR: {chain}",
       "outsideCoverage": "هذا المكان خارج المناطق التي يغطيها CLEAR.",
@@ -3158,7 +3167,7 @@
       "note": "ملاحظة المحلل",
       "team": "الفريق",
       "placeTitle": "ضع النقطة",
-      "placeHint": "انقر على الخريطة حيث يجب أن تكون الإشارة، أو ابحث عن المكان. يمكنك أيضاً إدخال إحداثياته.",
+      "placeHint": "انقر على الخريطة حيث يجب أن تكون الإشارة، أو ابحث عن المكان. يمكنك أيضاً إدخال إحداثياته. يمكنك أيضاً لصق إحداثيات أو رابط خريطة.",
       "actions": {
         "accept": "قبول النقطة المقترحة",
         "placeOther": "وضع نقطة أخرى",
@@ -3191,6 +3200,18 @@
         "OUTSIDE_AREA": "يوجد مكان بهذا الاسم خارج {area}"
       },
       "suggestions": "أماكن محتملة",
+      "lookup": {
+        "label": "ابحث عن الاسم في",
+        "google_maps": "خرائط Google",
+        "openstreetmap": "OpenStreetMap",
+        "web_search": "بحث الويب",
+        "newTab": "(يفتح في علامة تبويب جديدة)"
+      },
+      "scope": {
+        "label": "عرض الأماكن في",
+        "area": "{area} ({count})",
+        "country": "كل {country} ({count})"
+      },
       "suggestionsLoading": "جارٍ البحث عن أماكن…",
       "noSuggestions": "لا يوجد مكان باسم مشابه. ضع نقطة على الخريطة.",
       "kinds": {
@@ -3204,7 +3225,7 @@
         "unknown": "المسافة غير معروفة"
       },
       "placeTitle": "ضع النقطة",
-      "placeHint": "انقر على الخريطة حيث يقع {name}، أو ابحث عن المكان. يمكنك أيضًا إدخال إحداثياته.",
+      "placeHint": "انقر على الخريطة حيث يقع {name}، أو ابحث عن المكان. يمكنك أيضًا إدخال إحداثياته. يمكنك أيضاً لصق إحداثيات أو رابط خريطة.",
       "actions": {
         "use": "استخدم هذا المكان",
         "place": "ضع على الخريطة",
@@ -3223,6 +3244,48 @@
         "badPlace": "هذا المكان خارج البلد، أو خارج المناطق التي يغطيها CLEAR.",
         "conflict": "تم حسم اسم المكان هذا من قبل، أو لتهجئته اسم بديل بالفعل.",
         "failed": "تعذّر حفظ الإجابة. حاول مرة أخرى."
+      },
+      "research": {
+        "title": "البحث",
+        "hint": "يمكن لوكيل بحث أن يبحث عن هذا المكان على الإنترنت وفي مجموعات البيانات المفتوحة. القرار يبقى لك.",
+        "request": "ابحث عن هذا المكان",
+        "again": "ابحث مرة أخرى",
+        "status": {
+          "waiting": "البحث في الانتظار.",
+          "running": "البحث جارٍ.",
+          "failed": "فشل البحث. يمكنك طلبه مرة أخرى."
+        },
+        "researched": "اقتراح من البحث",
+        "confidence": {
+          "high": "ثقة عالية",
+          "medium": "ثقة متوسطة",
+          "low": "ثقة منخفضة"
+        },
+        "outcome": {
+          "not_found": "لم يعثر البحث على هذا المكان.",
+          "not_a_place": "يفيد البحث بأن هذا ليس مكانًا."
+        },
+        "source": "المصدر {n}",
+        "errors": {
+          "cap": "بلغت الحد اليومي لطلبات البحث. حاول مرة أخرى غدًا.",
+          "forbidden": "لا يمكنك طلب بحث لهذا الاسم.",
+          "closed": "تم حل اسم هذا المكان من قبل.",
+          "failed": "تعذّر طلب البحث. حاول مرة أخرى.",
+          "read": "تعذّرت قراءة البحث لهذا الاسم."
+        },
+        "retry": "حاول مرة أخرى",
+        "badge": {
+          "running": "البحث جارٍ",
+          "found": "تم البحث: وُجد",
+          "not_found": "تم البحث: لم يوجد",
+          "not_a_place": "تم البحث: ليس مكانًا"
+        },
+        "filter": {
+          "label": "تصفية حسب البحث",
+          "all": "الكل",
+          "researched": "تم البحث عنها",
+          "found": "وُجد المكان"
+        }
       }
     },
     "placesView": {
@@ -4620,23 +4683,41 @@
     "loading": "جارٍ تحميل الخريطة",
     "loadingLayers": "جارٍ تحميل {layers}",
     "layers": {
+      "alerts": {
+        "title": "التنبيهات",
+        "inSentence": "التنبيهات",
+        "item": "تنبيه",
+        "untitled": "تنبيه بلا عنوان",
+        "cluster": {
+          "zoom": "{count, plural, two {تنبيهان} few {# تنبيهات} many {# تنبيهًا} other {# تنبيه}}، تكبير",
+          "stacked": "{count, plural, two {تنبيهان} few {# تنبيهات} many {# تنبيهًا} other {# تنبيه}} في هذا الموقع"
+        },
+        "fewer": "تنبيهات أقل",
+        "more": "تنبيهات أكثر"
+      },
+      "events": {
+        "title": "الأحداث",
+        "inSentence": "الأحداث",
+        "item": "حدث",
+        "untitled": "حدث بلا عنوان",
+        "cluster": {
+          "zoom": "{count, plural, two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}، تكبير",
+          "stacked": "{count, plural, two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} في هذا الموقع"
+        },
+        "fewer": "أحداث أقل",
+        "more": "أحداث أكثر"
+      },
       "signals": {
         "title": "الإشارات",
         "inSentence": "الإشارات",
-        "severity": "الخطورة",
+        "item": "إشارة",
+        "untitled": "إشارة بلا عنوان",
         "cluster": {
           "zoom": "{count, plural, two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}، تكبير",
           "stacked": "{count, plural, two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}} في هذا الموقع"
         },
-        "density": "الكثافة",
-        "showing": "العرض:",
-        "densityDisplay": "طريقة عرض الكثافة",
-        "clusters": "مجموعات",
-        "heatmap": "خريطة حرارية",
-        "fewerSignals": "إشارات أقل",
-        "moreSignals": "إشارات أكثر",
-        "low": "منخفضة",
-        "high": "مرتفعة"
+        "fewer": "إشارات أقل",
+        "more": "إشارات أكثر"
       }
     },
     "errors": {
@@ -4671,26 +4752,65 @@
       "askAi": "اسأل الذكاء الاصطناعي",
       "legend": "مفتاح الخريطة",
       "removeLayer": "إزالة {layer}",
+      "closeLegend": "إغلاق وسيلة الإيضاح",
       "hideLayer": "إخفاء الطبقة",
       "showLayer": "إظهار الطبقة",
-      "opacity": "الشفافية"
+      "opacity": "الشفافية",
+      "closeBasemap": "إغلاق الخريطة الأساسية"
     },
     "panel": {
       "label": "عناصر التحكم في الخريطة",
       "collapse": "إخفاء عناصر التحكم في الخريطة",
       "expand": "إظهار عناصر التحكم في الخريطة",
+      "close": "إغلاق",
       "back": {
         "layers": "العودة إلى الطبقات",
-        "signals": "العودة إلى كل الإشارات"
+        "signals": "العودة إلى كل الإشارات",
+        "events": "العودة إلى كل الأحداث",
+        "alerts": "العودة إلى كل التنبيهات"
       },
       "stack": {
-        "titlePending": "الإشارات في الموقع المحدد",
-        "title": "{count, plural, zero {لا إشارات} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}} في الموقع المحدد",
-        "intro": {
-          "lastDays": "نُشرت {days, plural, one {خلال اليوم الأخير} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}} في {location}.",
-          "lastDaysNoLocation": "نُشرت {days, plural, one {خلال اليوم الأخير} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}}.",
-          "range": "نُشرت بين {from} و{to} في {location}.",
-          "rangeNoLocation": "نُشرت بين {from} و{to}."
+        "signal": {
+          "titlePending": "الإشارات في الموقع المحدد",
+          "title": "{count, plural, zero {لا إشارات} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}} في الموقع المحدد",
+          "intro": {
+            "lastDays": "نُشرت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}} في {location}.",
+            "lastDaysNoLocation": "نُشرت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}}.",
+            "range": "نُشرت بين {from} و{to} في {location}.",
+            "rangeNoLocation": "نُشرت بين {from} و{to}."
+          },
+          "column": "إشارة",
+          "loading": "جارٍ تحميل الإشارات",
+          "error": "تعذّر تحميل الإشارات. حاول مرة أخرى لاحقًا.",
+          "empty": "لا توجد إشارات في هذا الموقع خلال هذه الفترة."
+        },
+        "event": {
+          "titlePending": "الأحداث في الموقع المحدد",
+          "title": "{count, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} في الموقع المحدد",
+          "intro": {
+            "lastDays": "رُصدت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}} في {location}.",
+            "lastDaysNoLocation": "رُصدت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}}.",
+            "range": "رُصدت بين {from} و{to} في {location}.",
+            "rangeNoLocation": "رُصدت بين {from} و{to}."
+          },
+          "column": "حدث",
+          "loading": "جارٍ تحميل الأحداث",
+          "error": "تعذّر تحميل الأحداث. حاول مرة أخرى لاحقًا.",
+          "empty": "لا توجد أحداث في هذا الموقع خلال هذه الفترة."
+        },
+        "alert": {
+          "titlePending": "التنبيهات في الموقع المحدد",
+          "title": "{count, plural, zero {لا تنبيهات} one {تنبيه واحد} two {تنبيهان} few {# تنبيهات} many {# تنبيهًا} other {# تنبيه}} في الموقع المحدد",
+          "intro": {
+            "lastDays": "رُصدت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}} في {location}.",
+            "lastDaysNoLocation": "رُصدت {days, plural, one {خلال آخر 24 ساعة} two {خلال اليومين الأخيرين} few {خلال آخر # أيام} other {خلال آخر # يومًا}}.",
+            "range": "رُصدت بين {from} و{to} في {location}.",
+            "rangeNoLocation": "رُصدت بين {from} و{to}."
+          },
+          "column": "تنبيه",
+          "loading": "جارٍ تحميل التنبيهات",
+          "error": "تعذّر تحميل التنبيهات. حاول مرة أخرى لاحقًا.",
+          "empty": "لا توجد تنبيهات في هذا الموقع خلال هذه الفترة."
         },
         "severityCount": {
           "critical": "{count} حرجة",
@@ -4699,20 +4819,32 @@
           "low": "{count} منخفضة",
           "unknown": "{count} غير معروفة"
         },
-        "columns": {
-          "signal": "إشارة",
-          "severity": "الخطورة"
-        },
-        "loading": "جارٍ تحميل الإشارات",
-        "error": "تعذّر تحميل الإشارات. حاول مرة أخرى لاحقًا.",
-        "empty": "لا توجد إشارات في هذا الموقع خلال هذه الفترة."
+        "severityColumn": "الخطورة"
       },
       "detail": {
-        "loading": "جارٍ تحميل الإشارة",
-        "error": "تعذّر تحميل الإشارة. حاول مرة أخرى لاحقًا.",
-        "notFound": "تعذّر العثور على هذه الإشارة.",
-        "noSummary": "لا يوجد ملخص لهذه الإشارة.",
-        "comingSoon": "قريبًا",
+        "signal": {
+          "loading": "جارٍ تحميل الإشارة",
+          "error": "تعذّر تحميل الإشارة. حاول مرة أخرى لاحقًا.",
+          "notFound": "تعذّر العثور على هذه الإشارة.",
+          "noSummary": "لا يوجد ملخص لهذه الإشارة."
+        },
+        "event": {
+          "loading": "جارٍ تحميل الحدث",
+          "error": "تعذّر تحميل الحدث. حاول مرة أخرى لاحقًا.",
+          "notFound": "تعذّر العثور على هذا الحدث.",
+          "noSummary": "لا يوجد ملخص لهذا الحدث."
+        },
+        "alert": {
+          "loading": "جارٍ تحميل التنبيه",
+          "error": "تعذّر تحميل التنبيه. حاول مرة أخرى لاحقًا.",
+          "notFound": "تعذّر العثور على هذا التنبيه."
+        },
+        "untitledEvent": "حدث بلا عنوان",
+        "relatedEventCount": "{count, plural, zero {لا أحداث ذات صلة} one {حدث واحد ذو صلة} two {حدثان ذوا صلة} few {# أحداث ذات صلة} many {# حدثًا ذا صلة} other {# حدث ذي صلة}}",
+        "loadingRelated": "جارٍ تحميل الأحداث ذات الصلة",
+        "signalsHint": "إشارات أخرى في الأحداث نفسها",
+        "expand": "إظهار {section}",
+        "collapse": "إخفاء {section}",
         "sections": {
           "summary": "الملخص",
           "impact": "الأثر",
@@ -4723,7 +4855,56 @@
           "takeAction": "اتخاذ إجراء"
         }
       },
-      "showOnMap": "إظهار على الخريطة"
+      "showOnMap": "إظهار على الخريطة",
+      "crisisLayer": {
+        "title": "طبقة الأزمات",
+        "activeCount": "{count, plural, zero {لا طبقات نشطة} one {طبقة نشطة واحدة} two {طبقتان نشطتان} few {# طبقات نشطة} many {# طبقة نشطة} other {# طبقة نشطة}}",
+        "collapse": "إخفاء طبقة الأزمات",
+        "expand": "إظهار طبقة الأزمات",
+        "disasters": "الكوارث",
+        "showDisasters": "إظهار الكوارث",
+        "placeholder": "اختر عمليات الرصد",
+        "clear": "مسح عمليات الرصد",
+        "allCrisisTypes": "كل أنواع الأزمات",
+        "crisisTypeLabel": "نوع الأزمة",
+        "removeFilter": "إزالة {name}",
+        "selectedCount": "تم تحديد {count} من أنواع الأزمات",
+        "clearCrisisTypes": "مسح أنواع الأزمات",
+        "severityLabel": "الخطورة",
+        "allSeverities": "جميع مستويات الخطورة",
+        "severitiesSelected": "{count} مستويات خطورة محددة",
+        "clearSeverities": "مسح مستويات الخطورة",
+        "signalsNote": "لا يمكن بعد تصفية الإشارات حسب نوع الأزمة.",
+        "noOptions": "لا توجد خيارات",
+        "optionSelected": "محدد",
+        "optionPartlySelected": "محدد جزئيا"
+      }
+    },
+    "place": {
+      "global": "العالم",
+      "searchCountry": "ابحث عن بلد",
+      "searchRegion": "ابحث عن منطقة",
+      "noResults": "لا توجد نتائج",
+      "globalView": "عرض عالمي",
+      "allCountries": "كل البلدان",
+      "allRegions": "كل المناطق",
+      "clearRegion": "مسح المنطقة",
+      "countryLabel": "بلد الخريطة",
+      "regionLabel": "منطقة الخريطة"
+    },
+    "savedViews": {
+      "button": "العروض المحفوظة",
+      "saveCurrent": "حفظ العرض الحالي",
+      "alreadySaved": "هذا العرض محفوظ بالفعل",
+      "defaultName": "عرض محفوظ",
+      "nameLabel": "اسم العرض",
+      "rename": "إعادة التسمية",
+      "delete": "حذف",
+      "confirmDelete": "حذف \"{name}\"؟",
+      "cancel": "إلغاء",
+      "empty": "لا توجد عروض محفوظة بعد",
+      "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "nameInvalid": "استخدم من 1 إلى 80 حرفًا."
     },
     "mapSettings": {
       "title": "إعدادات الخريطة",
@@ -4737,7 +4918,6 @@
       }
     },
     "signalTooltip": {
-      "signal": "إشارة",
       "severity": "الخطورة",
       "untitled": "إشارة بلا عنوان"
     },
@@ -4751,13 +4931,56 @@
       },
       "last24h": "آخر 24 ساعة",
       "lastDays": "آخر {count} يومًا",
-      "count": "{total, plural, zero {<b>#</b> إشارة} one {<b>#</b> إشارة} two {<b>#</b> إشارتان} few {<b>#</b> إشارات} many {<b>#</b> إشارة} other {<b>#</b> إشارة}}",
-      "countPending": "<b>—</b> إشارات",
+      "count": {
+        "alert": "{total, plural, zero {<b>#</b> تنبيه} one {<b>#</b> تنبيه} two {<b>#</b> تنبيهان} few {<b>#</b> تنبيهات} many {<b>#</b> تنبيهًا} other {<b>#</b> تنبيه}}",
+        "event": "{total, plural, zero {<b>#</b> حدث} one {<b>#</b> حدث} two {<b>#</b> حدثان} few {<b>#</b> أحداث} many {<b>#</b> حدثًا} other {<b>#</b> حدث}}",
+        "signal": "{total, plural, zero {<b>#</b> إشارة} one {<b>#</b> إشارة} two {<b>#</b> إشارتان} few {<b>#</b> إشارات} many {<b>#</b> إشارة} other {<b>#</b> إشارة}}"
+      },
+      "countPending": {
+        "alert": "<b>—</b> تنبيهات",
+        "event": "<b>—</b> أحداث",
+        "signal": "<b>—</b> إشارات"
+      },
+      "countNone": "<b>—</b>",
       "today": "اليوم",
       "show": "إظهار الخط الزمني",
       "hide": "إخفاء الخط الزمني",
       "startHandle": "تاريخ البدء",
       "endHandle": "تاريخ الانتهاء"
+    },
+    "detectionLegend": {
+      "severity": "الخطورة",
+      "density": "الكثافة",
+      "showing": "العرض:",
+      "densityDisplay": "طريقة عرض الكثافة",
+      "clusters": "مجموعات",
+      "heatmap": "خريطة حرارية",
+      "low": "منخفضة",
+      "high": "مرتفعة"
+    },
+    "search": {
+      "open": "البحث عن أماكن أو إحداثيات",
+      "placeholder": "مكان أو خط عرض، خط طول",
+      "clear": "مسح البحث",
+      "noResults": "لم يُعثر على أماكن",
+      "error": "البحث غير متاح"
     }
+  },
+  "whatsNew": {
+    "title": "ما الجديد",
+    "subtitle": "ما الذي تغيّر في CLEAR في كل دورة تطوير.",
+    "empty": "لا توجد تحديثات بعد. سيظهر أول تحديث هنا في نهاية الدورة الحالية.",
+    "error": "تعذّر تحميل ما الجديد. حاول مرة أخرى بعد قليل.",
+    "openInApp": "فتح في CLEAR"
+  },
+  "crises": {
+    "title": "الأزمات",
+    "subtitle": "كل الأزمات التي يمكنك رؤيتها، الأحدث أولاً.",
+    "listTitle": "{count, plural, one {أزمة واحدة} other {# أزمات}}",
+    "loadError": "تعذّر تحميل الأزمات. حاول مرة أخرى.",
+    "empty": "لا توجد أزمات بعد. أنشئ واحدة من حدث: أضف إلى أزمة، ثم أنشئ أزمة جديدة.",
+    "untitled": "أزمة بلا عنوان",
+    "eventCount": "{count, plural, one {حدث واحد} other {# أحداث}}",
+    "created": "أُنشئت في {date}"
   }
 }

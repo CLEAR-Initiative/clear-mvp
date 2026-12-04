@@ -3,6 +3,7 @@ import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { graphqlFetch, cookieHeaders } from "~/server/api/graphql";
 import type { GqlEvent } from "~/lib/types/graphql";
 import { sanitizeLocationGeometry } from "~/lib/geo/to-map-point";
+import { fetchAllPages } from "~/server/api/fetch-all-pages";
 
 const LOCATION_FIELDS = `
   id name level geoId ancestorIds geometry population
@@ -50,6 +51,7 @@ const DETAIL_SIGNAL_FIELDS = `
   generalLocation { id name }
   originLocation { id name }
   destinationLocation { id name }
+  otherSites { name kind location { id name level geometry } }
 `;
 
 // Kept for list/create mutations that still nest signal geometries.
@@ -112,10 +114,14 @@ const EVENT_LIST_QUERY = `
 const EVENT_RELATED_PAGE_QUERY = `
   query EventsForRelated($input: EventsPageInput) {
     eventsPage(input: $input) {
+      totalCount
       items {
         id
+        title
         types
+        severity
         validFrom
+        lastSignalCreatedAt
         generalLocation { id level ancestors { id level } }
         originLocation { id level ancestors { id level } }
         destinationLocation { id level ancestors { id level } }
@@ -241,6 +247,10 @@ export const eventsRouter = createTRPCRouter({
         { id: input.id },
         cookieHeaders(ctx),
       );
+      // Sites of the event's signals: ship centre points, not admin polygons.
+      for (const signal of data.event?.signals ?? []) {
+        for (const site of signal.otherSites ?? []) sanitizeLocationGeometry(site.location);
+      }
       return data.event;
     }),
 
@@ -290,19 +300,22 @@ export const eventsRouter = createTRPCRouter({
       const from = new Date(currentTime - fiveDays).toISOString();
       const to = new Date(currentTime + fiveDays).toISOString();
 
-      const [eventsData, typesData] = await Promise.all([
-        graphqlFetch<{ eventsPage: { items: GqlEvent[] } }>(
-          EVENT_RELATED_PAGE_QUERY,
-          {
-            input: {
-              teamId: input.teamId ?? undefined,
-              includeDummy: false,
-              from,
-              to,
-              limit: 500,
+      const [candidates, typesData] = await Promise.all([
+        fetchAllPages((offset, limit) =>
+          graphqlFetch<{ eventsPage: { items: GqlEvent[]; totalCount: number } }>(
+            EVENT_RELATED_PAGE_QUERY,
+            {
+              input: {
+                teamId: input.teamId ?? undefined,
+                includeDummy: false,
+                from,
+                to,
+                limit,
+                offset,
+              },
             },
-          },
-          cookieHeaders(ctx),
+            cookieHeaders(ctx),
+          ).then((data) => data.eventsPage),
         ),
         graphqlFetch<{ disasterTypes: { glideNumber: string; level1: string }[] }>(
           DISASTER_TYPES_QUERY,
@@ -310,8 +323,6 @@ export const eventsRouter = createTRPCRouter({
           cookieHeaders(ctx),
         ),
       ]);
-
-      const candidates = eventsData.eventsPage.items;
 
       const codeToL1 = new Map(typesData.disasterTypes.map((t) => [t.glideNumber, t.level1]));
       // Use only the primary (first) type for matching - secondary types like "ce"
