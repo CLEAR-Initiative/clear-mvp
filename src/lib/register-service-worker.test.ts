@@ -39,6 +39,17 @@ describe("isBenignRegistrationError", () => {
     expect(isBenignRegistrationError(fetchFailed)).toBe(true);
   });
 
+  it("treats Safari's failed sw.js load as benign", () => {
+    // As GlitchTip received it from an iOS in-app browser (dev clear-mvp issue 4150).
+    expect(
+      isBenignRegistrationError(new TypeError("Script https://dev.clearinitiative.io/sw.js load failed")),
+    ).toBe(true);
+  });
+
+  it("keeps other Safari script errors", () => {
+    expect(isBenignRegistrationError(new TypeError("Script https://x/sw.js threw an exception"))).toBe(false);
+  });
+
   it("treats a registration blocked by browser automation as benign", () => {
     // Chromium wording as GlitchTip received it (dev clear-mvp issue 4150), then Firefox and Safari.
     for (const message of [
