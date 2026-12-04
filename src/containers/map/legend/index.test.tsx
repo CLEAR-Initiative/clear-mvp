@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 
@@ -53,6 +53,29 @@ describe("Legend", () => {
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
     const layers = JSON.parse(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("layers") ?? "null");
     expect(layers).toEqual([{ id: "signals", visibility: true, opacity: 1 }]);
+  });
+
+  it("lists severity from low to critical, with unknown last", () => {
+    render(
+      <MantineProvider>
+        <NuqsTestingAdapter searchParams={{ layers: JSON.stringify([{ id: "signals", visibility: true, opacity: 1 }]) }}>
+          <Legend />
+        </NuqsTestingAdapter>
+      </MantineProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "controls.legend" }));
+    const scale = screen.getByRole("list", { name: "mapV2.detectionLegend.severity" });
+    const steps = within(scale)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    expect(steps).toEqual([
+      "common.severities.low",
+      "common.severities.medium",
+      "common.severities.high",
+      "common.severities.critical",
+      "common.severities.unknown",
+    ]);
   });
 
   it("closes only the opacity popover on Escape from its button", async () => {

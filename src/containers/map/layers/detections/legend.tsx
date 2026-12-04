@@ -1,11 +1,12 @@
 "use client";
 
+import { useId } from "react";
 import { SegmentedControl } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import type { LegendProps } from "../types";
 import { donutBand, donutGradient, type SeverityCounts } from "./donut";
 import { DENSITY_DISPLAYS, parseSignalsSettings, signalsSettingsFor, type DensityDisplay } from "./settings";
-import { SEVERITY_BUCKETS, SEVERITY_TOKENS } from "./severity-tokens";
+import { LEGEND_SEVERITY_SCALE, SEVERITY_TOKENS } from "./severity-tokens";
 import classes from "./legend.module.css";
 
 const DENSITY_DONUT_SIZES = [20, 22, 24, 26, 28];
@@ -22,6 +23,7 @@ function isDensityDisplay(value: string): value is DensityDisplay {
 export function DetectionsLegend({ id, settings, onSettingsChange }: LegendProps) {
   const t = useTranslations();
   const { density } = parseSignalsSettings(settings);
+  const severityHeadingId = useId();
 
   return (
     <div className={classes.root}>
@@ -64,19 +66,17 @@ export function DetectionsLegend({ id, settings, onSettingsChange }: LegendProps
           </div>
         </div>
       </div>
-      <h3 className={classes.heading}>{t("mapV2.detectionLegend.severity")}</h3>
-      <div>
-        <div className={classes.bar}>
-          {SEVERITY_BUCKETS.map((bucket) => (
-            <span key={bucket} style={{ background: `var(${SEVERITY_TOKENS[bucket]})` }} />
-          ))}
-        </div>
-        <div className={classes.labels}>
-          {SEVERITY_BUCKETS.map((bucket) => (
-            <span key={bucket}>{t(`common.severities.${bucket}`)}</span>
-          ))}
-        </div>
-      </div>
+      <h3 id={severityHeadingId} className={classes.heading}>
+        {t("mapV2.detectionLegend.severity")}
+      </h3>
+      <ul aria-labelledby={severityHeadingId} className={classes.severityScale}>
+        {LEGEND_SEVERITY_SCALE.map((bucket) => (
+          <li key={bucket} className={bucket === "unknown" ? classes.unknownStep : classes.severityStep}>
+            <span className={classes.swatch} style={{ background: `var(${SEVERITY_TOKENS[bucket]})` }} />
+            {t(`common.severities.${bucket}`)}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -13,27 +13,31 @@
   color: var(--color-text-primary);
 }
 
-.bar {
+.severityScale {
   display: flex;
-  height: 10px;
-  margin-top: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.bar > span {
+.severityStep {
+  display: flex;
   flex: 1;
-}
-
-.labels {
-  display: flex;
-  margin-top: 2px;
+  flex-direction: column;
+  gap: 2px;
   font-size: 10px;
   line-height: 16px;
   text-align: center;
   color: var(--color-text-secondary);
 }
 
-.labels > span {
-  flex: 1;
+.unknownStep {
+  composes: severityStep;
+  margin-left: 16px;
+}
+
+.swatch {
+  height: 10px;
 }
 
 .density {

@@ -354,8 +354,8 @@ _Avoid_: "event" or "crisis" for a cluster (a cluster is a map grouping, not a
 **Detection**).
 
 **Severity donut**:
-A **Signal cluster** drawn as a ring split by the severity of its signals, in legend order
-(Critical, High, Medium, Low, Unknown) clockwise from the top, each part sized by its count,
+A **Signal cluster** drawn as a ring split by the severity of its signals, from Critical to Low and
+then Unknown, clockwise from the top, each part sized by its count,
 with the count in the centre.
 _Avoid_: "chart" or "pie" for it; a donut that leaves out signals with no severity.
 
