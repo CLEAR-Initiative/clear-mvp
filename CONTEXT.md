@@ -495,9 +495,9 @@ filter".
 The bar at the bottom of the map that shows how many **Detections** of the **Detection level**
 there are for each day of the last 90 days, and where the user sets the **Timeframe**. Its count
 includes **Detections** that have no location, so it can be higher than the number of dots on
-the map. With no Detection level it shows no bars and no count. Open on wide
-screens; on narrow screens only its collapsed summary shows, and the Timeframe cannot be
-changed there.
+the map. With no Detection level it shows no bars and no count. It opens collapsed on narrow
+screens and open on wide screens, and the user can open or collapse it on any screen. The
+choice is not remembered.
 _Avoid_: "timeline playback" (not designed); confusing it with a **Detection**'s own
 history.
 

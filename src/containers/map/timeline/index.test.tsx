@@ -86,6 +86,25 @@ beforeEach(() => {
   window.matchMedia = (query: string) => ({ ...realMatchMedia(query), matches: true });
 });
 
+function controllableScreen(initial: boolean) {
+  let matches = initial;
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
+  window.matchMedia = (query: string) =>
+    ({
+      ...realMatchMedia(query),
+      get matches() {
+        return matches;
+      },
+      addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener),
+    }) as MediaQueryList;
+  return (next: boolean) =>
+    act(() => {
+      matches = next;
+      listeners.forEach((listener) => listener({ matches: next } as MediaQueryListEvent));
+    });
+}
+
 afterEach(() => {
   cleanup();
   queries.buckets = [];
@@ -100,6 +119,91 @@ describe("Timeline", () => {
     renderTimeline(vi.fn(), onHeightChange);
 
     expect(onHeightChange.mock.calls.every(([, open]) => open)).toBe(true);
+  });
+
+  it("on a narrow screen opens collapsed, expands, and sets the timeframe from the preset menu", async () => {
+    controllableScreen(false);
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const onHeightChange = vi.fn();
+    renderTimeline(onUrlUpdate, onHeightChange);
+
+    expect(screen.queryByRole("slider")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "show" }));
+    expect(screen.getAllByRole("slider")).toHaveLength(2);
+    expect(onHeightChange.mock.calls.every(([, coversBottom]) => coversBottom)).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "lastDays" }));
+    fireEvent.click((await screen.findAllByRole("menuitem"))[1]!);
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    expect(onUrlUpdate.mock.calls.at(-1)![0].searchParams.get("time")).toBe("7d");
+  });
+
+  it("resets to the breakpoint's default when the screen crosses 62em", () => {
+    const setWide = controllableScreen(true);
+    const onHeightChange = vi.fn();
+    renderTimeline(vi.fn(), onHeightChange);
+
+    fireEvent.click(screen.getByRole("button", { name: "hide" }));
+    expect(onHeightChange.mock.calls.at(-1)![1]).toBe(false);
+
+    setWide(false);
+    setWide(true);
+    expect(onHeightChange.mock.calls.at(-1)![1]).toBe(true);
+  });
+
+  it("drops an unfinished drag when the screen crosses 62em", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-23T10:00:00Z") });
+    const setWide = controllableScreen(true);
+    renderTimeline(vi.fn());
+
+    const bars = screen.getByRole("slider", { name: "endHandle" }).parentElement!;
+    bars.getBoundingClientRect = () => ({ left: 0, right: 900, width: 900 }) as DOMRect;
+    Object.assign(bars, { setPointerCapture: vi.fn(), hasPointerCapture: () => true, releasePointerCapture: vi.fn() });
+    fireEvent.pointerDown(bars, { button: 0, clientX: 455, pointerId: 1 });
+
+    setWide(false);
+    expect(screen.getByRole("button", { name: "show" }).textContent).toContain("lastDays");
+  });
+
+  it("drops an unfinished drag when the screen widens past 62em", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-23T10:00:00Z") });
+    const setWide = controllableScreen(false);
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    renderTimeline(onUrlUpdate);
+    fireEvent.click(screen.getByRole("button", { name: "show" }));
+
+    const barsOf = () => {
+      const bars = screen.getByRole("slider", { name: "endHandle" }).parentElement!;
+      bars.getBoundingClientRect = () => ({ left: 0, right: 900, width: 900 }) as DOMRect;
+      Object.assign(bars, {
+        setPointerCapture: vi.fn(),
+        hasPointerCapture: () => true,
+        releasePointerCapture: vi.fn(),
+      });
+      return bars;
+    };
+    fireEvent.pointerDown(barsOf(), { button: 0, clientX: 455, pointerId: 1 });
+
+    setWide(true);
+    const bars = barsOf();
+    fireEvent.pointerMove(bars, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerUp(bars, { clientX: 300, pointerId: 1 });
+    act(() => vi.runAllTimers());
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+  });
+
+  it("cancels a pending keyboard step when the screen crosses 62em", () => {
+    vi.useFakeTimers({ now: new Date("2026-11-23T10:00:00Z") });
+    const setWide = controllableScreen(true);
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    renderTimeline(onUrlUpdate);
+
+    fireEvent.keyDown(screen.getByRole("slider", { name: "startHandle" }), { key: "ArrowLeft" });
+    setWide(false);
+    act(() => vi.runAllTimers());
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 
   it("writes ?time when a preset is clicked", async () => {

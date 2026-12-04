@@ -461,6 +461,17 @@ body[data-nav-overlay="true"] {
 .map-v2-end-controls {
   bottom: max(40px, calc(var(--map-timeline-h, 0px) + 24px));
 }
+@media (max-width: 61.99em) {
+  .map-v2-top-controls {
+    top: auto;
+    right: auto;
+    left: calc(var(--map-offset-left, 0px) + 24px);
+    bottom: max(40px, calc(var(--map-timeline-h, 0px) + 24px));
+    transition:
+      left 200ms ease,
+      bottom 200ms ease;
+  }
+}
 .map-v2 .mapboxgl-ctrl-bottom-left {
   bottom: var(--map-sheet-overlap, 0px);
   left: var(--map-offset-left, 0px);
