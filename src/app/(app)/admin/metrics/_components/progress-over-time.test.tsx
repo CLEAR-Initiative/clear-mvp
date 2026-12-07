@@ -367,7 +367,7 @@ describe("ProgressOverTime, the two views", () => {
     expect(screen.getByTestId("view-description")).toHaveTextContent("measured against the start date CLEAR knows today");
     expect(screen.getByTestId("view-description")).toHaveTextContent("past weeks move when CLEAR learns a better start date");
     // District precision has one view, so the tab opens on a delay metric and writes both to the URL.
-    expect(replace).toHaveBeenLastCalledWith("/metrics?metric=DETECTED_BY_NEXT_DAY&view=same-ruler", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/admin/metrics?metric=DETECTED_BY_NEXT_DAY&view=same-ruler", { scroll: false });
     expect(screen.getByRole("textbox", { name: "Metric" })).toHaveValue("Detected by next day");
     // The tiles and the selector offer the delay metrics only.
     expect(screen.getByRole("button", { name: "Show Detected same day" })).toBeInTheDocument();
