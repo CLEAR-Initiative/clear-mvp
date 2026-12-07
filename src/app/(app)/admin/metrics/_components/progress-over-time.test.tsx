@@ -47,7 +47,7 @@ vi.mock("~/trpc/react", () => ({
 let search = "";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/metrics",
+  usePathname: () => "/admin/metrics",
   useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -302,7 +302,7 @@ describe("ProgressOverTime, overview tiles and URL state", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show Detected same day" }));
     expect(screen.getByRole("button", { name: "Show Detected same day" })).toHaveAttribute("aria-pressed", "true");
     expect(seriesCalls().some((input) => input.metric === "DETECTED_SAME_DAY" && input.granularity === "DAY")).toBe(true);
-    expect(replace).toHaveBeenCalledWith("/metrics?metric=DETECTED_SAME_DAY", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/admin/metrics?metric=DETECTED_SAME_DAY", { scroll: false });
   });
 
   it("reads the metric, bucket size and grouping from the URL on load", () => {
@@ -313,7 +313,7 @@ describe("ProgressOverTime, overview tiles and URL state", () => {
     expect(screen.getByLabelText("Month")).toBeChecked();
     expect(seriesCalls()[0]).toMatchObject({ metric: "DETECTED_SAME_DAY", granularity: "MONTH" });
     fireEvent.click(screen.getByLabelText("Week"));
-    expect(replace).toHaveBeenCalledWith("/metrics?metric=DETECTED_SAME_DAY&granularity=week&lines=all&from=2026-10-01", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/admin/metrics?metric=DETECTED_SAME_DAY&granularity=week&lines=all&from=2026-10-01", { scroll: false });
   });
 
   it("copies the page's link", async () => {

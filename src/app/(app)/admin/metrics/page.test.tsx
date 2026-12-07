@@ -96,7 +96,7 @@ vi.mock("recharts", async () => {
 let search = "";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/metrics",
+  usePathname: () => "/admin/metrics",
   useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -255,7 +255,7 @@ describe("MetricsPage", () => {
     });
     expect(screen.getByLabelText("From")).toHaveValue("2026-10-20");
     fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-10-31" } });
-    expect(replace).toHaveBeenCalledWith("/metrics?from=2026-10-20&to=2026-10-31&location=loc-sdn&metric=DISTRICT_OR_FINER", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/admin/metrics?from=2026-10-20&to=2026-10-31&location=loc-sdn&metric=DISTRICT_OR_FINER", { scroll: false });
   });
   it("trends at least 26 weeks ending at the picked end, whatever the picked range", () => {
     queryState = { data: { status: "ok", metrics: withShares(NONE_MEASURED) } };
