@@ -22,6 +22,10 @@ export interface ServiceWorkerRegistrar {
  * - A network failure fetching `sw.js` ("An unknown error occurred when
  *   fetching the script"): the connection dropped, or the page went away.
  *   The service worker is a cache. Without it the app still works online.
+ *   Safari and iOS in-app browsers (WKWebView, e.g. a link opened from a mail
+ *   or chat app) say "Script <url> load failed" (dev clear-mvp issue 4150,
+ *   2 Dec 2026). WebKit uses that wording for a failed load of any kind, so a
+ *   404 for `sw.js` in Safari is dropped too; Chromium still reports it.
  * - A `TypeError` reading `waiting` off an undefined registration: workbox
  *   reads `registration.waiting` straight after
  *   `navigator.serviceWorker.register()`. A browser always resolves that with a
@@ -41,7 +45,7 @@ export function isBenignRegistrationError(error: unknown): boolean {
   }
   if (error.name === "TypeError") {
     return (
-      /unknown error occurred when fetching the script|network error|NetworkError|^Load failed$/i.test(
+      /unknown error occurred when fetching the script|network error|NetworkError|^Load failed$|^Script \S+ load failed$/i.test(
         error.message,
       ) || isBlockedRegistration(error.message)
     );
