@@ -20,7 +20,7 @@ interface CreateCrisisModalProps {
   suggestedTitle?: string;
   defaultSeverity?: number;
   /** Query param on the crisis page so Back returns to the right surface. */
-  from?: "detection" | "insights";
+  from?: "detection" | "analysis";
   onCreated?: () => void;
 }
 

@@ -3,6 +3,7 @@
 import { eventHref } from "~/lib/analytics/event-source";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { NAV_ROUTES } from "~/lib/nav-routes";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import {
   IconAffiliate,
@@ -460,7 +461,7 @@ export function AnalysisHeader({
   );
 }
 
-/** CLEAR returns to the list. Insights opens the Insights page. */
+/** CLEAR returns to the list. Analysis opens the Analysis page. */
 export function AnalysisCrumbs({ name, onHome }: { name: string; onHome: () => void }) {
   const t = useTranslations("analysis.layout");
   const tNav = useTranslations("nav.items");
@@ -470,8 +471,8 @@ export function AnalysisCrumbs({ name, onHome }: { name: string; onHome: () => v
         CLEAR
       </button>
       <span>/</span>
-      <Link href="/insights" className={styles.crumbLink}>
-        {tNav("insights")}
+      <Link href={NAV_ROUTES.analysis} className={styles.crumbLink}>
+        {tNav("analysis")}
       </Link>
       <span>/</span>
       <span className={styles.crumbHere}>{name}</span>

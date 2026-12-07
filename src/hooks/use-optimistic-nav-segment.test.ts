@@ -15,7 +15,9 @@ describe("deriveSettledNavSegment", () => {
   it("uses from= referrer on detail routes when present", () => {
     expect(deriveSettledNavSegment("event", "detection")).toBe("detection");
     expect(deriveSettledNavSegment("signal", "map")).toBe("map");
-    expect(deriveSettledNavSegment("crisis", "insights")).toBe("insights");
+    expect(deriveSettledNavSegment("crisis", "analysis")).toBe("analysis");
+    // A link from before the section was renamed.
+    expect(deriveSettledNavSegment("crisis", "insights")).toBe("analysis");
   });
 
   it("falls back to the detail segment when referrer is missing", () => {
@@ -34,7 +36,7 @@ describe("isMapNavOverlay", () => {
     // Frost over the outgoing Detection page shows blurred cards (#504).
     expect(isMapNavOverlay("detection")).toBe(false);
     expect(isMapNavOverlay("event")).toBe(false);
-    expect(isMapNavOverlay("insights")).toBe(false);
+    expect(isMapNavOverlay("analysis")).toBe(false);
   });
 
   it("is off on detail pages even when from=map highlights Map", () => {

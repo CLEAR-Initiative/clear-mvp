@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 
 const DETAIL_SEGMENTS = new Set(["event", "signal", "crisis"]);
+/** A `from=` value an older link still carries, and the section it names now. */
+const RENAMED_REFERRERS: Record<string, string> = { insights: "analysis" };
 
 /** Settled highlight when no click optimism is pending. */
 export function deriveSettledNavSegment(
@@ -10,7 +12,7 @@ export function deriveSettledNavSegment(
   referrer?: string | null,
 ): string {
   const isDetailPage = DETAIL_SEGMENTS.has(activeSegment);
-  return isDetailPage && referrer ? referrer : activeSegment;
+  return isDetailPage && referrer ? (RENAMED_REFERRERS[referrer] ?? referrer) : activeSegment;
 }
 
 /**

@@ -2563,9 +2563,14 @@ export default function AdminPage() {
         title={t("header.title")}
         subtitle={t("header.subtitle")}
       >
-        <Button component={Link} href="/admin/activity" variant="light" size="xs">
-          {t("header.activityLink")}
-        </Button>
+        <Group gap={8}>
+          <Button component={Link} href="/admin/metrics" variant="light" size="xs">
+            {t("header.metricsLink")}
+          </Button>
+          <Button component={Link} href="/admin/activity" variant="light" size="xs">
+            {t("header.activityLink")}
+          </Button>
+        </Group>
       </PageHeader>
 
       <Tabs

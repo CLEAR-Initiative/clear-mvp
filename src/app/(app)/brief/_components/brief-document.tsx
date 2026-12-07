@@ -6,7 +6,7 @@ import type { BriefTextLabels } from "~/lib/brief/clipboard";
 
 /**
  * The PDF can't read the app's CSS variables, so this mirrors the light-theme
- * design tokens from globals.css, as the Insights report does (a printed
+ * design tokens from globals.css, as the Analysis report does (a printed
  * Brief is always light).
  */
 const C = {
@@ -175,7 +175,7 @@ function Item({ item }: { item: ViewItem }) {
 /**
  * A Brief as a PDF: the same sections and items as the composer and the
  * email, in the same order, from `toBriefView`. A4, Helvetica, laid out like
- * the Insights situation report (band, running header, numbered sections,
+ * the Analysis situation report (band, running header, numbered sections,
  * page n of total).
  */
 export function BriefDocument({ view, labels }: { view: BriefView; labels: BriefDocumentLabels }) {

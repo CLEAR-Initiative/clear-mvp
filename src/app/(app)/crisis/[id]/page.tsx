@@ -12,7 +12,7 @@ function CrisisDetailPageContent({
 }) {
   const { id } = use(params);
   const searchParams = useSearchParams();
-  const referrer = searchParams.get("from") ?? "insights";
+  const referrer = searchParams.get("from") ?? "analysis";
   const utils = api.useUtils();
 
   const crisisQuery = api.crises.get.useQuery({ id }, { enabled: !!id });

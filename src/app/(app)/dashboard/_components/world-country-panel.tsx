@@ -159,7 +159,7 @@ export function isSameCountry(apiName: string, country: Pick<NrcOperatingCountry
 /**
  * The country's location id when the user may open its analysis: one of the
  * active team's countries, or any country for an unscoped team (global
- * monitoring), the same rule as Insights.
+ * monitoring), the same rule as Analysis.
  */
 function useScopedCountry(country: NrcOperatingCountry): { id: string; name: string } | null | undefined {
   const { countries: teamCountries, scopeReady } = useTeamCountry();
@@ -203,7 +203,7 @@ function AnalysisSection({ country }: { country: NrcOperatingCountry }) {
           )}
           <Button
             component={Link}
-            href={`/insights?country=${encodeURIComponent(entry.id)}`}
+            href={`/analysis?country=${encodeURIComponent(entry.id)}`}
             variant="light"
             color="orange"
             size="xs"

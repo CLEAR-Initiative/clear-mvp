@@ -320,7 +320,8 @@
     "header": {
       "title": "Administration",
       "subtitle": "Configuration de la plateforme, gestion des utilisateurs et des organisations",
-      "activityLink": "Activité d'utilisation"
+      "activityLink": "Activité d'utilisation",
+      "metricsLink": "Indicateurs"
     },
     "tabs": {
       "users": "Utilisateurs",
@@ -2238,9 +2239,7 @@
       "detection": "Détection",
       "inbox": "Boîte de réception",
       "map": "Carte",
-      "insights": "Constats",
       "analysis": "Analyse",
-      "metrics": "Indicateurs",
       "operations": "Opérations",
       "cash": "Assistance monétaire",
       "knowledge": "Centre de connaissances",
@@ -3954,7 +3953,8 @@
   "metrics": {
     "page": {
       "title": "Indicateurs",
-      "breadcrumb": "Indicateurs"
+      "breadcrumb": "Indicateurs",
+      "breadcrumbAdmin": "Administration"
     },
     "loading": "Chargement des indicateurs…",
     "error": {

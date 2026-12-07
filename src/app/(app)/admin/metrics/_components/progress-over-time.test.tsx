@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NextIntlClientProvider } from "next-intl";
-import enMessages from "../../../../../messages/en.json";
+import enMessages from "../../../../../../messages/en.json";
 import type { MetricAnnotationsResult, MetricDefinition, MetricDefinitionsResult, MetricSeries, MetricSeriesResult, ReplayRunsResult, SeriesMarker } from "~/lib/metric-series";
 
 /**

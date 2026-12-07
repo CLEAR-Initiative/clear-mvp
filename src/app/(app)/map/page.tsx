@@ -457,7 +457,7 @@ function MapPageContent() {
     return null;
   }, [focusEventId, focusSignalId, focusCrisisId, t]);
 
-  // Persist active focus so Map tab / Insights can round-trip without wiping.
+  // Persist active focus so Map tab / Analysis can round-trip without wiping.
   useEffect(() => {
     if (focusDismissed) return;
     if (focusCrisisId) {

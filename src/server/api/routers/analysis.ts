@@ -21,7 +21,7 @@ import {
   type GqlAutomation,
   type GqlLabelLocation,
 } from "~/server/api/mappers/analysis";
-import { leadSentences } from "~/app/(app)/insights/_components/situation/summary-citations";
+import { leadSentences } from "~/app/(app)/analysis/_components/situation/summary-citations";
 import {
   ANALYSIS_CADENCES,
   MAX_CREATED_LOCATIONS,

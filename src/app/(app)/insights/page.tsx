@@ -1,17 +1,16 @@
-import { Suspense } from "react";
-import { AnalysisTab } from "./_components/analysis/analysis-tab";
-import styles from "./_components/analysis/dark/analysis-dark.module.css";
+import { redirect } from "next/navigation";
+import { NAV_ROUTES } from "~/lib/nav-routes";
+import { toUrlSearchParams, withQuery, type PageSearch } from "~/lib/search-params";
 
-/** Insights. The list and the detail live in AnalysisTab. */
-export default function InsightsPage() {
-  return (
-    <div className={styles.shell}>
-      <div className={styles.frame}>
-        {/* useSearchParams() suspends until the insights or country query is known. */}
-        <Suspense fallback={null}>
-          <AnalysisTab />
-        </Suspense>
-      </div>
-    </div>
-  );
+/**
+ * Old address for Analysis. The page lives at /analysis. A link that still
+ * names the opened record `insights=` or `automation=` is rewritten to `analysis=`.
+ */
+export default async function InsightsPage({ searchParams }: { searchParams: Promise<PageSearch> }) {
+  const params = toUrlSearchParams(await searchParams);
+  const legacy = params.get("analysis") ? null : (params.get("insights") ?? params.get("automation"));
+  params.delete("insights");
+  params.delete("automation");
+  if (legacy) params.set("analysis", legacy);
+  redirect(withQuery(NAV_ROUTES.analysis, params));
 }

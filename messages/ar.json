@@ -320,7 +320,8 @@
     "header": {
       "title": "المدير",
       "subtitle": "إعداد المنصة وإدارة المستخدمين والمنظمات",
-      "activityLink": "نشاط الاستخدام"
+      "activityLink": "نشاط الاستخدام",
+      "metricsLink": "المؤشرات"
     },
     "tabs": {
       "users": "المستخدمون",
@@ -2238,9 +2239,7 @@
       "detection": "الكشف",
       "inbox": "الوارد",
       "map": "الخريطة",
-      "insights": "الرؤى",
       "analysis": "التحليل",
-      "metrics": "المؤشرات",
       "operations": "العمليات",
       "cash": "المساعدة النقدية",
       "knowledge": "مركز المعرفة",
@@ -3954,7 +3953,8 @@
   "metrics": {
     "page": {
       "title": "المؤشرات",
-      "breadcrumb": "المؤشرات"
+      "breadcrumb": "المؤشرات",
+      "breadcrumbAdmin": "الإدارة"
     },
     "loading": "جارٍ تحميل المؤشرات…",
     "error": {

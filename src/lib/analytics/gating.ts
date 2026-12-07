@@ -102,7 +102,8 @@ export const KEPT_QUERY_VALUES = {
   panel: ["events", "demography", "sources", "confidence"],
   from: [
     ...EVENT_FROM_VALUES, // Event links (#1212)
-    "observe", "dashboard", "notification", "insights", // Signal, Crisis
+    "observe", "dashboard", "notification", // Signal, Crisis
+    "insights", // Crisis links from before Insights was renamed Analysis
   ],
 } as const satisfies Record<string, readonly string[]>;
 

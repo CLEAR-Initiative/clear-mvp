@@ -13,7 +13,7 @@ export { isTeamScopeReady };
  * The active team's country scope and working country.
  *
  * Single source of truth for "which country is this user looking at" so the
- * dashboard, detection, map and insights pages all frame the same country
+ * dashboard, detection, map and analysis pages all frame the same country
  * instead of each hardcoding one. A team with no level-0 binding is treated as
  * global monitoring: `countryName` is null and callers should fall back to
  * their unscoped behaviour rather than substituting a default country.

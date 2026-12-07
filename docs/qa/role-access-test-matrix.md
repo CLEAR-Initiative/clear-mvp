@@ -80,7 +80,7 @@ App is **invite-only** (no self-signup route).
 | Crisis detail | `/crisis/[id]` |
 | Detection | `/detection` (`?tab=ground` for Ground Intel) |
 | Signal detail | `/signal/[id]` |
-| Insights / Analysis | `/insights` |
+| Analysis | `/analysis` |
 | Settings — Org | `/settings/org` |
 | Settings — Team | `/settings/team/[id]` |
 | Accept invite | `/accept-invite?token=…` |
@@ -101,7 +101,7 @@ Columns: **ID · Action · Route · UI · Server · Selector(s) · Flags · Sour
 | `nav-admin__admin` | Open /admin + see Admin nav link | `/admin` | enabled | 200 | `a[href="/admin"]` | — | middleware.ts:100 |
 | `nav-ops__admin` | See Operations / Cash Assistance nav | any | enabled | n/a | nav "Operations","Cash Assistance" | — | nav-sidebar.tsx:116 |
 | `nav-ground__admin` | Detection → Ground Intel tab | `/detection?tab=ground` | enabled | 200 | tab "Ground Intel" | `ground_intel` | detection/page.tsx:333 |
-| `nav-content__admin` | Load content pages | `/overview,/detection,/map,/insights` | enabled | 200 | — | — | roles.ts:44 |
+| `nav-content__admin` | Load content pages | `/overview,/detection,/map,/analysis` | enabled | 200 | — | — | roles.ts:44 |
 | `nav-agent__admin` | AI Agent drawer / /api/agent | any | enabled | 200 | agent drawer | `agent` | api/agent/route.ts:54 |
 | `inbox-see__admin` | Reach the Inbox | `/inbox` | enabled | 200 | — | `hotline_inbox`,`impact_prior_review`,`event_enrichment` | inbox-access.ts:46 |
 | `inbox-hotline__admin` | See hotline threads (Reports) | `/inbox` | enabled | 200 | `inbox-filter-reports` | `hotline_inbox` | inbox-access.ts:54 |
@@ -127,8 +127,8 @@ Columns: **ID · Action · Route · UI · Server · Selector(s) · Flags · Sour
 | `det-sev__admin` | Update signal severity | `/inbox`,`/signal/[id]` | enabled | 200 | severity control | — | signals.ts:375 |
 | `det-loc__admin` | Update signal location | `/signal/[id]` | enabled | 200 | location control | — | signals.ts:388 |
 | `det-ground__admin` | Review ground thread (drawer) | `/detection?tab=ground` | enabled | 200 | `ground-approve-private`,`ground-approve-public`,`ground-confirm-publish`,`ground-reject` | `ground_intel` | ground-thread-drawer.tsx:187 |
-| `an-new__admin` | Create analysis automation | `/insights` | enabled | 200 | `analysis-new` | `analysis_v2` | analysis.ts:525 |
-| `an-manage__admin` | Refresh / cadence / remove analysis | `/insights` | enabled | 200 | refresh/cadence/remove | — | analysis.ts:603 |
+| `an-new__admin` | Create analysis automation | `/analysis` | enabled | 200 | `analysis-new` | `analysis_v2` | analysis.ts:525 |
+| `an-manage__admin` | Refresh / cadence / remove analysis | `/analysis` | enabled | 200 | refresh/cadence/remove | — | analysis.ts:603 |
 | `subs__admin` | Manage own alert subscriptions | settings | enabled | 200-own | subscription form | — | subscriptions.ts:111 |
 | `bell__admin` | Notification bell + mark read | any | enabled | 200-own | notifications bell | — | notifications.ts:53 |
 | `adm-approve__admin` | Approve pending user | `/admin` | enabled | 200 | activate btn | — | auth.ts:306 |
@@ -171,8 +171,8 @@ location-scoped power succeeds here. NOT on the hotline/ground inbox (admin + ER
 | `det-sev__analyst` | Update severity | `/inbox` | enabled | 200 | severity control (location-scoped; wide-open team → succeeds) | — | signal.resolver.ts:600 |
 | `det-loc__analyst` | Update location | `/signal/[id]` | enabled | **403** | location control; `updateSignalLocation` is still **admin-only** (`requireRole(["admin"])`), NOT location-scoped like severity | — | signal.resolver.ts:671 |
 | `det-ground__analyst` | Review ground thread | `/detection?tab=ground` | enabled | **403** | `ground-approve-*` visible (tab/drawer render for a team analyst) but `reviewGroundThread` → `requireGroundInboxAccess` (admin + ERM only) rejects analyst | `ground_intel` | ground.resolver.ts:619 |
-| `an-new__analyst` | Create analysis | `/insights` | enabled | 200 | `analysis-new` (needs team membership) | `analysis_v2` | analysis.ts:525 |
-| `an-manage__analyst` | Manage analysis | `/insights` | enabled | 200 | refresh/cadence/remove | — | analysis.ts:603 |
+| `an-new__analyst` | Create analysis | `/analysis` | enabled | 200 | `analysis-new` (needs team membership) | `analysis_v2` | analysis.ts:525 |
+| `an-manage__analyst` | Manage analysis | `/analysis` | enabled | 200 | refresh/cadence/remove | — | analysis.ts:603 |
 | `subs__analyst` | Own subscriptions | settings | enabled | 200-own | — | — | subscriptions.ts:111 |
 | `bell__analyst` | Notification bell | any | enabled | 200-own | — | — | notifications.ts:53 |
 | `adm-flag__analyst` | Toggle feature flag | `/admin` | n/a | **403** | route blocked; API throws FORBIDDEN | — | featureFlags.ts:55 |
@@ -207,7 +207,7 @@ Read-only reader: content reads allow; every content write blocks / disables / h
 | `det-bulk__member` | Bulk raise/add | `/detection` | hidden | n/a | `bulk-raise-alert` absent | — | event-bulk-bar.tsx:33 |
 | `det-sev__member` | Update severity | `/inbox` | n/a | **403** | — | — | signal.resolver.ts:600 |
 | `det-loc__member` | Update location | `/signal/[id]` | n/a | **403** | — | — | signal.resolver.ts:671 |
-| `an-new__member` | Create analysis | `/insights` | hidden | n/a | `analysis-new` absent | `analysis_v2` | analysis-home.tsx:142 |
+| `an-new__member` | Create analysis | `/analysis` | hidden | n/a | `analysis-new` absent | `analysis_v2` | analysis-home.tsx:142 |
 | `subs__member` | Own subscriptions | settings | enabled | 200-own | — | — | subscriptions.ts:111 |
 | `bell__member` | Notification bell | any | enabled | 200-own | — | — | notifications.ts:53 |
 
@@ -324,7 +324,7 @@ Parse this block for deterministic test generation. `expect` maps each applicabl
     {"id":"nav-admin","area":"access","action":"Open /admin + Admin nav link","route":"/admin","selectors":["a[href=\"/admin\"]"],"flags":[],"source":"middleware.ts:100","expect":{"admin":"allow","analyst":"hidden","member":"hidden","erm":"hidden","pending":"hidden"},"onDeny":"redirect /dashboard"},
     {"id":"nav-ops","area":"access","action":"Operations/Cash nav items","route":"*","selectors":["nav:Operations","nav:Cash Assistance"],"flags":[],"source":"nav-sidebar.tsx:116","expect":{"admin":"allow","analyst":"hidden","member":"hidden","erm":"hidden","pending":"hidden"}},
     {"id":"nav-ground","area":"access","action":"Detection Ground Intel tab","route":"/detection?tab=ground","selectors":["tab:Ground Intel"],"flags":["ground_intel"],"source":"detection/page.tsx:335","expect":{"admin":"allow","analyst":"allow","member":"hidden","erm":"hidden","pending":"hidden"},"note":"canSeeGround shows the tab to a team analyst; ground server calls still 403 for analyst (admin + ERM only)"},
-    {"id":"nav-content","area":"access","action":"Load content pages","route":"/overview|/detection|/map|/insights","selectors":[],"flags":[],"source":"roles.ts:78","expect":{"admin":"allow","analyst":"allow","member":"allow","erm":"allow","pending":"block"}},
+    {"id":"nav-content","area":"access","action":"Load content pages","route":"/overview|/detection|/map|/analysis","selectors":[],"flags":[],"source":"roles.ts:78","expect":{"admin":"allow","analyst":"allow","member":"allow","erm":"allow","pending":"block"}},
     {"id":"nav-agent","area":"access","action":"AI Agent / /api/agent","route":"*","selectors":["agent-drawer"],"flags":["agent"],"source":"api/agent/route.ts:54","expect":{"admin":"allow","analyst":"allow","member":"allow","erm":"allow","pending":"block"}},
 
     {"id":"inbox-see","area":"inbox","action":"Reach the Inbox","route":"/inbox","selectors":["inbox-no-access"],"flags":["hotline_inbox","impact_prior_review","event_enrichment"],"source":"inbox-access.ts:51","expect":{"admin":"allow","analyst":"allow","member":"allow","erm":"allow","pending":"hidden"}},
@@ -355,8 +355,8 @@ Parse this block for deterministic test generation. `expect` maps each applicabl
     {"id":"det-loc","area":"detection","action":"Update signal location","route":"/signal/[id]","selectors":["location control"],"flags":[],"source":"signal.resolver.ts:671","expect":{"admin":"allow","analyst":"block","member":"block","erm":"block"},"note":"GOTCHA: updateSignalLocation is still admin-only (requireRole['admin']) — NOT location-scoped like severity"},
     {"id":"det-ground","area":"detection","action":"Review ground thread (drawer)","route":"/detection?tab=ground","selectors":["ground-approve-private","ground-approve-public","ground-confirm-publish","ground-reject"],"flags":["ground_intel"],"source":"ground.resolver.ts:619","expect":{"admin":"allow","analyst":"block","member":"hidden","erm":"hidden"},"note":"tab/drawer render for a team analyst but reviewGroundThread → requireGroundInboxAccess (admin + ERM only) → 403"},
 
-    {"id":"an-new","area":"analysis","action":"Create analysis automation","route":"/insights","selectors":["analysis-new"],"flags":["analysis_v2"],"source":"analysis.resolver.ts:453","expect":{"admin":"allow","analyst":"allow","member":"hidden","erm":"hidden","pending":"hidden"},"note":"team analyst on the owning team; null team → admin-only"},
-    {"id":"an-manage","area":"analysis","action":"Refresh/cadence/remove analysis","route":"/insights","selectors":["refresh","cadence","remove"],"flags":[],"source":"analysis.resolver.ts:499","expect":{"admin":"allow","analyst":"allow","member":"hidden","erm":"hidden"}},
+    {"id":"an-new","area":"analysis","action":"Create analysis automation","route":"/analysis","selectors":["analysis-new"],"flags":["analysis_v2"],"source":"analysis.resolver.ts:453","expect":{"admin":"allow","analyst":"allow","member":"hidden","erm":"hidden","pending":"hidden"},"note":"team analyst on the owning team; null team → admin-only"},
+    {"id":"an-manage","area":"analysis","action":"Refresh/cadence/remove analysis","route":"/analysis","selectors":["refresh","cadence","remove"],"flags":[],"source":"analysis.resolver.ts:499","expect":{"admin":"allow","analyst":"allow","member":"hidden","erm":"hidden"}},
 
     {"id":"subs","area":"subscriptions","action":"Manage own alert subscriptions","route":"settings","selectors":["subscription form"],"flags":[],"source":"subscriptions.ts:111","expect":{"admin":"own","analyst":"own","member":"own","erm":"own","pending":"own"}},
     {"id":"bell","area":"notifications","action":"Notification bell + mark read","route":"*","selectors":["notifications bell"],"flags":[],"source":"notifications.ts:53","expect":{"admin":"own","analyst":"own","member":"own","erm":"own","pending":"hidden"}},

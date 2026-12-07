@@ -20,7 +20,7 @@ import { useHydrated } from "~/hooks/use-hydrated";
 type Opened = { kind: "country" } | { kind: "created"; created: CreatedAnalysis };
 
 /**
- * Insights (clear-api ADR-0007). The nav item is at /insights. Lands on the list
+ * Analysis (clear-api ADR-0007). The nav item is at /analysis. Lands on the list
  * of analyses for the selected country: the country default plus the team's
  * created ones over districts.
  */
@@ -45,23 +45,23 @@ export function AnalysisTab() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  // `insights` is an automation id from the scopes list. `analysis` and
+  // `analysis` is an automation id from the scopes list. `insights` and
   // `automation` are the previous names for that same id. `country` is a
   // country location id. None of them is a generated analysis id.
-  const insightsParam =
-    searchParams.get("insights") ?? searchParams.get("analysis") ?? searchParams.get("automation");
+  const analysisParam =
+    searchParams.get("analysis") ?? searchParams.get("insights") ?? searchParams.get("automation");
   const countryParam = searchParams.get("country");
-  const insightsKey = insightsParam ? `insights:${insightsParam}` : null;
+  const analysisKey = analysisParam ? `analysis:${analysisParam}` : null;
   const countryKey = countryParam ? `country:${countryParam}` : null;
-  const activeKey = insightsKey ?? countryKey;
+  const activeKey = analysisKey ?? countryKey;
 
-  const writeQuery = (next: { insights?: string; country?: string } | null) => {
+  const writeQuery = (next: { analysis?: string; country?: string } | null) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.delete("insights");
     params.delete("analysis");
+    params.delete("insights");
     params.delete("automation");
     params.delete("country");
-    if (next?.insights) params.set("insights", next.insights);
+    if (next?.analysis) params.set("analysis", next.analysis);
     if (next?.country) params.set("country", next.country);
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
@@ -70,7 +70,7 @@ export function AnalysisTab() {
   const openCreated = (createdAnalysis: CreatedAnalysis) => {
     setDismissedKey(null);
     setOpened({ kind: "created", created: createdAnalysis });
-    writeQuery({ insights: createdAnalysis.id });
+    writeQuery({ analysis: createdAnalysis.id });
   };
 
   const closeOpened = () => {
@@ -81,23 +81,23 @@ export function AnalysisTab() {
 
   // Browser Back drops the query without going through the on-screen Back button.
   useEffect(() => {
-    if (insightsParam) return;
+    if (analysisParam) return;
     setOpened((current) => (current?.kind === "created" ? null : current));
-  }, [insightsParam]);
+  }, [analysisParam]);
   useEffect(() => {
     if (countryParam) return;
     setOpened((current) => (current?.kind === "country" ? null : current));
   }, [countryParam]);
-  // A shared link that still says analysis= or automation= opens, then the
-  // address bar shows insights= for the same id.
+  // A shared link that still says insights= or automation= opens, then the
+  // address bar shows analysis= for the same id.
   useEffect(() => {
-    if (searchParams.get("insights")) return;
-    const legacy = searchParams.get("analysis") ?? searchParams.get("automation");
+    if (searchParams.get("analysis")) return;
+    const legacy = searchParams.get("insights") ?? searchParams.get("automation");
     if (!legacy) return;
     const params = new URLSearchParams(searchParams.toString());
-    params.delete("analysis");
+    params.delete("insights");
     params.delete("automation");
-    params.set("insights", legacy);
+    params.set("analysis", legacy);
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [searchParams, pathname, router]);
@@ -113,7 +113,7 @@ export function AnalysisTab() {
   );
   // A country query selects that country. An automation query does not.
   const countryFromUrl =
-    !insightsParam && countryParam && dismissedKey !== countryKey && options.some((o) => o.id === countryParam)
+    !analysisParam && countryParam && dismissedKey !== countryKey && options.some((o) => o.id === countryParam)
       ? countryParam
       : null;
   const country = pickCountry(options, countryFromUrl ?? picked, workingId);
@@ -161,15 +161,15 @@ export function AnalysisTab() {
   }
   // The id is only unknown once the scopes list has arrived. Until then a reload
   // stays on the loader, not a flash of the list.
-  const followAutomation = !!insightsKey && dismissedKey !== insightsKey;
-  const linked = followAutomation ? (scopes.data?.created.find((c) => c.id === insightsParam) ?? null) : null;
+  const followAutomation = !!analysisKey && dismissedKey !== analysisKey;
+  const linked = followAutomation ? (scopes.data?.created.find((c) => c.id === analysisParam) ?? null) : null;
   // The scopes list already names the analysis's country. Select it so the map
   // and the list behind Back match that analysis, not the working country.
   const linkedCountry = linked?.countryId ? options.find((o) => o.id === linked.countryId) : undefined;
   if (linkedCountry && linkedCountry.id !== country.id) {
     setPicked(linkedCountry.id);
   }
-  if (insightsParam && !scopes.data) {
+  if (analysisParam && !scopes.data) {
     return (
       <Center mih="40vh">
         <Loader size="sm" />
@@ -181,7 +181,7 @@ export function AnalysisTab() {
   // includes it, that row wins so the window and cadence match the server.
   // An automation query uses that same list row; it does not keep a second id.
   const localCreated = opened?.kind === "created" ? opened.created : null;
-  const automationUnknown = followAutomation && !!scopes.data && !linked && localCreated?.id !== insightsParam;
+  const automationUnknown = followAutomation && !!scopes.data && !linked && localCreated?.id !== analysisParam;
   const openedCreated = automationUnknown ? null : (linked ?? localCreated);
   const showCountry = !followAutomation && (!!countryFromUrl || opened?.kind === "country");
   const openedScope: AnalysisScopeRef | null = openedCreated
