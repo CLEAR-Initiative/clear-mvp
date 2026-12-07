@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import ReactMapGL, { AttributionControl, type MapRef, type ViewStateChangeEvent } from "react-map-gl/mapbox";
 import { useIsDark } from "~/hooks/use-is-dark";
+import { boundsCamera, FIT_DURATION_MS } from "./camera";
 import { BASEMAP_STYLES, PROJECTION, ZOOM_RANGE } from "./constants";
 import { isSameView, useMapView, type LngLat } from "./hooks/use-map-view";
 import { offsetCssVars, useEaseToOffset, useMapOffset, type MapOffset } from "./hooks/use-map-offset";
@@ -22,6 +23,8 @@ import type { MapSelection, MapSelectTarget } from "./selection";
 
 import "mapbox-gl/dist/mapbox-gl.css";
 
+export type FitTo = { bounds: [number, number, number, number]; key: string };
+
 export type MapV2Props = {
   /** The part of the map covered by surrounding UI, per side, in pixels. */
   offset?: Partial<MapOffset>;
@@ -29,6 +32,9 @@ export type MapV2Props = {
   selection?: MapSelection | null;
   /** A click picked a target, or `null` for a click on empty map. */
   onSelect?: (target: MapSelectTarget | null) => void;
+  /** Frames the camera on `bounds` whenever `key` changes. */
+  fitTo?: FitTo | null;
+  onSearchResultsShown?: () => void;
   children?: ReactNode;
 };
 
@@ -36,6 +42,8 @@ export default function MapV2({
   offset: offsetProp,
   selection = null,
   onSelect,
+  fitTo = null,
+  onSearchResultsShown,
   children,
 }: MapV2Props) {
   const isDark = useIsDark();
@@ -81,6 +89,16 @@ export default function MapV2({
 
   useEaseToOffset(mapRef, offset, loaded);
 
+  const fitKey = fitTo?.key;
+  const fitBounds = fitTo?.bounds;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !fitBounds) return;
+    const camera = boundsCamera(map, fitBounds, offset);
+    if (camera) map.flyTo({ center: camera.center, zoom: camera.zoom, padding: offset, duration: FIT_DURATION_MS });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new key is a new fit; the bounds come with it
+  }, [fitKey, loaded]);
+
   return (
     <TimeframeQueryProvider>
       <div className="map-v2-root" style={offsetCssVars(offset)}>
@@ -109,7 +127,7 @@ export default function MapV2({
             </MapInteractionsProvider>
           )}
           {loaded && <AdminBoundaries basemap={basemap} labelAnchorId={labelAnchorId} />}
-          <MapControls />
+          <MapControls selection={selection} offset={offset} onSearchResultsShown={onSearchResultsShown} />
         </ReactMapGL>
         {children}
         <MapLoader mapLoading={!loaded || loadingLayerIds === null} loadingLayerIds={loadingLayerIds ?? []} />

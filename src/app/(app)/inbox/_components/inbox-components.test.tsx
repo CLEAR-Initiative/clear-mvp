@@ -2,7 +2,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
-import { buildLocationChallengeEntries, type CaseGroupEntry, type GroundTranslationState, type HotlineEntry } from "~/lib/hotline-inbox";
+import { buildLocationChallengeEntries, buildPlaceNameEntries, type CaseGroupEntry, type GroundTranslationState, type HotlineEntry } from "~/lib/hotline-inbox";
 import { EntryList } from "./entry-list";
 import { ReadingPane, TranslationBlock } from "./reading-pane";
 import { AddToClearModal } from "./add-to-clear-modal";
@@ -286,6 +286,44 @@ describe("EntryList", () => {
     expect(rows[1]).toHaveTextContent("event.untitled");
     fireEvent.click(rows[0]!);
     expect(baseProps.onSelect).toHaveBeenCalledWith("cases:evt-1");
+  });
+
+  it("shows the research badge of a place name: a running Task, or the newest proposal's outcome", () => {
+    const row = (id: string, research: { researchOutcome?: "found" | "not_found" | "not_a_place" | null; researchOpen?: boolean }) => ({
+      id,
+      nameNorm: id,
+      nameAsWritten: id,
+      nameAr: null,
+      countryCode: "SD",
+      stateLocationId: null,
+      countryLocationId: "C1",
+      stateLocation: null,
+      status: "OPEN" as const,
+      signalCount: 1,
+      firstSeenAt: "2026-11-01T09:00:00Z",
+      lastSeenAt: "2026-11-02T09:00:00Z",
+      signals: [],
+      ...research,
+    });
+    const entries = buildPlaceNameEntries([
+      row("found", { researchOutcome: "found", researchOpen: false }),
+      row("not_found", { researchOutcome: "not_found", researchOpen: false }),
+      row("not_a_place", { researchOutcome: "not_a_place", researchOpen: false }),
+      // An open Task comes before the older proposal.
+      row("running", { researchOutcome: "not_found", researchOpen: true }),
+      row("none", { researchOutcome: null, researchOpen: false }),
+      // Read with the flag off: no research fields.
+      row("flag-off", {}),
+    ]);
+    wrap(<EntryList {...baseProps} entries={entries} />);
+    const rows = screen.getAllByTestId("inbox-entry");
+    for (const [at, state] of (["found", "not_found", "not_a_place", "running"] as const).entries()) {
+      const badge = within(rows[at]!).getByTestId("inbox-place-research-badge");
+      expect(badge).toHaveAttribute("data-research", state);
+      expect(badge).toHaveTextContent(`place.research.badge.${state}`);
+    }
+    expect(within(rows[4]!).queryByTestId("inbox-place-research-badge")).not.toBeInTheDocument();
+    expect(within(rows[5]!).queryByTestId("inbox-place-research-badge")).not.toBeInTheDocument();
   });
 
   it("renders a Location challenge as its own kind of row: the Signal, the proposed place and the filer", () => {

@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: 8px;
   /* Mapbox draws its logo and attribution 10px from the bottom, 24px tall; they sit in this strip. */
-  padding: 12px 20px 36px;
+  padding: 12px 20px calc(36px + var(--map-sheet-overlap, 0px));
   padding-left: max(20px, var(--map-timeline-inset-start, 0px));
   background: var(--map-timeline-bg);
   color: var(--color-text-primary);
@@ -18,6 +18,95 @@
     left 200ms ease,
     right 200ms ease,
     padding-left 200ms ease;
+}
+
+.root[data-narrow] {
+  gap: 16px;
+  padding-top: 8px;
+  padding-inline: 14px;
+  line-height: 16px;
+}
+
+.root[data-narrow][data-collapsed] {
+  padding-top: 4px;
+  padding-inline: 20px;
+}
+
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  margin-inline-start: auto;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.expand > svg {
+  flex-shrink: 0;
+  margin-inline-start: 8px;
+}
+
+.expand > [aria-hidden] {
+  font-weight: 900;
+}
+
+.expand > span:first-child,
+.presetMenu > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expand > span:not(:first-child),
+.presetMenu > svg {
+  flex-shrink: 0;
+}
+
+.presetMenu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding-inline: 12px 8px;
+  border-radius: 4px;
+  background: var(--map-timeline-preset-active);
+  color: var(--map-timeline-on-preset-active);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.root[data-narrow] .top {
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.root[data-narrow] .summary {
+  flex-shrink: 0;
+  height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.root[data-narrow] .collapse {
+  margin-inline-end: -4px;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.root[data-narrow] .chart {
+  gap: 6px;
 }
 
 .top {
@@ -140,7 +229,7 @@
 .pillRoot {
   position: absolute;
   right: calc(var(--map-offset-right, 0px) + 24px);
-  bottom: 36px;
+  bottom: calc(36px + var(--map-sheet-overlap, 0px));
   z-index: 1;
 }
 
@@ -152,10 +241,6 @@
   color: var(--color-text-primary);
   font-size: 12px;
   box-shadow: var(--map-element-shadow);
-}
-
-div.pill {
-  padding-inline-end: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

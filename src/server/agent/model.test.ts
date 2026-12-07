@@ -13,6 +13,21 @@ describe("CLEAR Agent model from configuration", () => {
     expect(resolveClearAgentModel()).toBe("anthropic/claude-opus-5-5");
   });
 
+  it("builds the endpoint's own model when a URL is configured", () => {
+    vi.stubEnv("CLEAR_AGENT_MODEL", "nrc-find/qwen3.5-9b");
+    vi.stubEnv("CLEAR_AGENT_MODEL_URL", "https://find.example/llm/v1");
+    vi.stubEnv("CLEAR_AGENT_MODEL_API_KEY", "llm-key");
+    // What it sends (URL, model name, key, system message order) is checked
+    // against a fake server in model.endpoint.test.ts.
+    expect(resolveClearAgentModel()).toMatchObject({ modelId: "qwen3.5-9b" });
+  });
+
+  it("refuses an endpoint model id that is not provider/model", () => {
+    vi.stubEnv("CLEAR_AGENT_MODEL", "qwen3.5-9b");
+    vi.stubEnv("CLEAR_AGENT_MODEL_URL", "https://find.example/llm/v1");
+    expect(() => resolveClearAgentModel()).toThrow(/provider\/model/);
+  });
+
   it("refuses to run without a configured model", () => {
     vi.stubEnv("CLEAR_AGENT_MODEL", "");
     expect(() => clearAgentModelId()).toThrow(/not configured/);

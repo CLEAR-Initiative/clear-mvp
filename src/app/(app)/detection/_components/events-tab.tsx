@@ -32,6 +32,9 @@ import { MapPanelBar } from "~/app/(app)/map/_components/map-panel-bar";
 import { useMarkerHover } from "~/hooks/use-marker-hover";
 import { useDetailKeyboardNav } from "~/hooks/use-detail-keyboard-nav";
 import { EventBulkBar } from "./event-bulk-bar";
+import { api } from "~/trpc/react";
+import { canWriteCrisisEvents } from "~/lib/roles";
+import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import { BidiTitle } from "~/components/ui/bidi-title";
 
 const CrisisMap = dynamic(
@@ -111,6 +114,13 @@ export function EventsTab({
   const now = useNow({ updateInterval: 60_000 });
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Selection feeds the bulk bar. With crises hidden (Ticket #1246) the bar's
+  // only action is Raise Alert, so rows are selectable only for those who
+  // may raise one.
+  const crisisEnabled = useFeatureEnabled("crisis");
+  const { data: authData } = api.auth.me.useQuery(undefined, { staleTime: 60_000 });
+  const selectable =
+    crisisEnabled || canWriteCrisisEvents(authData?.user?.role, authData?.user?.teamMemberships);
   const [previewEventId, setPreviewEventId] = useState<string | null>(null);
   const { hoveredMarkerId, getCardProps, onMarkerHover } = useMarkerHover(mapMarkers);
   const [showPopulation, setShowPopulation] = useState(false);
@@ -228,12 +238,14 @@ export function EventsTab({
           onRefresh={onRefresh}
         />
 
-        <EventBulkBar
-          selectedIds={visibleSelectedIds}
-          suggestedTitle={selectedEvents[0]?.title ?? ""}
-          defaultSeverity={selectedEvents.reduce((max, e) => Math.max(max, e.severity ?? 3), 3)}
-          onClear={() => setSelectedIds([])}
-        />
+        {selectable && (
+          <EventBulkBar
+            selectedIds={visibleSelectedIds}
+            suggestedTitle={selectedEvents[0]?.title ?? ""}
+            defaultSeverity={selectedEvents.reduce((max, e) => Math.max(max, e.severity ?? 3), 3)}
+            onClear={() => setSelectedIds([])}
+          />
+        )}
 
         <Card p={0} style={{ border: "1px solid var(--color-border)" }}>
           <Box ref={scrollContainerRef} style={{ maxHeight: 524, overflowY: "auto" }}>
@@ -272,6 +284,7 @@ export function EventsTab({
                   onMouseEnter={getCardProps(event.id).onMouseEnter}
                   onMouseLeave={getCardProps(event.id).onMouseLeave}
                 >
+                  {selectable && (
                   <UnstyledButton
                     aria-label={t("bulk.selectEvent")}
                     data-testid={`select-event-${event.id}`}
@@ -298,6 +311,7 @@ export function EventsTab({
                       styles={{ input: { pointerEvents: "none" } }}
                     />
                   </UnstyledButton>
+                  )}
                   <Link
                     href={`/event/${event.id}?from=detection`}
                     data-testid={`preview-event-${event.id}`}

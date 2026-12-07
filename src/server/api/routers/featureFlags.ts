@@ -8,6 +8,7 @@ import {
 import { cookieHeaders, graphqlFetch } from "~/server/api/graphql";
 import { FEATURE_FLAGS, getDefaultFlags } from "~/lib/constants/feature-flags";
 import { isPlatformAdmin } from "~/lib/roles";
+import { resetFeatureFlagCache } from "~/server/feature-flags";
 
 interface GqlFeatureFlag {
   key: string;
@@ -65,6 +66,9 @@ export const featureFlagsRouter = createTRPCRouter({
         { key: input.key, enabled: input.enabled },
         cookieHeaders(ctx),
       );
+      // Server-side gates (e.g. the /crisis and /map-v2 layouts) read a
+      // cached copy; drop it so this process sees the toggle at once.
+      resetFeatureFlagCache();
       return data.setFeatureFlag;
     }),
 });

@@ -1230,7 +1230,8 @@
           "other": "Other organizations"
         }
       }
-    }
+    },
+    "backToCrises": "Back to crises"
   },
   "dashboard": {
     "rightPanel": {
@@ -2194,7 +2195,10 @@
       "clearFocus": "Clear focus and show all map markers",
       "focusFallbackEvent": "Focused event",
       "focusFallbackSignal": "Focused signal",
-      "focusFallbackCrisis": "Focused crisis"
+      "focusFallbackCrisis": "Focused crisis",
+      "openFocusEvent": "Open the event page",
+      "openFocusSignal": "Open the signal page",
+      "openFocusCrisis": "Open the crisis page"
     },
     "placeSearch": {
       "open": "Search places or coordinates",
@@ -2240,7 +2244,8 @@
       "operations": "Operations",
       "cash": "Cash Assistance",
       "knowledge": "Knowledge Hub",
-      "agent": "Agent"
+      "agent": "Agent",
+      "crises": "Crises"
     },
     "itemSoon": "{label} (soon)",
     "expand": "Expand",
@@ -2258,7 +2263,8 @@
     "country": {
       "label": "Country",
       "placeholder": "Choose a country"
-    }
+    },
+    "whatsNew": "What's new"
   },
   "noAccess": {
     "title": "Waiting for Access",
@@ -2949,8 +2955,11 @@
       "sessionOnlyTitle": "Shown this session only",
       "sessionOnlyCorrection": "Source and proposed pins show on the map for this session. Saving for consideration needs clear-api support (still pending).",
       "searchLabel": "Search for the place",
-      "searchPlaceholder": "Village, town or landmark",
+      "searchPlaceholder": "Place name, coordinates or map link",
       "noResults": "No places found. Try another spelling.",
+      "useCoordinates": "Place the point at {coordinates}",
+      "pasteShortLink": "A short map link holds no coordinates. Open the link, then copy the full address from the browser, or copy the coordinates.",
+      "pasteNoCoordinates": "CLEAR found no coordinates in this text. Paste a full Google Maps or OpenStreetMap link, or coordinates such as 11.78, 34.36.",
       "placing": "Finding where this is in CLEAR…",
       "landsIn": "In CLEAR: {chain}",
       "outsideCoverage": "This place is outside the areas CLEAR covers.",
@@ -3158,7 +3167,7 @@
       "note": "Analyst's note",
       "team": "Team",
       "placeTitle": "Place the point",
-      "placeHint": "Click the map where the Signal should be, or search for the place. You can also enter its coordinates.",
+      "placeHint": "Click the map where the Signal should be, or search for the place. You can also enter its coordinates. Pasted coordinates or a pasted map link work too.",
       "actions": {
         "accept": "Accept proposed point",
         "placeOther": "Place a different point",
@@ -3191,6 +3200,18 @@
         "OUTSIDE_AREA": "A place with this name exists outside {area}"
       },
       "suggestions": "Places it could be",
+      "lookup": {
+        "label": "Look the name up in",
+        "google_maps": "Google Maps",
+        "openstreetmap": "OpenStreetMap",
+        "web_search": "Web search",
+        "newTab": "(opens in a new tab)"
+      },
+      "scope": {
+        "label": "Show places in",
+        "area": "{area} ({count})",
+        "country": "All of {country} ({count})"
+      },
       "suggestionsLoading": "Looking for places…",
       "noSuggestions": "No place with a similar name. Place a point on the map.",
       "kinds": {
@@ -3204,7 +3225,7 @@
         "unknown": "Distance not known"
       },
       "placeTitle": "Place the point",
-      "placeHint": "Click the map where {name} is, or search for the place. You can also enter its coordinates.",
+      "placeHint": "Click the map where {name} is, or search for the place. You can also enter its coordinates. Pasted coordinates or a pasted map link work too.",
       "actions": {
         "use": "Use this place",
         "place": "Place on map",
@@ -3223,6 +3244,48 @@
         "badPlace": "That place is outside the country, or outside the areas CLEAR covers.",
         "conflict": "This place name was already resolved, or its spelling already has an alias.",
         "failed": "Could not save the answer. Try again."
+      },
+      "research": {
+        "title": "Research",
+        "hint": "A research agent can look for this place on the web and in open datasets. You still decide.",
+        "request": "Research this place",
+        "again": "Research again",
+        "status": {
+          "waiting": "Research is waiting.",
+          "running": "Research is running.",
+          "failed": "Research failed. You can request it again."
+        },
+        "researched": "Researched suggestion",
+        "confidence": {
+          "high": "High confidence",
+          "medium": "Medium confidence",
+          "low": "Low confidence"
+        },
+        "outcome": {
+          "not_found": "Research did not find this place.",
+          "not_a_place": "Research says this is not a place."
+        },
+        "source": "Source {n}",
+        "errors": {
+          "cap": "You have reached today's limit of research requests. Try again tomorrow.",
+          "forbidden": "You can't request research for this place name.",
+          "closed": "This place name was already resolved.",
+          "failed": "Could not request research. Try again.",
+          "read": "Could not read the research of this place name."
+        },
+        "retry": "Try again",
+        "badge": {
+          "running": "Research running",
+          "found": "Researched: found",
+          "not_found": "Researched: not found",
+          "not_a_place": "Researched: not a place"
+        },
+        "filter": {
+          "label": "Research filter",
+          "all": "All",
+          "researched": "Researched",
+          "found": "Place found"
+        }
       }
     },
     "placesView": {
@@ -4620,23 +4683,41 @@
     "loading": "Loading the map",
     "loadingLayers": "Loading {layers}",
     "layers": {
+      "alerts": {
+        "title": "Alerts",
+        "inSentence": "alerts",
+        "item": "Alert",
+        "untitled": "Untitled alert",
+        "cluster": {
+          "zoom": "{count} alerts, zoom in",
+          "stacked": "{count} alerts at this location"
+        },
+        "fewer": "Fewer alerts",
+        "more": "More alerts"
+      },
+      "events": {
+        "title": "Events",
+        "inSentence": "events",
+        "item": "Event",
+        "untitled": "Untitled event",
+        "cluster": {
+          "zoom": "{count} events, zoom in",
+          "stacked": "{count} events at this location"
+        },
+        "fewer": "Fewer events",
+        "more": "More events"
+      },
       "signals": {
         "title": "Signals",
         "inSentence": "signals",
-        "severity": "Severity",
+        "item": "Signal",
+        "untitled": "Untitled signal",
         "cluster": {
           "zoom": "{count} signals, zoom in",
           "stacked": "{count} signals at this location"
         },
-        "density": "Density",
-        "showing": "Showing:",
-        "densityDisplay": "Density display",
-        "clusters": "Clusters",
-        "heatmap": "Heatmap",
-        "fewerSignals": "Fewer signals",
-        "moreSignals": "More signals",
-        "low": "Low",
-        "high": "High"
+        "fewer": "Fewer signals",
+        "more": "More signals"
       }
     },
     "errors": {
@@ -4671,26 +4752,65 @@
       "askAi": "Ask AI",
       "legend": "Legend",
       "removeLayer": "Remove {layer}",
+      "closeLegend": "Close legend",
       "hideLayer": "Hide layer",
       "showLayer": "Show layer",
-      "opacity": "Opacity"
+      "opacity": "Opacity",
+      "closeBasemap": "Close basemap"
     },
     "panel": {
       "label": "Map controls",
       "collapse": "Hide map controls",
       "expand": "Show map controls",
+      "close": "Close",
       "back": {
         "layers": "Back to layers",
-        "signals": "Back to all signals"
+        "signals": "Back to all signals",
+        "events": "Back to all events",
+        "alerts": "Back to all alerts"
       },
       "stack": {
-        "titlePending": "Signals in the selected location",
-        "title": "{count, plural, one {# signal} other {# signals}} in the selected location",
-        "intro": {
-          "lastDays": "Published in the last {days, plural, one {day} other {# days}} at {location}.",
-          "lastDaysNoLocation": "Published in the last {days, plural, one {day} other {# days}}.",
-          "range": "Published between {from} and {to} at {location}.",
-          "rangeNoLocation": "Published between {from} and {to}."
+        "signal": {
+          "titlePending": "Signals in the selected location",
+          "title": "{count, plural, one {# signal} other {# signals}} in the selected location",
+          "intro": {
+            "lastDays": "Published in the last {days, plural, one {24 hours} other {# days}} at {location}.",
+            "lastDaysNoLocation": "Published in the last {days, plural, one {24 hours} other {# days}}.",
+            "range": "Published between {from} and {to} at {location}.",
+            "rangeNoLocation": "Published between {from} and {to}."
+          },
+          "column": "Signal",
+          "loading": "Loading the signals",
+          "error": "The signals could not be loaded. Try again later.",
+          "empty": "No signals at this location in this period."
+        },
+        "event": {
+          "titlePending": "Events in the selected location",
+          "title": "{count, plural, one {# event} other {# events}} in the selected location",
+          "intro": {
+            "lastDays": "Detected in the last {days, plural, one {24 hours} other {# days}} at {location}.",
+            "lastDaysNoLocation": "Detected in the last {days, plural, one {24 hours} other {# days}}.",
+            "range": "Detected between {from} and {to} at {location}.",
+            "rangeNoLocation": "Detected between {from} and {to}."
+          },
+          "column": "Event",
+          "loading": "Loading the events",
+          "error": "The events could not be loaded. Try again later.",
+          "empty": "No events at this location in this period."
+        },
+        "alert": {
+          "titlePending": "Alerts in the selected location",
+          "title": "{count, plural, one {# alert} other {# alerts}} in the selected location",
+          "intro": {
+            "lastDays": "Detected in the last {days, plural, one {24 hours} other {# days}} at {location}.",
+            "lastDaysNoLocation": "Detected in the last {days, plural, one {24 hours} other {# days}}.",
+            "range": "Detected between {from} and {to} at {location}.",
+            "rangeNoLocation": "Detected between {from} and {to}."
+          },
+          "column": "Alert",
+          "loading": "Loading the alerts",
+          "error": "The alerts could not be loaded. Try again later.",
+          "empty": "No alerts at this location in this period."
         },
         "severityCount": {
           "critical": "{count} Critical",
@@ -4699,20 +4819,32 @@
           "low": "{count} Low",
           "unknown": "{count} Unknown"
         },
-        "columns": {
-          "signal": "Signal",
-          "severity": "Severity"
-        },
-        "loading": "Loading the signals",
-        "error": "The signals could not be loaded. Try again later.",
-        "empty": "No signals at this location in this period."
+        "severityColumn": "Severity"
       },
       "detail": {
-        "loading": "Loading the signal",
-        "error": "The signal could not be loaded. Try again later.",
-        "notFound": "This signal could not be found.",
-        "noSummary": "This signal has no summary.",
-        "comingSoon": "Coming soon",
+        "signal": {
+          "loading": "Loading the signal",
+          "error": "The signal could not be loaded. Try again later.",
+          "notFound": "This signal could not be found.",
+          "noSummary": "This signal has no summary."
+        },
+        "event": {
+          "loading": "Loading the event",
+          "error": "The event could not be loaded. Try again later.",
+          "notFound": "This event could not be found.",
+          "noSummary": "This event has no summary."
+        },
+        "alert": {
+          "loading": "Loading the alert",
+          "error": "The alert could not be loaded. Try again later.",
+          "notFound": "This alert could not be found."
+        },
+        "untitledEvent": "Untitled event",
+        "relatedEventCount": "{count, plural, one {# related event} other {# related events}}",
+        "loadingRelated": "Loading the related events",
+        "signalsHint": "Other signals in the same events",
+        "expand": "Show {section}",
+        "collapse": "Hide {section}",
         "sections": {
           "summary": "Summary",
           "impact": "Impact",
@@ -4723,7 +4855,56 @@
           "takeAction": "Take an action"
         }
       },
-      "showOnMap": "Show on map"
+      "showOnMap": "Show on map",
+      "crisisLayer": {
+        "title": "Crisis layer",
+        "activeCount": "{count, plural, one {# active layer} other {# active layers}}",
+        "collapse": "Hide crisis layer",
+        "expand": "Show crisis layer",
+        "disasters": "Disasters",
+        "showDisasters": "Show disasters",
+        "placeholder": "Select detections",
+        "clear": "Clear detections",
+        "allCrisisTypes": "All crisis types",
+        "crisisTypeLabel": "Crisis type",
+        "removeFilter": "Remove {name}",
+        "selectedCount": "{count} crisis types selected",
+        "clearCrisisTypes": "Clear crisis types",
+        "severityLabel": "Severity",
+        "allSeverities": "All severities",
+        "severitiesSelected": "{count} severities selected",
+        "clearSeverities": "Clear severities",
+        "signalsNote": "Signals can't be filtered by crisis type yet.",
+        "noOptions": "Nothing to pick",
+        "optionSelected": "selected",
+        "optionPartlySelected": "partly selected"
+      }
+    },
+    "place": {
+      "global": "Global",
+      "searchCountry": "Search countries",
+      "searchRegion": "Search regions",
+      "noResults": "No results",
+      "globalView": "Global view",
+      "allCountries": "All countries",
+      "allRegions": "All regions",
+      "clearRegion": "Clear region",
+      "countryLabel": "Map country",
+      "regionLabel": "Map region"
+    },
+    "savedViews": {
+      "button": "Saved views",
+      "saveCurrent": "Save current view",
+      "alreadySaved": "This view is already saved",
+      "defaultName": "Saved view",
+      "nameLabel": "View name",
+      "rename": "Rename",
+      "delete": "Delete",
+      "confirmDelete": "Delete \"{name}\"?",
+      "cancel": "Cancel",
+      "empty": "No saved views yet",
+      "saveFailed": "Could not save. Try again.",
+      "nameInvalid": "Use 1 to 80 characters."
     },
     "mapSettings": {
       "title": "Map settings",
@@ -4737,7 +4918,6 @@
       }
     },
     "signalTooltip": {
-      "signal": "Signal",
       "severity": "Severity",
       "untitled": "Untitled signal"
     },
@@ -4751,13 +4931,56 @@
       },
       "last24h": "Last 24 hours",
       "lastDays": "Last {count} days",
-      "count": "{total, plural, one {<b>#</b> signal} other {<b>#</b> signals}}",
-      "countPending": "<b>—</b> signals",
+      "count": {
+        "alert": "{total, plural, one {<b>#</b> alert} other {<b>#</b> alerts}}",
+        "event": "{total, plural, one {<b>#</b> event} other {<b>#</b> events}}",
+        "signal": "{total, plural, one {<b>#</b> signal} other {<b>#</b> signals}}"
+      },
+      "countPending": {
+        "alert": "<b>—</b> alerts",
+        "event": "<b>—</b> events",
+        "signal": "<b>—</b> signals"
+      },
+      "countNone": "<b>—</b>",
       "today": "Today",
       "show": "Show timeline",
       "hide": "Hide timeline",
       "startHandle": "Start date",
       "endHandle": "End date"
+    },
+    "detectionLegend": {
+      "severity": "Severity",
+      "density": "Density",
+      "showing": "Showing:",
+      "densityDisplay": "Density display",
+      "clusters": "Clusters",
+      "heatmap": "Heatmap",
+      "low": "Low",
+      "high": "High"
+    },
+    "search": {
+      "open": "Search places or coordinates",
+      "placeholder": "Place or lat, lng",
+      "clear": "Clear search",
+      "noResults": "No places found",
+      "error": "Search unavailable"
     }
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "subtitle": "What changed in CLEAR in each development Cycle.",
+    "empty": "No updates yet. The first one will appear here at the end of the current Cycle.",
+    "error": "What's new couldn't load. Try again in a moment.",
+    "openInApp": "Open in CLEAR"
+  },
+  "crises": {
+    "title": "Crises",
+    "subtitle": "Every crisis you can see, newest first.",
+    "listTitle": "{count, plural, one {# crisis} other {# crises}}",
+    "loadError": "Couldn't load the crises. Try again.",
+    "empty": "No crises yet. Create one from an event: Add to crisis, then Create new crisis.",
+    "untitled": "Untitled crisis",
+    "eventCount": "{count, plural, one {# event} other {# events}}",
+    "created": "Created {date}"
   }
 }

@@ -1230,7 +1230,8 @@
           "other": "Autres organisations"
         }
       }
-    }
+    },
+    "backToCrises": "Retour aux crises"
   },
   "dashboard": {
     "rightPanel": {
@@ -2194,7 +2195,10 @@
       "clearFocus": "Effacer le focus et afficher tous les marqueurs",
       "focusFallbackEvent": "Événement ciblé",
       "focusFallbackSignal": "Signal ciblé",
-      "focusFallbackCrisis": "Crise ciblée"
+      "focusFallbackCrisis": "Crise ciblée",
+      "openFocusEvent": "Ouvrir la page de l’événement",
+      "openFocusSignal": "Ouvrir la page du signal",
+      "openFocusCrisis": "Ouvrir la page de la crise"
     },
     "placeSearch": {
       "open": "Rechercher un lieu ou des coordonnées",
@@ -2240,7 +2244,8 @@
       "operations": "Opérations",
       "cash": "Assistance monétaire",
       "knowledge": "Centre de connaissances",
-      "agent": "Agent"
+      "agent": "Agent",
+      "crises": "Crises"
     },
     "itemSoon": "{label} (bientôt)",
     "expand": "Développer",
@@ -2258,7 +2263,8 @@
     "country": {
       "label": "Pays",
       "placeholder": "Choisir un pays"
-    }
+    },
+    "whatsNew": "Nouveautés"
   },
   "noAccess": {
     "title": "En attente d'accès",
@@ -2949,8 +2955,11 @@
       "sessionOnlyTitle": "Visible pour cette session seulement",
       "sessionOnlyCorrection": "Les épingles source et proposée s’affichent sur la carte pour cette session. L’enregistrement pour examen nécessite le support clear-api (encore en attente).",
       "searchLabel": "Rechercher le lieu",
-      "searchPlaceholder": "Village, ville ou point de repère",
+      "searchPlaceholder": "Nom du lieu, coordonnées ou lien de carte",
       "noResults": "Aucun lieu trouvé. Essayez une autre orthographe.",
+      "useCoordinates": "Placer le point à {coordinates}",
+      "pasteShortLink": "Un lien de carte court ne contient pas de coordonnées. Ouvrez le lien, puis copiez l’adresse complète depuis le navigateur, ou copiez les coordonnées.",
+      "pasteNoCoordinates": "CLEAR n’a trouvé aucune coordonnée dans ce texte. Collez un lien Google Maps ou OpenStreetMap complet, ou des coordonnées comme 11.78, 34.36.",
       "placing": "Recherche de l’emplacement dans CLEAR…",
       "landsIn": "Dans CLEAR : {chain}",
       "outsideCoverage": "Ce lieu est hors des zones couvertes par CLEAR.",
@@ -3158,7 +3167,7 @@
       "note": "Note de l’analyste",
       "team": "Équipe",
       "placeTitle": "Placer le point",
-      "placeHint": "Cliquez sur la carte là où le Signal devrait être, ou recherchez le lieu. Vous pouvez aussi saisir ses coordonnées.",
+      "placeHint": "Cliquez sur la carte là où le Signal devrait être, ou recherchez le lieu. Vous pouvez aussi saisir ses coordonnées. Vous pouvez aussi coller des coordonnées ou un lien de carte.",
       "actions": {
         "accept": "Accepter le point proposé",
         "placeOther": "Placer un autre point",
@@ -3191,6 +3200,18 @@
         "OUTSIDE_AREA": "Un lieu de ce nom existe en dehors de {area}"
       },
       "suggestions": "Lieux possibles",
+      "lookup": {
+        "label": "Rechercher le nom dans",
+        "google_maps": "Google Maps",
+        "openstreetmap": "OpenStreetMap",
+        "web_search": "Recherche web",
+        "newTab": "(s’ouvre dans un nouvel onglet)"
+      },
+      "scope": {
+        "label": "Afficher les lieux dans",
+        "area": "{area} ({count})",
+        "country": "Tout le pays : {country} ({count})"
+      },
       "suggestionsLoading": "Recherche de lieux…",
       "noSuggestions": "Aucun lieu au nom proche. Placez un point sur la carte.",
       "kinds": {
@@ -3204,7 +3225,7 @@
         "unknown": "Distance inconnue"
       },
       "placeTitle": "Placer le point",
-      "placeHint": "Cliquez sur la carte à l’endroit où se trouve {name}, ou recherchez le lieu. Vous pouvez aussi saisir ses coordonnées.",
+      "placeHint": "Cliquez sur la carte à l’endroit où se trouve {name}, ou recherchez le lieu. Vous pouvez aussi saisir ses coordonnées. Vous pouvez aussi coller des coordonnées ou un lien de carte.",
       "actions": {
         "use": "Utiliser ce lieu",
         "place": "Placer sur la carte",
@@ -3223,6 +3244,48 @@
         "badPlace": "Ce lieu est en dehors du pays, ou en dehors des zones couvertes par CLEAR.",
         "conflict": "Ce nom de lieu a déjà été résolu, ou son orthographe a déjà un alias.",
         "failed": "Impossible d’enregistrer la réponse. Réessayez."
+      },
+      "research": {
+        "title": "Recherche",
+        "hint": "Un agent de recherche peut chercher ce lieu sur le web et dans des jeux de données ouverts. La décision reste la vôtre.",
+        "request": "Rechercher ce lieu",
+        "again": "Relancer la recherche",
+        "status": {
+          "waiting": "La recherche est en attente.",
+          "running": "La recherche est en cours.",
+          "failed": "La recherche a échoué. Vous pouvez la relancer."
+        },
+        "researched": "Suggestion issue de la recherche",
+        "confidence": {
+          "high": "Confiance élevée",
+          "medium": "Confiance moyenne",
+          "low": "Confiance faible"
+        },
+        "outcome": {
+          "not_found": "La recherche n'a pas trouvé ce lieu.",
+          "not_a_place": "Selon la recherche, ce n'est pas un lieu."
+        },
+        "source": "Source {n}",
+        "errors": {
+          "cap": "Vous avez atteint la limite quotidienne de demandes de recherche. Réessayez demain.",
+          "forbidden": "Vous ne pouvez pas demander de recherche pour ce nom de lieu.",
+          "closed": "Ce nom de lieu a déjà été résolu.",
+          "failed": "Impossible de demander la recherche. Réessayez.",
+          "read": "Impossible de lire la recherche pour ce nom de lieu."
+        },
+        "retry": "Réessayer",
+        "badge": {
+          "running": "Recherche en cours",
+          "found": "Recherché : trouvé",
+          "not_found": "Recherché : non trouvé",
+          "not_a_place": "Recherché : pas un lieu"
+        },
+        "filter": {
+          "label": "Filtre de recherche",
+          "all": "Tous",
+          "researched": "Recherchés",
+          "found": "Lieu trouvé"
+        }
       }
     },
     "placesView": {
@@ -4620,23 +4683,41 @@
     "loading": "Chargement de la carte",
     "loadingLayers": "Chargement : {layers}",
     "layers": {
+      "alerts": {
+        "title": "Alertes",
+        "inSentence": "alertes",
+        "item": "Alerte",
+        "untitled": "Alerte sans titre",
+        "cluster": {
+          "zoom": "{count} alertes, zoomer",
+          "stacked": "{count} alertes à cet emplacement"
+        },
+        "fewer": "Moins d’alertes",
+        "more": "Plus d’alertes"
+      },
+      "events": {
+        "title": "Événements",
+        "inSentence": "événements",
+        "item": "Événement",
+        "untitled": "Événement sans titre",
+        "cluster": {
+          "zoom": "{count} événements, zoomer",
+          "stacked": "{count} événements à cet emplacement"
+        },
+        "fewer": "Moins d’événements",
+        "more": "Plus d’événements"
+      },
       "signals": {
         "title": "Signaux",
         "inSentence": "signaux",
-        "severity": "Gravité",
+        "item": "Signal",
+        "untitled": "Signal sans titre",
         "cluster": {
           "zoom": "{count} signaux, zoomer",
           "stacked": "{count} signaux à cet emplacement"
         },
-        "density": "Densité",
-        "showing": "Affichage :",
-        "densityDisplay": "Affichage de la densité",
-        "clusters": "Groupes",
-        "heatmap": "Carte de chaleur",
-        "fewerSignals": "Moins de signaux",
-        "moreSignals": "Plus de signaux",
-        "low": "Faible",
-        "high": "Élevée"
+        "fewer": "Moins de signaux",
+        "more": "Plus de signaux"
       }
     },
     "errors": {
@@ -4671,26 +4752,65 @@
       "askAi": "Demander à l'IA",
       "legend": "Légende",
       "removeLayer": "Retirer {layer}",
+      "closeLegend": "Fermer la légende",
       "hideLayer": "Masquer la couche",
       "showLayer": "Afficher la couche",
-      "opacity": "Opacité"
+      "opacity": "Opacité",
+      "closeBasemap": "Fermer le fond de carte"
     },
     "panel": {
       "label": "Commandes de la carte",
       "collapse": "Masquer les commandes de la carte",
       "expand": "Afficher les commandes de la carte",
+      "close": "Fermer",
       "back": {
         "layers": "Retour aux couches",
-        "signals": "Retour à tous les signaux"
+        "signals": "Retour à tous les signaux",
+        "events": "Retour à tous les événements",
+        "alerts": "Retour à toutes les alertes"
       },
       "stack": {
-        "titlePending": "Signaux à l’emplacement sélectionné",
-        "title": "{count, plural, one {# signal} other {# signaux}} à l’emplacement sélectionné",
-        "intro": {
-          "lastDays": "Publiés {days, plural, one {le dernier jour} other {ces # derniers jours}} à {location}.",
-          "lastDaysNoLocation": "Publiés {days, plural, one {le dernier jour} other {ces # derniers jours}}.",
-          "range": "Publiés entre le {from} et le {to} à {location}.",
-          "rangeNoLocation": "Publiés entre le {from} et le {to}."
+        "signal": {
+          "titlePending": "Signaux à l’emplacement sélectionné",
+          "title": "{count, plural, one {# signal} other {# signaux}} à l’emplacement sélectionné",
+          "intro": {
+            "lastDays": "Publiés {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}} à {location}.",
+            "lastDaysNoLocation": "Publiés {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}}.",
+            "range": "Publiés entre le {from} et le {to} à {location}.",
+            "rangeNoLocation": "Publiés entre le {from} et le {to}."
+          },
+          "column": "Signal",
+          "loading": "Chargement des signaux",
+          "error": "Impossible de charger les signaux. Réessayez plus tard.",
+          "empty": "Aucun signal à cet emplacement sur cette période."
+        },
+        "event": {
+          "titlePending": "Événements à l’emplacement sélectionné",
+          "title": "{count, plural, one {# événement} other {# événements}} à l’emplacement sélectionné",
+          "intro": {
+            "lastDays": "Détectés {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}} à {location}.",
+            "lastDaysNoLocation": "Détectés {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}}.",
+            "range": "Détectés entre le {from} et le {to} à {location}.",
+            "rangeNoLocation": "Détectés entre le {from} et le {to}."
+          },
+          "column": "Événement",
+          "loading": "Chargement des événements",
+          "error": "Impossible de charger les événements. Réessayez plus tard.",
+          "empty": "Aucun événement à cet emplacement sur cette période."
+        },
+        "alert": {
+          "titlePending": "Alertes à l’emplacement sélectionné",
+          "title": "{count, plural, one {# alerte} other {# alertes}} à l’emplacement sélectionné",
+          "intro": {
+            "lastDays": "Détectées {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}} à {location}.",
+            "lastDaysNoLocation": "Détectées {days, plural, one {ces dernières 24 heures} other {ces # derniers jours}}.",
+            "range": "Détectées entre le {from} et le {to} à {location}.",
+            "rangeNoLocation": "Détectées entre le {from} et le {to}."
+          },
+          "column": "Alerte",
+          "loading": "Chargement des alertes",
+          "error": "Impossible de charger les alertes. Réessayez plus tard.",
+          "empty": "Aucune alerte à cet emplacement sur cette période."
         },
         "severityCount": {
           "critical": "{count} Critique",
@@ -4699,20 +4819,32 @@
           "low": "{count} Faible",
           "unknown": "{count} Inconnue"
         },
-        "columns": {
-          "signal": "Signal",
-          "severity": "Gravité"
-        },
-        "loading": "Chargement des signaux",
-        "error": "Impossible de charger les signaux. Réessayez plus tard.",
-        "empty": "Aucun signal à cet emplacement sur cette période."
+        "severityColumn": "Gravité"
       },
       "detail": {
-        "loading": "Chargement du signal",
-        "error": "Impossible de charger le signal. Réessayez plus tard.",
-        "notFound": "Ce signal est introuvable.",
-        "noSummary": "Ce signal n’a pas de résumé.",
-        "comingSoon": "Bientôt disponible",
+        "signal": {
+          "loading": "Chargement du signal",
+          "error": "Impossible de charger le signal. Réessayez plus tard.",
+          "notFound": "Ce signal est introuvable.",
+          "noSummary": "Ce signal n’a pas de résumé."
+        },
+        "event": {
+          "loading": "Chargement de l’événement",
+          "error": "Impossible de charger l’événement. Réessayez plus tard.",
+          "notFound": "Cet événement est introuvable.",
+          "noSummary": "Cet événement n’a pas de résumé."
+        },
+        "alert": {
+          "loading": "Chargement de l’alerte",
+          "error": "Impossible de charger l’alerte. Réessayez plus tard.",
+          "notFound": "Cette alerte est introuvable."
+        },
+        "untitledEvent": "Événement sans titre",
+        "relatedEventCount": "{count, plural, one {# événement lié} other {# événements liés}}",
+        "loadingRelated": "Chargement des événements liés",
+        "signalsHint": "Autres signaux des mêmes événements",
+        "expand": "Afficher {section}",
+        "collapse": "Masquer {section}",
         "sections": {
           "summary": "Résumé",
           "impact": "Impact",
@@ -4723,7 +4855,56 @@
           "takeAction": "Agir"
         }
       },
-      "showOnMap": "Afficher sur la carte"
+      "showOnMap": "Afficher sur la carte",
+      "crisisLayer": {
+        "title": "Couche de crise",
+        "activeCount": "{count, plural, one {# couche active} other {# couches actives}}",
+        "collapse": "Masquer la couche de crise",
+        "expand": "Afficher la couche de crise",
+        "disasters": "Catastrophes",
+        "showDisasters": "Afficher les catastrophes",
+        "placeholder": "Sélectionner des détections",
+        "clear": "Effacer les détections",
+        "allCrisisTypes": "Tous les types de crise",
+        "crisisTypeLabel": "Type de crise",
+        "removeFilter": "Retirer {name}",
+        "selectedCount": "{count} types de crise sélectionnés",
+        "clearCrisisTypes": "Effacer les types de crise",
+        "severityLabel": "Gravité",
+        "allSeverities": "Toutes les gravités",
+        "severitiesSelected": "{count} gravités sélectionnées",
+        "clearSeverities": "Effacer les gravités",
+        "signalsNote": "Les signaux ne peuvent pas encore être filtrés par type de crise.",
+        "noOptions": "Aucune option",
+        "optionSelected": "sélectionné",
+        "optionPartlySelected": "partiellement sélectionné"
+      }
+    },
+    "place": {
+      "global": "Monde",
+      "searchCountry": "Rechercher un pays",
+      "searchRegion": "Rechercher une région",
+      "noResults": "Aucun résultat",
+      "globalView": "Vue mondiale",
+      "allCountries": "Tous les pays",
+      "allRegions": "Toutes les régions",
+      "clearRegion": "Effacer la région",
+      "countryLabel": "Pays de la carte",
+      "regionLabel": "Région de la carte"
+    },
+    "savedViews": {
+      "button": "Vues enregistrées",
+      "saveCurrent": "Enregistrer la vue actuelle",
+      "alreadySaved": "Cette vue est déjà enregistrée",
+      "defaultName": "Vue enregistrée",
+      "nameLabel": "Nom de la vue",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer « {name} » ?",
+      "cancel": "Annuler",
+      "empty": "Aucune vue enregistrée",
+      "saveFailed": "Échec de l’enregistrement. Réessayez.",
+      "nameInvalid": "Utilisez entre 1 et 80 caractères."
     },
     "mapSettings": {
       "title": "Paramètres de la carte",
@@ -4737,7 +4918,6 @@
       }
     },
     "signalTooltip": {
-      "signal": "Signal",
       "severity": "Gravité",
       "untitled": "Signal sans titre"
     },
@@ -4751,13 +4931,56 @@
       },
       "last24h": "Dernières 24 heures",
       "lastDays": "{count} derniers jours",
-      "count": "{total, plural, one {<b>#</b> signal} other {<b>#</b> signaux}}",
-      "countPending": "<b>—</b> signaux",
+      "count": {
+        "alert": "{total, plural, one {<b>#</b> alerte} other {<b>#</b> alertes}}",
+        "event": "{total, plural, one {<b>#</b> événement} other {<b>#</b> événements}}",
+        "signal": "{total, plural, one {<b>#</b> signal} other {<b>#</b> signaux}}"
+      },
+      "countPending": {
+        "alert": "<b>—</b> alertes",
+        "event": "<b>—</b> événements",
+        "signal": "<b>—</b> signaux"
+      },
+      "countNone": "<b>—</b>",
       "today": "Aujourd'hui",
       "show": "Afficher la frise",
       "hide": "Masquer la frise",
       "startHandle": "Date de début",
       "endHandle": "Date de fin"
+    },
+    "detectionLegend": {
+      "severity": "Gravité",
+      "density": "Densité",
+      "showing": "Affichage :",
+      "densityDisplay": "Affichage de la densité",
+      "clusters": "Groupes",
+      "heatmap": "Carte de chaleur",
+      "low": "Faible",
+      "high": "Élevée"
+    },
+    "search": {
+      "open": "Rechercher un lieu ou des coordonnées",
+      "placeholder": "Lieu ou lat, lng",
+      "clear": "Effacer la recherche",
+      "noResults": "Aucun lieu trouvé",
+      "error": "Recherche indisponible"
     }
+  },
+  "whatsNew": {
+    "title": "Nouveautés",
+    "subtitle": "Ce qui a changé dans CLEAR à chaque cycle de développement.",
+    "empty": "Aucune mise à jour pour l'instant. La première apparaîtra ici à la fin du cycle en cours.",
+    "error": "Impossible de charger les nouveautés. Réessayez dans un instant.",
+    "openInApp": "Ouvrir dans CLEAR"
+  },
+  "crises": {
+    "title": "Crises",
+    "subtitle": "Toutes les crises que vous pouvez voir, les plus récentes d'abord.",
+    "listTitle": "{count, plural, one {# crise} other {# crises}}",
+    "loadError": "Impossible de charger les crises. Réessayez.",
+    "empty": "Aucune crise pour l'instant. Créez-en une depuis un événement : Ajouter à une crise, puis Créer une crise.",
+    "untitled": "Crise sans titre",
+    "eventCount": "{count, plural, one {# événement} other {# événements}}",
+    "created": "Créée le {date}"
   }
 }

@@ -47,6 +47,7 @@ import { useTeamCountry } from "~/hooks/use-team-country";
 import { resolveCountryConfig } from "~/lib/constants/country-config";
 import { canWriteCrisisEvents } from "~/lib/roles";
 import { MinimapCard } from "~/components/map/minimap-card";
+import { siteMarkers } from "~/lib/geo/signal-sites";
 import type { MapMarker } from "~/components/map/crisis-map";
 import { mapFocusHref } from "~/lib/map-focus-href";
 import { mapReturnHref } from "~/lib/map-view-state";
@@ -55,8 +56,10 @@ import type { GqlEvent, GqlLocation } from "~/lib/types/graphql";
 import { getDisasterLabel, getDisasterPills, getDisasterL2Pills } from "~/lib/disaster-types";
 import { resolveLocationName } from "~/lib/location";
 import { CommentsSection } from "~/components/comments-section";
+import { areaPopulationOf, formatIdp, idpPerCapitaOf } from "~/lib/area-context";
 import { FeedbackSection } from "~/components/feedback-section";
 import { AddToCrisisButton } from "~/components/event-detail/add-to-crisis-button";
+import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import { RequestEnrichmentButton } from "~/components/event-detail/request-enrichment-button";
 import { EnrichmentSection } from "~/components/event-detail/enrichment-section";
 import { severityColors } from "~/lib/constants/severity";
@@ -156,6 +159,8 @@ export function EventDetailContent({
   // TODO: after Prisma migration use event.types (list) instead of eventType
 
   const t = useTranslations("eventDetail");
+  // Crises are hidden while they are redesigned (Ticket #1246).
+  const crisisEnabled = useFeatureEnabled("crisis");
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -215,12 +220,15 @@ export function EventDetailContent({
 
     // Prefer API representativePoint (avoids nesting every signal geometry).
     pushPoint(event.representativePoint ?? null, event.title);
-    if (markers.length > 0) return markers;
-
-    // Fallback: any Point still present on the event's own locations.
-    for (const loc of eventLocations(event)) {
-      pushPoint(loc);
+    if (markers.length === 0) {
+      // Fallback: any Point still present on the event's own locations.
+      for (const loc of eventLocations(event)) {
+        pushPoint(loc);
+      }
     }
+    // The other sites of its signals. Two signals naming one site give one marker.
+    const sites = (event.signals ?? []).flatMap((s) => s.otherSites ?? []);
+    markers.push(...siteMarkers(sites, idx, markers, mapSeverity(event.severity)));
     return markers;
   }, [event]);
 
@@ -401,36 +409,9 @@ export function EventDetailContent({
   const signalCount = event.signals.length;
   const sourceCount = new Set(event.signals.map((s) => s.source.name)).size;
 
-  // Resolve best available location population: prefer L2, fall back to L1, then L0.
-  const areaPopulation = (() => {
-    const primaryLoc = event.generalLocation ?? event.originLocation ?? event.destinationLocation;
-    if (!primaryLoc) return null;
-    const candidates = [primaryLoc, ...(primaryLoc.ancestors ?? [])];
-    for (const level of [2, 1, 0]) {
-      const loc = candidates.find((c) => c.level === level && c.population);
-      if (loc) return { name: loc.name, value: loc.population! };
-    }
-    return null;
-  })();
-
-  // IDP per capita: find iom_dtm_displacement metadata, falling back A2 → A1 → A0.
-  const idpData = (() => {
-    const primaryLoc = event.generalLocation ?? event.originLocation ?? event.destinationLocation;
-    if (!primaryLoc) return null;
-    const candidates = [primaryLoc, ...(primaryLoc.ancestors ?? [])];
-    for (const level of [2, 1, 0]) {
-      const loc = candidates.find((c) => c.level === level);
-      if (!loc) continue;
-      const meta = loc.metadata?.find((m) => m.type === "iom_dtm_displacement");
-      if (!meta?.data) continue;
-      const displaced = (meta.data as Record<string, unknown>).population_displaced as number | undefined;
-      if (typeof displaced !== "number" || !isFinite(displaced)) continue;
-      const population = loc.population ? Number(loc.population) : null;
-      const ratio = population ? displaced / population : null;
-      return { displaced, population, ratio, name: loc.name };
-    }
-    return null;
-  })();
+  const primaryAreaLocation = event.generalLocation ?? event.originLocation ?? event.destinationLocation;
+  const areaPopulation = areaPopulationOf(primaryAreaLocation);
+  const idpData = idpPerCapitaOf(primaryAreaLocation);
 
   return (
     <Box>
@@ -709,11 +690,7 @@ export function EventDetailContent({
                     icon: <IconTrendingUp size={14} color="var(--color-text-muted)" />,
                     iconBg: "var(--color-bg-muted)",
                     value:
-                      idpData?.ratio != null
-                        ? `${(idpData.ratio * 100).toFixed(1)}%`
-                        : idpData?.displaced != null
-                          ? format.number(idpData.displaced, "compact")
-                          : "-",
+                      idpData ? formatIdp(idpData, (n) => format.number(n, "compact")) : "-",
                     label: idpData
                       ? t("kpi.idpPerCapitaIn", { name: idpData.name })
                       : t("kpi.idpPerCapita"),
@@ -948,6 +925,7 @@ export function EventDetailContent({
           <Box style={{ width: isMobile ? "100%" : 300, flexShrink: 0 }}>
             <Stack gap={20}>
               <MinimapCard
+                fitToMarkers
                 markers={mapDisplayMarkers}
                 center={mapDisplayCenter}
                 countryGeometry={focusCountryGeometry}
@@ -1075,13 +1053,15 @@ export function EventDetailContent({
                     >
                       Bookmark
                     </Button> */}
-                    <AddToCrisisButton
-                      eventId={event.id}
-                      eventTitle={event.title}
-                      defaultSeverity={
-                        event.severity ?? Math.round((event.rank ?? 0) * 5)
-                      }
-                    />
+                    {crisisEnabled && (
+                      <AddToCrisisButton
+                        eventId={event.id}
+                        eventTitle={event.title}
+                        defaultSeverity={
+                          event.severity ?? Math.round((event.rank ?? 0) * 5)
+                        }
+                      />
+                    )}
                     <RequestEnrichmentButton eventId={event.id} />
                   </Stack>
                 </Box>

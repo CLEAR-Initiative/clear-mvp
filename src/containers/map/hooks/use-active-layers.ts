@@ -14,7 +14,7 @@ const activeLayerSchema = z.object({
   settings: z.record(z.string(), z.unknown()).optional(),
 });
 
-export const DEFAULT_LAYERS: ActiveLayer[] = [{ id: "signals", visibility: true, opacity: 1 }];
+export const DEFAULT_LAYERS: ActiveLayer[] = [{ id: "alerts", visibility: true, opacity: 1 }];
 
 export function parseLayers(value: string): ActiveLayer[] | null {
   let raw: unknown;
@@ -35,7 +35,7 @@ export function parseLayers(value: string): ActiveLayer[] | null {
   return layers;
 }
 
-const layersParser = createParser({ parse: parseLayers, serialize: (layers: ActiveLayer[]) => JSON.stringify(layers) })
+export const layersParser = createParser({ parse: parseLayers, serialize: (layers: ActiveLayer[]) => JSON.stringify(layers) })
   .withDefault(DEFAULT_LAYERS);
 
 export function useActiveLayers() {
