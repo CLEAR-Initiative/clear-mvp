@@ -4,7 +4,7 @@ import { act, cleanup, render } from "@testing-library/react";
 let search = "";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/metrics",
+  usePathname: () => "/admin/metrics",
   useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -86,13 +86,13 @@ describe("MetricsUrlProvider", () => {
     const view = render(tree());
     act(() => url!.update({ metric: "DISTRICT_OR_FINER" }));
     act(() => url!.update({ granularity: "DAY" }));
-    expect(replace).toHaveBeenLastCalledWith("/metrics?metric=DISTRICT_OR_FINER&granularity=day", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/admin/metrics?metric=DISTRICT_OR_FINER&granularity=day", { scroll: false });
 
     // The router commits the first write while the second is still in flight: the chain keeps both.
     search = "metric=DISTRICT_OR_FINER";
     view.rerender(tree());
     act(() => url!.update({ lines: "all" }));
-    expect(replace).toHaveBeenLastCalledWith("/metrics?metric=DISTRICT_OR_FINER&granularity=day&lines=all", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/admin/metrics?metric=DISTRICT_OR_FINER&granularity=day&lines=all", { scroll: false });
     expect(url!.state.metric).toBe("DISTRICT_OR_FINER");
   });
 
@@ -104,13 +104,13 @@ describe("MetricsUrlProvider", () => {
     view.rerender(tree());
     expect(url!.state).toEqual({ ...EMPTY_URL_STATE, from: "2026-10-01" });
     act(() => url!.update({ metric: "DETECTED_SAME_DAY" }));
-    expect(replace).toHaveBeenLastCalledWith("/metrics?from=2026-10-01&metric=DETECTED_SAME_DAY", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/admin/metrics?from=2026-10-01&metric=DETECTED_SAME_DAY", { scroll: false });
 
     // Emptying every key leaves the bare path.
     search = "from=2026-10-01&metric=DETECTED_SAME_DAY";
     view.rerender(tree());
     act(() => url!.update({ from: "", metric: null }));
-    expect(replace).toHaveBeenLastCalledWith("/metrics", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/admin/metrics", { scroll: false });
   });
 
   it("refuses a caller outside the provider", () => {
