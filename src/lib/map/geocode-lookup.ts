@@ -12,7 +12,6 @@ import {
 export type GeocodeHit = {
   id: string;
   label: string;
-  name?: string;
   center: [number, number]; // [lng, lat]
   /** west, south, east, north — when Mapbox returns a bbox */
   bbox?: [number, number, number, number];
@@ -243,7 +242,6 @@ function featureToHit(f: MapboxFeature): GeocodeHit | null {
   return {
     id: f.id ?? `mb:${lng},${lat}`,
     label,
-    ...(f.text?.trim() ? { name: f.text.trim() } : {}),
     center: [lng, lat],
     ...(f.bbox ? { bbox: f.bbox } : {}),
     placeTypes: Array.isArray(f.place_type) ? f.place_type : [],
@@ -251,24 +249,26 @@ function featureToHit(f: MapboxFeature): GeocodeHit | null {
   };
 }
 
-type GeocodeOptions = {
-  limit?: number;
-  signal?: AbortSignal;
-  language?: string;
-  /** ISO 3166-1 alpha-2 (e.g. "sd") — Mapbox country bias. */
-  country?: string;
-  /** [lng, lat] proximity bias. */
-  proximity?: [number, number];
-  /** Mapbox place types, comma-separated (e.g. "place,poi"). */
-  types?: string;
-  /** west, south, east, north — limit hits to this box. */
-  bbox?: [number, number, number, number];
-};
-
-export async function fetchGeocodeHits(
+/**
+ * Forward-geocode a free-text query via Mapbox. Returns [] on empty query,
+ * missing token, or network/API failure (caller shows a soft error).
+ */
+export async function geocodePlaceQuery(
   query: string,
   accessToken: string,
-  opts?: GeocodeOptions,
+  opts?: {
+    limit?: number;
+    signal?: AbortSignal;
+    language?: string;
+    /** ISO 3166-1 alpha-2 (e.g. "sd") — Mapbox country bias. */
+    country?: string;
+    /** [lng, lat] proximity bias. */
+    proximity?: [number, number];
+    /** Mapbox place types, comma-separated (e.g. "place,poi"). */
+    types?: string;
+    /** west, south, east, north — limit hits to this box. */
+    bbox?: [number, number, number, number];
+  },
 ): Promise<GeocodeHit[]> {
   const q = query.trim();
   if (!q || !accessToken) return [];
@@ -307,20 +307,14 @@ export async function fetchGeocodeHits(
   }
 
   const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?${params}`;
-  const res = await fetch(url, { signal: opts?.signal });
-  if (!res.ok) throw new Error(`Mapbox geocoding ${res.status}`);
-  const data = (await res.json()) as MapboxGeocodeResponse;
-  const features = Array.isArray(data.features) ? data.features : [];
-  return features.map(featureToHit).filter((h): h is GeocodeHit => h != null);
-}
-
-export async function geocodePlaceQuery(
-  query: string,
-  accessToken: string,
-  opts?: GeocodeOptions,
-): Promise<GeocodeHit[]> {
   try {
-    return await fetchGeocodeHits(query, accessToken, opts);
+    const res = await fetch(url, { signal: opts?.signal });
+    if (!res.ok) return [];
+    const data = (await res.json()) as MapboxGeocodeResponse;
+    const features = Array.isArray(data.features) ? data.features : [];
+    return features
+      .map(featureToHit)
+      .filter((h): h is GeocodeHit => h != null);
   } catch {
     return [];
   }

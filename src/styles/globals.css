@@ -38,7 +38,6 @@
   --color-severity-high: #EC9837;
   --color-severity-medium: #F9D468;
   --color-severity-low: #7CB729;
-  --color-severity-unknown: #A9B2C0;
   --color-severity-on: #171717;
   --color-info: #2563EB;
   --color-info-light: #DBEAFE;
@@ -116,11 +115,9 @@
   --map-timeline-on-handle: #FFFFFF;
   --map-timeline-preset-active: #D1381D;
   --map-timeline-on-preset-active: #FFFFFF;
-  --map-sheet-backdrop: rgba(0, 0, 0, 0.4);
   --map-heatmap-low: #E0D493;
   --map-heatmap-high: #A1000D;
   --map-toggle-off: #E9E9E9;
-  --map-control-border: #FEDDD2;
 }
 
 /* ============================================
@@ -160,7 +157,6 @@
   --color-severity-high:     #EC9837;
   --color-severity-medium:   #F9D468;
   --color-severity-low:      #7CB729;
-  --color-severity-unknown:  #A9B2C0;
   --color-severity-on:       #171717;
   --color-info:           #60A5FA;
   --color-info-light:     #0D1F3D;
@@ -203,11 +199,9 @@
   --map-timeline-on-handle: #111111;
   --map-timeline-preset-active: #D1381D;
   --map-timeline-on-preset-active: #FFFFFF;
-  --map-sheet-backdrop: rgba(0, 0, 0, 0.6);
   --map-heatmap-low: #E0D493;
   --map-heatmap-high: #D11A23;
   --map-toggle-off: #2D2D2D;
-  --map-control-border: #4A2721;
 }
 
 /* Base styles */
@@ -381,7 +375,7 @@ body[data-nav-overlay="true"] {
     bottom: 76px !important;
   }
   .map-v2 .mapboxgl-ctrl-bottom-right {
-    bottom: var(--map-sheet-overlap, 0px) !important;
+    bottom: 0 !important;
   }
 }
 
@@ -411,20 +405,6 @@ body[data-nav-overlay="true"] {
 .map-v2-layout {
   --map-panel-w: 368px;
   --map-inset-left: 0px;
-  /* Below 62em the Map panel is a sheet: its peek under the map, raised to this far below the top. */
-  --map-sheet-peek-h: 56px;
-  --map-sheet-top: 64px;
-}
-@media (max-width: 61.99em) {
-  /* The lowered sheet is moved down past the layout's bottom; that part must not make the page scroll. */
-  .map-v2-layout {
-    /* The map runs this far under the peek, so the peek's rounded corners show the map; its chrome stays above. */
-    --map-sheet-overlap: 16px;
-    overflow: clip;
-  }
-  .map-v2-layout .map-v2-root {
-    height: calc(100% - var(--map-sheet-peek-h) + var(--map-sheet-overlap));
-  }
 }
 @media (min-width: 48em) {
   body[data-nav-overlay="true"] .map-v2-layout {
@@ -463,24 +443,11 @@ body[data-nav-overlay="true"] {
 .map-v2-end-controls {
   bottom: max(40px, calc(var(--map-timeline-h, 0px) + 24px));
 }
-@media (max-width: 61.99em) {
-  .map-v2-top-controls {
-    top: auto;
-    right: auto;
-    left: calc(var(--map-offset-left, 0px) + 24px);
-    bottom: max(40px, calc(var(--map-timeline-h, 0px) + 24px));
-    transition:
-      left 200ms ease,
-      bottom 200ms ease;
-  }
-}
 .map-v2 .mapboxgl-ctrl-bottom-left {
-  bottom: var(--map-sheet-overlap, 0px);
   left: var(--map-offset-left, 0px);
   transition: left 200ms ease;
 }
 .map-v2 .mapboxgl-ctrl-bottom-right {
-  bottom: var(--map-sheet-overlap, 0px);
   right: var(--map-offset-right, 0px);
   transition: right 200ms ease;
 }
@@ -488,7 +455,7 @@ body[data-nav-overlay="true"] {
   position: absolute;
   top: 50%;
   left: calc(var(--map-offset-left, 0px) + (100% - var(--map-offset-left, 0px) - var(--map-offset-right, 0px)) / 2);
-  z-index: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;

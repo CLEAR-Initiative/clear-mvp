@@ -92,11 +92,9 @@ on specific features. [`.env.example`](./.env.example) documents each one.
 | `GRAPHQL_URL` | — | Override the GraphQL endpoint. Defaults to `${API_URL}/graphql`. |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Maps | Mapbox public token. |
 | `CLEAR_AGENT_MODEL`, `ANTHROPIC_API_KEY`, `CLEAR_AGENT_API_KEY` | CLEAR Agent | Model string (e.g. `anthropic/...`), its provider key, and the Agent's clear-api key. |
-| `CLEAR_AGENT_MODEL_URL`, `CLEAR_AGENT_MODEL_API_KEY` | CLEAR Agent | Optional. An OpenAI-compatible endpoint (base URL including `/v1`) and its key, for a self-hosted open-weight model. Replaces the provider key. |
 | `NRC_FIND_API_URL`, `NRC_FIND_API_TOKEN` | CLEAR Agent | NRC Find, NRC's internal knowledge base. |
 | `NEXT_PUBLIC_LOGIE_BLOCKAGES_URL` | Map access-constraints layer | See [`docs/clear-api-logie-ingest.md`](./docs/clear-api-logie-ingest.md). |
 | `NOTION_TOKEN`, `NOTION_FEEDBACK_DB_ID` | Feedback form | `/api/feedback` writes to this Notion database. |
-| `SANITY_READ_TOKEN`, `SANITY_APP_DATASET`, `SANITY_PROJECT_ID` | What's new page | A read-only (Viewer) token for the private Sanity dataset that holds Cycle updates. Dataset defaults to `app`, project to `gkt5ajwz`. Unset = the page shows its empty state. Server-only: never a `NEXT_PUBLIC_` variable. |
 | `ACAPS_API_TOKEN` | INFORM Severity data | ACAPS API token. |
 | `SENTRY_DSN`, `SENTRY_ENV`, `NEXT_PUBLIC_SENTRY_DSN` | Error tracking | GlitchTip (Sentry-compatible). Leave unset locally. |
 | `NEXT_PUBLIC_SENTRY_RELEASE` | Error tracking | The release on each error event (`clear-mvp@MAJOR.MINOR.PATCH`). The image build sets it. Leave unset locally. |

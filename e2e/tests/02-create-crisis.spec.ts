@@ -1,6 +1,6 @@
 import { test, expect } from "../support/test";
 import { SEEDED_EVENTS } from "../support/data";
-import { enableFeatureFlags, gotoDetectionEvents, gotoEventByTitle, eventRows } from "../support/helpers";
+import { gotoDetectionEvents, gotoEventByTitle, eventRows } from "../support/helpers";
 
 /**
  * Case 2 — create a named crisis from an event. Enrichment (summary/scenarios)
@@ -11,11 +11,6 @@ import { enableFeatureFlags, gotoDetectionEvents, gotoEventByTitle, eventRows } 
  * of the promote-alert spec when the suite runs in parallel.
  */
 test.describe("Create crisis from event (case 2)", () => {
-  test.beforeAll(async ({ playwright }) => {
-    // The `crisis` flag defaults off while crises are redesigned (#1246).
-    await enableFeatureFlags(playwright, ["crisis"]);
-  });
-
   test("creating a named crisis lands on the crisis page with that title", async ({
     page,
   }) => {

@@ -24,11 +24,3 @@ export const GRAPHQL_URL =
 
 /** API key for server-to-server GraphQL calls */
 export const GRAPHQL_API_KEY = process.env.GRAPHQL_API_KEY ?? "";
-
-/**
- * Sanity, for What's new Cycle updates. The dataset is private; the read
- * token is server-only. With no token the page shows its empty state.
- */
-export const SANITY_PROJECT_ID = process.env.SANITY_PROJECT_ID ?? "gkt5ajwz";
-export const SANITY_APP_DATASET = process.env.SANITY_APP_DATASET ?? "app";
-export const SANITY_READ_TOKEN = process.env.SANITY_READ_TOKEN ?? "";

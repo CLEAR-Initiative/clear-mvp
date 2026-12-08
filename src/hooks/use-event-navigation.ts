@@ -16,7 +16,6 @@ import {
   resolveMapNavContext,
 } from "~/lib/map-nav-context";
 import { getListNavigation } from "~/lib/detail-list-nav";
-import { API_PAGE_MAX } from "~/server/api/fetch-all-pages";
 import type { GqlEvent, GqlLocation, GqlSignal } from "~/lib/types/graphql";
 
 /**
@@ -113,7 +112,7 @@ export function useEventNavigation(
   );
   const hasStoredIds = !!storedIds && storedIds.length > 0;
   // activeTeamId is null until an effect reads localStorage; querying before
-  // then fetches the first page once without a team and again with it.
+  // then fetches the 500 rows once without a team and again with it.
   const teamResolved = !!activeTeamId || (!teamsLoading && !teams?.length);
 
   // Same filtered/ordered page as Detection Events tab (capped at API max).
@@ -131,7 +130,7 @@ export function useEventNavigation(
       severityMax: navContext.severityMax,
       eventTypes: navContext.eventTypes,
       orderBy: navContext.orderBy,
-      limit: API_PAGE_MAX,
+      limit: 500,
       offset: 0,
     },
     { enabled: !fromMap && hasLocationFilter && !hasStoredIds && teamResolved },
@@ -254,7 +253,7 @@ export function useSignalNavigation(
       severityMax: navContext.severityMax,
       sourceNames: navContext.sourceNames,
       orderBy: navContext.signalOrderBy ?? "PUBLISHED_DESC",
-      limit: API_PAGE_MAX,
+      limit: 500,
       offset: 0,
     },
     { enabled: !fromMap && hasLocationFilter && !hasStoredIds && teamResolved },

@@ -8,7 +8,6 @@
 // in the CI workflow + clear-mvp/Dockerfile).
 
 import * as Sentry from "@sentry/nextjs";
-import { isBrowserExtensionError } from "~/lib/browser-extension-error";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -22,10 +21,6 @@ Sentry.init({
   // Ad blockers and work proxies drop requests to the GlitchTip host, and
   // those are the users whose map fails to load.
   tunnel: "/api/monitoring",
-
-  // Errors thrown by browser extensions (wallets, ad blockers) are not ours
-  // and nobody here can fix them. See src/lib/browser-extension-error.ts.
-  beforeSend: (event) => (isBrowserExtensionError(event) ? null : event),
 
   // Capture browser session replays at low rate for hard-to-reproduce bugs.
   // 0 means off entirely; uncomment if you want it.

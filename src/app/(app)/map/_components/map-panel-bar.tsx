@@ -7,7 +7,6 @@ import {
 } from "@mantine/core";
 import { IconFilter, IconLayersLinked, IconList } from "@tabler/icons-react";
 import type { DataView } from "./map-layers-panel";
-import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import type { BoundaryLevel } from "./map-settings-popover";
 import type { BaseMapType } from "~/components/map/crisis-map";
 import {
@@ -356,8 +355,6 @@ export function MapPanelBar({
   filters,
   placement = "left",
 }: MapPanelBarProps) {
-  // Crises are hidden while they are redesigned (Ticket #1246).
-  const crisisEnabled = useFeatureEnabled("crisis");
   // Unlike the controls above, an unwired blockages/seismic toggle falls back to
   // a Coming-soon stub rather than vanishing — the feature is announced, not
   // absent. Both halves still required, so a half-wired toggle can't look live.
@@ -489,7 +486,7 @@ export function MapPanelBar({
                         <SegmentedControl
                           value={dataView}
                           onChange={(v) => onDataViewChange(v as DataView)}
-                          data={DATA_VIEW_OPTIONS.filter((o) => crisisEnabled || o.value !== "crisis").map((o) => ({ value: o.value, label: t(`dataViews.${o.labelKey}`) }))}
+                          data={DATA_VIEW_OPTIONS.map((o) => ({ value: o.value, label: t(`dataViews.${o.labelKey}`) }))}
                           size="xs"
                           fullWidth
                           styles={{

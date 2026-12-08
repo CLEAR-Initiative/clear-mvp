@@ -10,12 +10,7 @@ import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import { inboxAccess } from "~/lib/inbox-access";
 import { isEmergencyResponseManager, isPlatformAdmin, isTeamAdmin } from "~/lib/roles";
 import type { LocationChallengeDecision } from "~/lib/location-challenge";
-import {
-  PLACE_RESEARCH_FILTERS,
-  placeResolvedToastKey,
-  type PlaceNameResolutionKind,
-  type PlaceResearchFilter,
-} from "~/lib/place-names";
+import { placeResolvedToastKey, type PlaceNameResolutionKind } from "~/lib/place-names";
 import { canReviewSource } from "~/lib/ground-review";
 import {
   buildCaseGroupEntries,
@@ -182,22 +177,9 @@ export default function InboxPage() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  // Behind the `place_research` flag the Places queue shows each row's
-  // research badge and can list only the researched rows. clear-api filters:
-  // the count stays right and the order of the list does not change.
-  const placeResearch = useFeatureEnabled("place_research");
-  const [chosenResearchFilter, setResearchFilter] = useState<PlaceResearchFilter>("all");
-  const researchFilter: PlaceResearchFilter = placeResearch ? chosenResearchFilter : "all";
   // Open unresolved place names the reader may resolve, most Signals first.
-  const placesQuery = api.placeNames.queue.useQuery(placeResearch ? { research: researchFilter } : undefined, {
+  const placesQuery = api.placeNames.queue.useQuery(undefined, {
     enabled: access.places,
-    staleTime: 30_000,
-    refetchInterval: 60_000,
-  });
-  // With a research filter on, the list is a part of the queue: the header
-  // and the Queue pill still count every open row.
-  const placesTotalQuery = api.placeNames.queueCount.useQuery(undefined, {
-    enabled: access.places && researchFilter !== "all",
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
@@ -290,8 +272,6 @@ export default function InboxPage() {
     serverProposals,
     serverCapped,
   ]);
-  /** Every open place name, also while the list shows a research filter. */
-  const placesTotal = researchFilter === "all" ? counts.places : (placesTotalQuery.data?.count ?? counts.places);
   const visible = useMemo(() => visibleEntries(entries, filter, search, sort), [entries, filter, search, sort]);
   const selected = useMemo(() => entries.find((e) => e.id === selectedId) ?? null, [entries, selectedId]);
 
@@ -640,7 +620,7 @@ export default function InboxPage() {
         <div className={styles.headerRow}>
           <span className={styles.title}>{t("title")}</span>
           <span className={styles.awaiting}>
-            {t("awaiting", { count: counts.community + counts.proposals + counts.locations + placesTotal })}
+            {t("awaiting", { count: counts.community + counts.proposals + counts.locations + counts.places })}
           </span>
           {(inboxQuery.isFetching || casesQuery.isFetching || locationsQuery.isFetching || placesQuery.isFetching) && <Loader size={12} />}
           {(inboxQuery.error || casesQuery.error || locationsQuery.error || placesQuery.error) && (
@@ -698,29 +678,7 @@ export default function InboxPage() {
                 onClick={() => setPlacesView(view)}
               >
                 {t(`placesView.${view}`)}
-                {view === "queue" && <span className={styles.filterCount}>{placesTotal}</span>}
-              </button>
-            ))}
-          </div>
-        )}
-        {tab === "places" && placesView === "queue" && placeResearch && (
-          <div
-            className={styles.filters}
-            role="group"
-            aria-label={t("place.research.filter.label")}
-            data-testid="inbox-place-research-filter"
-          >
-            {PLACE_RESEARCH_FILTERS.map((f) => (
-              <button
-                type="button"
-                key={f}
-                className={styles.filterPill}
-                data-active={researchFilter === f}
-                aria-pressed={researchFilter === f}
-                data-testid={`inbox-place-research-filter-${f}`}
-                onClick={() => setResearchFilter(f)}
-              >
-                {t(`place.research.filter.${f}`)}
+                {view === "queue" && <span className={styles.filterCount}>{counts.places}</span>}
               </button>
             ))}
           </div>

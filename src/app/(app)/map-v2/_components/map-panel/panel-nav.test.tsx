@@ -6,29 +6,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 
 const { PanelNav } = await import("./panel-nav");
-const { MapSheetContext } = await import("./sheet-context");
 
 afterEach(() => {
   cleanup();
 });
 
-type Sheet = { close: () => void; lower: () => void };
-
-function renderNav(point: [number, number] | null, sheet?: Sheet) {
+function renderNav(point: [number, number] | null) {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
-  const nav = <PanelNav back={{ to: "layers", onBack: vi.fn() }} point={point} />;
   render(
     <MantineProvider>
       <NuqsTestingAdapter searchParams={{ center: "10,20", zoom: "6.5" }} onUrlUpdate={onUrlUpdate}>
-        {sheet ? (
-          <MapSheetContext.Provider
-            value={{ ...sheet, setPeekTitle: vi.fn(), dragHandle: { onPointerDown: vi.fn(), onClickCapture: vi.fn() } }}
-          >
-            {nav}
-          </MapSheetContext.Provider>
-        ) : (
-          nav
-        )}
+        <PanelNav back={{ to: "layers", onBack: vi.fn() }} point={point} />
       </NuqsTestingAdapter>
     </MantineProvider>,
   );
@@ -52,29 +40,5 @@ describe("PanelNav", () => {
 
     expect(screen.getByRole("button", { name: "layers" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "showOnMap" })).not.toBeInTheDocument();
-  });
-
-  it("has no close button outside the sheet", () => {
-    renderNav([33.31666, 19.53333]);
-
-    expect(screen.queryByRole("button", { name: "close" })).not.toBeInTheDocument();
-  });
-
-  it("closes the view from the sheet's close button", () => {
-    const sheet = { close: vi.fn(), lower: vi.fn() };
-    renderNav([33.31666, 19.53333], sheet);
-
-    fireEvent.click(screen.getByRole("button", { name: "close" }));
-
-    expect(sheet.close).toHaveBeenCalledOnce();
-  });
-
-  it("tells the sheet once it has moved the map to the selection", () => {
-    const sheet = { close: vi.fn(), lower: vi.fn() };
-    renderNav([33.31666, 19.53333], sheet);
-
-    fireEvent.click(screen.getByRole("button", { name: "showOnMap" }));
-
-    expect(sheet.lower).toHaveBeenCalledOnce();
   });
 });

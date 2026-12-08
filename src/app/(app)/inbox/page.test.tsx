@@ -32,8 +32,7 @@ vi.mock("next/link", () => ({
 let flagEnabled = true;
 let flags: Record<string, boolean> = {};
 vi.mock("~/components/feature-flags-provider", () => ({
-  // `place_research` is off unless a test turns it on, as in the app.
-  useFeatureEnabled: (key: string) => flags[key] ?? (key === "place_research" ? false : flagEnabled),
+  useFeatureEnabled: (key: string) => flags[key] ?? flagEnabled,
 }));
 
 /** "admin" is the global role; the others are a global member holding that
@@ -80,10 +79,6 @@ const placesQuery = vi.fn((_input: unknown, opts: { enabled: boolean }) => ({
   isFetching: false,
   isLoading: false,
   error: null,
-}));
-/** clear-api's count of every open place name, read while a filter is on. */
-const placesCountQuery = vi.fn((_input: unknown, opts: { enabled: boolean }) => ({
-  data: opts.enabled ? { count: 9 } : undefined,
 }));
 const placeInvalidate = { queue: vi.fn(async () => undefined), queueCount: vi.fn(async () => undefined) };
 const resolvePlaceMutate = vi.fn(
@@ -195,11 +190,8 @@ vi.mock("~/trpc/react", () => ({
     },
     placeNames: {
       queue: { useQuery: (input: unknown, opts: { enabled: boolean }) => placesQuery(input, opts) },
-      queueCount: { useQuery: (input: unknown, opts: { enabled: boolean }) => placesCountQuery(input, opts) },
       suggestions: { useQuery: () => ({ data: [], isLoading: false }) },
       resolve: { useMutation: () => ({ mutate: resolvePlaceMutate, isPending: false }) },
-      research: { useQuery: () => ({ data: null, isLoading: false, refetch: vi.fn() }) },
-      requestResearch: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     subscriptions: {
       disasterTypes: { useQuery: () => ({ isLoading: false, data: [] }) },
@@ -602,54 +594,6 @@ describe("InboxPage places", () => {
     expect(rows[1]).toHaveTextContent("Name pn-2");
     expect(screen.getByText('awaiting:{"count":2}')).toBeInTheDocument();
     expect(screen.getByTestId("inbox-pane")).toHaveAttribute("data-kind", "place_name");
-  });
-
-  it("shows no research filter and reads the queue with no research while the flag is off", () => {
-    role = "admin";
-    placesData = [{ ...placeName("pn-1", 7), researchOutcome: "found", researchOpen: false }];
-    renderPage();
-    fireEvent.click(screen.getByTestId("inbox-tab-places"));
-    expect(screen.queryByTestId("inbox-place-research-filter")).not.toBeInTheDocument();
-    expect(placesQuery).toHaveBeenLastCalledWith(undefined, expect.objectContaining({ enabled: true }));
-    expect(placesCountQuery).toHaveBeenLastCalledWith(undefined, expect.objectContaining({ enabled: false }));
-  });
-
-  it("filters the queue by research in clear-api, one request per filter, behind the flag", () => {
-    role = "admin";
-    flagEnabled = false;
-    flags = { place_research: true };
-    placesData = [placeName("pn-2", 2), { ...placeName("pn-1", 7), researchOutcome: "found", researchOpen: false }];
-    placesNotLoaded = 3;
-    renderPage();
-    // The filter belongs to the queue of the Places tab only.
-    expect(screen.queryByTestId("inbox-place-research-filter")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("inbox-tab-places"));
-    expect(screen.getByTestId("inbox-place-research-filter-all")).toHaveAttribute("aria-pressed", "true");
-    expect(placesQuery).toHaveBeenLastCalledWith({ research: "all" }, expect.objectContaining({ enabled: true }));
-    expect(screen.getByTestId("inbox-places-view-queue")).toHaveTextContent("2");
-    expect(within(screen.getAllByTestId("inbox-entry")[0]!).getByTestId("inbox-place-research-badge")).toHaveAttribute(
-      "data-research",
-      "found",
-    );
-
-    for (const f of ["researched", "found"] as const) {
-      fireEvent.click(screen.getByTestId(`inbox-place-research-filter-${f}`));
-      expect(screen.getByTestId(`inbox-place-research-filter-${f}`)).toHaveAttribute("aria-pressed", "true");
-      expect(placesQuery).toHaveBeenLastCalledWith({ research: f }, expect.objectContaining({ enabled: true }));
-      // The order is the queue's own, and the footer counts the filter's rows.
-      expect(screen.getAllByTestId("inbox-entry").map((r) => r.textContent)).toEqual([
-        expect.stringContaining("Name pn-1"),
-        expect.stringContaining("Name pn-2"),
-      ]);
-      expect(screen.getByTestId("inbox-list-footer")).toHaveTextContent('list.cut:{"count":2,"more":3}');
-      // The header and the Queue pill still count every open place name.
-      expect(placesCountQuery).toHaveBeenLastCalledWith(undefined, expect.objectContaining({ enabled: true }));
-      expect(screen.getByTestId("inbox-places-view-queue")).toHaveTextContent("9");
-      expect(screen.getByText('awaiting:{"count":9}')).toBeInTheDocument();
-    }
-
-    fireEvent.click(screen.getByTestId("inbox-places-view-aliases"));
-    expect(screen.queryByTestId("inbox-place-research-filter")).not.toBeInTheDocument();
   });
 
   it("switches the Places tab between its queue and the alias list", () => {

@@ -8,7 +8,6 @@ export const NAV_ROUTES = {
   detection: "/detection",
   inbox: "/inbox",
   map: "/map",
-  crises: "/crises",
   insights: "/insights",
   metrics: "/metrics",
   operations: "/operations",

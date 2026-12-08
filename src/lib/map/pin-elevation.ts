@@ -30,15 +30,13 @@ export function pinElevationFactor(pitch: number): number {
   );
 }
 
-/** `"site"`: an other site of a signal (a place its text names, beside the
- *  primary location). Small ring pin with a name label; stays flat. */
-export type LocationPinRole = "source" | "proposed" | "site";
+export type LocationPinRole = "source" | "proposed";
 
 /** Narrow GeoJSON `location_pin_role` to the known union. Unknown/empty → undefined. */
 export function parseLocationPinRole(
   raw: unknown,
 ): LocationPinRole | undefined {
-  return raw === "source" || raw === "proposed" || raw === "site" ? raw : undefined;
+  return raw === "source" || raw === "proposed" ? raw : undefined;
 }
 
 /**

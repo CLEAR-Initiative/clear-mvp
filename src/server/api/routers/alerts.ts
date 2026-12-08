@@ -3,7 +3,6 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/
 import { graphqlFetch, cookieHeaders } from "~/server/api/graphql";
 import type { GqlAlert, GqlEvent, GqlSignal, GqlCrisis } from "~/lib/types/graphql";
 import { sanitizeEventListGeometry, sanitizeLocationGeometry } from "~/lib/geo/to-map-point";
-import { API_PAGE_MAX, fetchAllPages, type PaginatedResult } from "~/server/api/fetch-all-pages";
 
 const LOCATION_FIELDS = `
   id name level geoId ancestorIds geometry pointType
@@ -277,9 +276,7 @@ const commonFilter = {
   locationIds: z.array(z.string()).optional(),
   eventTypes: z.array(z.string()).optional(),
   severityMin: z.number().int().min(1).max(5).optional(),
-  severities: z.array(z.number().int().min(1).max(5)).optional(),
-  severityMax: z.number().int().min(0).max(5).optional(),
-  includeUnknownSeverity: z.boolean().optional(),
+  severityMax: z.number().int().min(1).max(5).optional(),
   from: dateLike,
   to: dateLike,
   includeDummy: z.boolean().optional(),
@@ -289,6 +286,12 @@ const ALERT_ORDER = ["CREATED_DESC", "CREATED_ASC", "SEVERITY_DESC", "SEVERITY_A
 const EVENT_ORDER = ["LAST_SIGNAL_DESC", "LAST_SIGNAL_ASC", "CREATED_DESC", "CREATED_ASC", "SEVERITY_DESC", "SEVERITY_ASC"] as const;
 const ENTITY_KIND = ["signal", "event", "alert"] as const;
 const STATS_GROUP_BY = ["none", "type", "severity", "day", "week", "month"] as const;
+
+interface PaginatedResult<T> {
+  items: T[];
+  totalCount: number;
+  hasMore: boolean;
+}
 
 export const alertsRouter = createTRPCRouter({
   getAlerts: protectedProcedure
@@ -402,10 +405,6 @@ export const alertsRouter = createTRPCRouter({
           teamId: z.string().nullish(),
           locationId: z.string().nullish(),
           includeDummy: z.boolean().optional(),
-          eventTypes: z.array(z.string()).optional(),
-          severities: z.array(z.number().int().min(1).max(5)).optional(),
-          severityMax: z.number().int().min(0).max(5).optional(),
-          includeUnknownSeverity: z.boolean().optional(),
           from: dateLike,
           to: dateLike,
         })
@@ -414,8 +413,13 @@ export const alertsRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const status = input?.activeOnly === true ? "published" : input?.status;
 
-      const alerts = await fetchAllPages((offset, limit) =>
-        graphqlFetch<{ alertsPage: PaginatedResult<GqlAlert> }>(
+      const alerts: GqlAlert[] = [];
+      let offset = 0;
+      const limit = 500;
+      let hasMore = true;
+
+      while (hasMore) {
+        const data = await graphqlFetch<{ alertsPage: PaginatedResult<GqlAlert> }>(
           ALERTS_FOR_MAP_PAGE_QUERY,
           {
             input: {
@@ -426,16 +430,16 @@ export const alertsRouter = createTRPCRouter({
               ...(input?.locationId ? { locationId: input.locationId } : {}),
               ...(input?.from ? { from: input.from } : {}),
               ...(input?.to ? { to: input.to } : {}),
-              ...(input?.eventTypes?.length ? { eventTypes: input.eventTypes } : {}),
-              ...(input?.severities?.length ? { severities: input.severities } : {}),
-              ...(input?.severityMax != null ? { severityMax: input.severityMax } : {}),
-              ...(input?.includeUnknownSeverity != null ? { includeUnknownSeverity: input.includeUnknownSeverity } : {}),
               includeDummy: input?.includeDummy ?? true,
             },
           },
           cookieHeaders(ctx),
-        ).then((data) => data.alertsPage),
-      );
+        );
+
+        alerts.push(...data.alertsPage.items);
+        hasMore = data.alertsPage.hasMore;
+        offset += limit;
+      }
 
       for (const alert of alerts) {
         sanitizeLocationGeometry(alert.representativePoint ?? null);
@@ -451,17 +455,18 @@ export const alertsRouter = createTRPCRouter({
         teamId: z.string().optional(),
         locationId: z.string().optional(),
         includeDummy: z.boolean().optional(),
-        eventTypes: z.array(z.string()).optional(),
-        severities: z.array(z.number().int().min(1).max(5)).optional(),
-        severityMax: z.number().int().min(0).max(5).optional(),
-        includeUnknownSeverity: z.boolean().optional(),
         from: dateLike,
         to: dateLike,
       }).optional(),
     )
     .query(async ({ ctx, input }) => {
-      const events = await fetchAllPages((offset, limit) =>
-        graphqlFetch<{ eventsPage: PaginatedResult<GqlEvent> }>(
+      const events: GqlEvent[] = [];
+      let offset = 0;
+      const limit = 500;
+      let hasMore = true;
+
+      while (hasMore) {
+        const data = await graphqlFetch<{ eventsPage: PaginatedResult<GqlEvent> }>(
           EVENTS_FOR_MAP_PAGE_QUERY,
           {
             input: {
@@ -471,16 +476,16 @@ export const alertsRouter = createTRPCRouter({
               ...(input?.locationId ? { locationId: input.locationId } : {}),
               ...(input?.from ? { from: input.from } : {}),
               ...(input?.to ? { to: input.to } : {}),
-              ...(input?.eventTypes?.length ? { eventTypes: input.eventTypes } : {}),
-              ...(input?.severities?.length ? { severities: input.severities } : {}),
-              ...(input?.severityMax != null ? { severityMax: input.severityMax } : {}),
-              ...(input?.includeUnknownSeverity != null ? { includeUnknownSeverity: input.includeUnknownSeverity } : {}),
               includeDummy: input?.includeDummy ?? true,
             },
           },
           cookieHeaders(ctx),
-        ).then((data) => data.eventsPage),
-      );
+        );
+
+        events.push(...data.eventsPage.items);
+        hasMore = data.eventsPage.hasMore;
+        offset += limit;
+      }
 
       for (const event of events) {
         sanitizeLocationGeometry(event.representativePoint ?? null);
@@ -566,7 +571,7 @@ export const alertsRouter = createTRPCRouter({
   alertsPage: protectedProcedure
     .input(
       z.object({
-        limit: z.number().int().min(1).max(API_PAGE_MAX).optional(),
+        limit: z.number().int().min(1).max(500).optional(),
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(ALERT_ORDER).optional(),
         status: z.enum(["draft", "published", "archived"]).optional(),
@@ -590,7 +595,7 @@ export const alertsRouter = createTRPCRouter({
   eventsPage: protectedProcedure
     .input(
       z.object({
-        limit: z.number().int().min(1).max(API_PAGE_MAX).optional(),
+        limit: z.number().int().min(1).max(500).optional(),
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(EVENT_ORDER).optional(),
         _v: z.number().int().optional(),

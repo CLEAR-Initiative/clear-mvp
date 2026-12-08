@@ -132,13 +132,6 @@ pick a gazetteer name (ADR-0003 is about challenges, and stays as it is).
 _Avoid_: "failed geocode" (the Signal still has a location: its state or country); "synonym"
 for a place alias in code.
 
-**Place research** (Inbox Places pane, flag `place_research`):
-A decider asks a Worker to research an unresolved place name with **Research this place**. The pane shows "Research is waiting" (the Task is PENDING) or "Research is running" (LEASED), and asks clear-api again every 10 seconds while a Task is open. The Worker's **place proposal** then shows as a researched suggestion with its confidence, its reason, its sources and a pin, or as "not found" / "not a place" with the reason. **Use this place** resolves the name with a `POINT` answer and the proposal's id. The Worker never resolves a name. In the queue list each row shows a badge: "Research running" (a Task is open; this comes first), or "Researched: found", "Researched: not found", "Researched: not a place" (the outcome of the newest proposal). A filter lists all rows, the researched rows, or the rows with a found place. clear-api filters, so the count is the count of the filter. The order of the list does not change: it stays by impact. Defined in clear-api's CONTEXT.md and ADR-0019.
-_Avoid_: AI suggestion, auto-resolve
-
-**Crisis** (flag `crisis`, on by default):
-A group of Events that a person names and follows as one situation. People create one from an Event (**Add to crisis**, then create new) or from the Detection bulk bar, and find it again on the **Crises** page (`/crises`, in the nav): every crisis they can see, newest first. Crises are being redesigned (Ticket #1665). An admin can turn the flag off: then nobody can create a crisis or add an Event to one, the nav has no Crises item, the Map has no Crisis marker view, and `/crises` and `/crisis/<id>` are 404s. The crises in clear-api stay. The map-v2 **Crisis layer** section is a different thing: it filters Alerts, Events and Signals by crisis type and does not depend on this flag.
-
 **Place alias** (clear-api `PlaceAlias`, clear-api ADR-0019):
 A spelling that CLEAR maps to one of its own locations, used before GeoNames when a Signal
 is placed. The Places tab's **Aliases** view is the list of them: spelling, the place it
@@ -228,15 +221,6 @@ source pin and the proposed pin (e.g. solid vs ghost) while the challenge is ope
 and no second pin. Once it is decided, the Signal has one pin again.
 _Avoid_: hiding the Signal until resolved; silently replacing the source pin; showing
 a ghost pin when no correction was submitted.
-
-**Other site**:
-A place a Signal's text names beside its primary location (`generalLocation`), that the
-pipeline resolved (clear-api `Signal.otherSites`, ADR-0025). The signal and event minimaps
-show each one as a **site pin**: a small ring with the place name beside it, so the
-primary pin stays the solid one. One place gets one pin, even when several Signals of an
-Event name it. Grouping reads the primary location only. The large maps (`/map`, the
-detection map) do not show other sites.
-_Avoid_: calling an other site a second location; treating it as a **Location correction**.
 
 **Consideration**:
 The open state of a **Location challenge** (clear-api status `consideration`) until the
@@ -354,15 +338,15 @@ _Avoid_: "event" or "crisis" for a cluster (a cluster is a map grouping, not a
 **Detection**).
 
 **Severity donut**:
-A **Signal cluster** drawn as a ring split by the severity of its signals, from Critical to Low and
-then Unknown, clockwise from the top, each part sized by its count,
+A **Signal cluster** drawn as a ring split by the severity of its signals, in legend order
+(Critical, High, Medium, Low, Unknown) clockwise from the top, each part sized by its count,
 with the count in the centre.
 _Avoid_: "chart" or "pie" for it; a donut that leaves out signals with no severity.
 
 **Stacked signals**:
 **Signals** that share exactly the same point, often a country or city centre. Zooming
 never splits them, so they stay a **Signal cluster** at every zoom. Clicking that cluster
-selects the stack: the **Map panel** lists its signals (the **Stack list**).
+selects the stack: the **Map panel** lists its signals (the **Signal list**).
 _Avoid_: spiderfying stacks on map v2; "duplicates" (stacked signals are distinct
 signals at one place).
 
@@ -372,18 +356,6 @@ clusters**) or **Heatmap** (a colour field weighted by severity). The user picks
 legend. In Heatmap, the heat gives way to single signals once the map reaches country zoom.
 _Avoid_: "aggregation mode" (the old map's code name, picked by zoom, not by the user);
 "alerts density".
-
-**Map search**:
-On map v2, finding a place name or coordinates and moving the camera there, with a **Search
-pin** on the spot. It only moves the camera: the **Map place**, the panel and the filters do
-not change.
-_Avoid_: "place search" for it (that is the location-challenge form); treating it as a way
-to pick the map place; searching **Detections** with it.
-
-**Search pin**:
-The marker that shows where the last **Map search** went. It stays while the search bar
-shows that place, and goes when the user clears the search or changes the **Map place**.
-_Avoid_: "marker" alone (markers are **Detections**).
 
 **Basemap triad**:
 Exactly one basemap is active: **Simple**, **Topography**, or **Satellite**. Not a
@@ -446,33 +418,12 @@ names, points of interest, stations and airports, water and natural features. Tu
 off both **Roads** and Labels leaves a clean basemap; rail lines, water and land stay.
 _Avoid_: treating road or path names as Labels; hiding rail lines with Labels.
 
-**Detection level**:
-Which **Detections** the map shows: Alerts, Events or Signals, one at a time, or none. It is
-chosen in the Crisis layer section of the **Map panel**. The default is Alerts. The map shows
-published alerts only.
-_Avoid_: "disaster type" (that is a flood, a conflict…); "data view" (the old map's word).
-
 **Map panel**:
 The panel on `/map-v2` that sits next to the app nav and floats over the map, on screens
-992px or wider. With nothing selected it shows the place header, where the user picks the
-**Map place**, above the Crisis layer section, where the user picks the **Detection level**. With a **Map selection** it shows the **Stack list** or the
-detail (**Signal detail**, **Event detail**) of that selection.
-A signal, event or alert without a title reads "Untitled signal" or "Untitled event" (an
-alert reads as its event) everywhere in the panel: not its type, description or id. The type
-shows as its pill, not in place of the title.
-A selection opens it when it
+992px or wider. Narrower screens have no Map panel. It shows the **Signal list** or the
+**Signal detail** of the **Map selection**, and nothing else yet. A selection opens it when it
 is collapsed. A round toggle on the panel's right edge collapses it, and the choice is kept
 across reloads.
-On narrower screens the Map panel is a sheet over the bottom of the map. Lowered, only its
-peek shows, a bar naming what the panel shows: the **Map place** with no selection;
-raised, it covers the map up to just below the app header and dims the rest. Raised with no
-selection, it shows the place header above the Crisis layer section, as on wide screens, and
-a change in either keeps it raised. A tap on the peek, a drag up, a
-selection and a link to one raise it. The grabber at its top, the dimmed map, a drag down
-on its top row, **Show on map** and a close button lower it; the close button also clears
-the selection. Whether it
-is raised is not kept across reloads, nor shared with the wide screens' collapse. The map
-ends above the peek rather than taking an offset, so its controls and centre stay in sight.
 The page, not the map, owns the Map panel: it tells the map which part of it is covered
 (an offset per side), and the map eases its camera padding, its controls and the Mapbox
 attribution to stay clear of that part. When the nav or the Map panel opens or collapses,
@@ -482,7 +433,7 @@ _Avoid_: "sidebar" (ambiguous with app navigation); confusing it with **Map sett
 which opens from the basemap control.
 
 **Timeframe**:
-The date range that scopes the **Detections** of the **Detection level** shown on the map. It is
+The date range that scopes the **Detections** shown on the map (today, **Signals**). It is
 either a **preset** (the last 24 hours, 7 days, 30 days or 90 days) or a **custom range**
 set with the handles on the **Timeline**. A timeframe that ends today is counted back from
 now, so it moves with time; a preset is one of these. A custom range that ends before today
@@ -492,12 +443,11 @@ _Avoid_: "window" (taken by **Brief window** and the Situation Analysis window);
 filter".
 
 **Timeline**:
-The bar at the bottom of the map that shows how many **Detections** of the **Detection level**
-there are for each day of the last 90 days, and where the user sets the **Timeframe**. Its count
-includes **Detections** that have no location, so it can be higher than the number of dots on
-the map. With no Detection level it shows no bars and no count. It opens collapsed on narrow
-screens and open on wide screens, and the user can open or collapse it on any screen. The
-choice is not remembered.
+The bar at the bottom of the map that shows how many **Signals** there are for each day of the
+last 90 days, and where the user sets the **Timeframe**. Its count includes **Signals** that
+have no location, so it can be higher than the number of dots on the map. Open on wide
+screens; on narrow screens only its collapsed summary shows, and the Timeframe cannot be
+changed there.
 _Avoid_: "timeline playback" (not designed); confusing it with a **Detection**'s own
 history.
 
@@ -541,18 +491,6 @@ _Avoid_: forcing a context menu or selecting raw text; silent copy with no feedb
 Fix for table-of-contents and in-page search in **API documentation** — not a CLEAR
 product global command palette.
 _Avoid_: booking this as in-app Cmd-K search; conflating with Detection/Map filters.
-
-**Saved view**:
-A map state on map v2 that a user saved under a name so they can open it again. The user
-can see their saved views and rename them. It keeps how the map looks (view, basemap,
-layers, time, filters, map settings) and the selected place. It does not keep an open
-detection or an open stack list. A rolling time range ("last 7 days") stays rolling: it
-counts back from the moment the view is opened. A saved view is private: only the user
-who saved it sees it. The user can rename or delete it, but not change the map state it
-holds; to change that, they save a new view. The map counts as showing a saved view when
-everything matches except a small camera move (under half a zoom level, and under about 50
-pixels of pan); a bigger move is a new view the user can save.
-_Avoid_: "bookmark" (reserved for saving a single **Detection**); "favourite"; "preset".
 
 ### Foresight
 
@@ -604,55 +542,30 @@ signal selects it and the **Map panel** shows its **Signal detail**.
 _Avoid_: "popup" (the old roadmap word); "disaster" for the signal it names. The Figma
 label says "Disaster name"; the app labels the value "Signal", because it is the signal's title.
 
-**Detection kind** (map v2):
-Whether a **Detection** on the map is a **Signal**, an **Event** or an **Alert**. Each kind
-gets its own layer, and the **Detection level** shows one of them at a time, or none (signals
-will eventually be dropped). A click reports the kind of the layer it hit, and the **Map
-selection** keeps it, so the **Map panel** knows what the id means.
-_Avoid_: reading the kind from the layers shown (none may be, and the selection outlives them).
-
 **Map selection** (map v2):
-What a click on the map picked: a **Detection**, a stack of them (**Stacked signals**), or
-nothing (a click on empty map), with its **Detection kind**. The map only reports the click and
-draws what it is told is selected; the page that embeds the map decides what a selection
-means, because the same map will sit in pages with no **Map panel**. On `/map-v2` the
-selection lives in the URL, prefixed with its kind (`?detail=event:<id>`,
-`?stack=signal:<lng>,<lat>`, both for a detection opened from a stack's list; a stack of
-another kind than the detail is ignored) and replaces the history entry, so browser Back
-leaves the page. It is the same on every screen width, even where no panel shows it yet.
-Hiding its layer keeps it: the panel still shows it, and the map draws no ring. The map rings
-the selected point, or the cluster that holds it at the current zoom, with a blink, in the
-layer of its kind. Selecting never moves the camera; **Show on map**, next to the panel's back
-link, centres the map on the selection at the current zoom.
-_Avoid_: "active marker"; letting the map read or write the selection URL itself; `?signal=`
-(one param per kind); an id without its kind.
+What a click on the map picked: a **Signal**, a stack of **Stacked signals**, or nothing (a
+click on empty map). The map only reports the click and draws what it is told is selected;
+the page that embeds the map decides what a selection means, because the same map will sit
+in pages with no **Map panel**. On `/map-v2` the selection lives in the URL (`?signal=<id>`,
+`?stack=<lng>,<lat>`, both for a signal opened from a stack's list) and replaces the history
+entry, so browser Back leaves the page. It is the same on every screen width, even where no
+panel shows it yet. The map rings the selected point, or the cluster that holds it at the
+current zoom, with a blink. Selecting never moves the camera; **Show on map**, next to the
+panel's back link, centres the map on the selection at the current zoom.
+_Avoid_: "active marker"; letting the map read or write the selection URL itself.
 
-**Stack list** (map v2):
-The **Map panel** view of a selected stack, all of one **Detection kind**: how many signals,
-events or alerts, when and where they were published (signals) or detected (events and
-alerts; the period is the map's **Timeframe**, worded "in the last N days" ("in the last 24
-hours" for one day) when it is rolling, and as dates when it is fixed), their severity mix, and the items most severe first. Clicking one opens its detail,
-whose back link returns to the list.
-_Avoid_: "Signal list" now that it lists events and alerts too; "alerts" for signal rows (the
-Figma copy says alerts).
+**Signal list** (map v2):
+The **Map panel** view of a selected stack: how many signals, when and where they were
+published (the period is the range the signals layer shows, worded "in the last N days"
+when it ends today), their severity mix, and the signals most severe first. Clicking a
+signal opens its **Signal detail**, whose back link returns to the list.
+_Avoid_: "alerts" for these rows (the Figma copy says alerts; they are **Signals**).
 
 **Signal detail** (map v2):
-The **Map panel** view of one selected **Signal**, with what the signal page offers: title,
-severity, disaster type, place, dates, source and summary; then, folded, the other signals of
-its events, the events it belongs to and its system data; then its discussion.
-_Avoid_: calling the summary "AI generated" (it is the signal's own description); Impact or
-Area context on a signal (they belong to events).
-
-**Event detail** (map v2):
-The **Map panel** view of one selected **Event**, or of an **Alert** (which reads as its
-event, as alerts open the event page elsewhere). It offers what the event page does: title,
-severity, disaster types, place, dates and counts; summary; Impact (people affected and
-displaced); Area context (people in the area and IDP per capita, from the most local area
-with figures); then, folded, its signals, its related events and its system data; then Take
-an action, which is the event's discussion and Turn into alert (admins and team analysts, as
-on the page; an alert shows that it already is one). Signals and related events link to their
-own pages.
-_Avoid_: new actions the event page does not have; a separate alert view.
+The **Map panel** view of one selected **Signal**: title, severity, disaster type, place,
+dates, source and summary. The other sections of the design (impact, area context, signals,
+related events, system data, take an action) show "Coming soon" until they have data.
+_Avoid_: calling the summary "AI generated" (it is the signal's own description).
 
 ### Country framing
 
@@ -694,20 +607,6 @@ every country. Local to the page: it never changes the **Working country** or it
 Back to world or Escape clears it.
 _Avoid_: setting the **Working country** from a world-map click (a team may not even be
 bound to that country).
-
-**Map place** (map v2):
-What the map v2 Map panel header frames: Global, one country, or one state (admin-1) in that
-country. The header calls the state a "region". The countries to pick from are the team's
-**Country scope**, or every country for an unscoped team. Global frames the world and filters
-nothing.
-It frames the camera and the boundaries, and the map shows only the detections in the place
-(timeline counts included). It is local to the map and
-kept in the map's URL, so a link shares it. Until the user picks one in the header, it follows
-the **Working country**, including changes made in the nav. Picking the **Working country**
-itself goes back to following it. Picking a place, including Global, never changes the **Working country** or its
-cookie.
-_Avoid_: calling it the **Working country** (that one frames the other pages too); "focus
-country" (that is the paint).
 
 **Focus country** (map paint):
 The visual mask/tint treatment of the **Working country** (or, on the Overview world
@@ -839,19 +738,6 @@ figure. An unresolved datapoint is simply absent — not a dash, not a yearly
 overwrite of a number the monthly window already stood behind.
 _Avoid_: rendering a placeholder dash for a missing datapoint; treating
 confidence as absence; sending **INFORM Severity** to the yearly window.
-
-### What's new
-
-**Cycle update**:
-The note that tells signed-in users what changed in CLEAR during one development Cycle: a
-short intro and a list of shipped items, each saying what it means for the reader. One per
-Cycle, written by the team in the CMS, not generated from tickets.
-_Avoid_: "changelog" (the engineering list of tickets), "release notes" (a release is a
-deploy, and one Cycle spans many), "newsletter" (the public issue on the website).
-
-**What's new page**:
-The `/whats-new` page that lists **Cycle updates**, newest first. Only signed-in users see it.
-_Avoid_: "updates page" (ambiguous with data updates).
 
 ## Relationships
 

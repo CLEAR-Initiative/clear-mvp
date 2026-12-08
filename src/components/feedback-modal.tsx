@@ -6,6 +6,7 @@ import {
 } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import { IconCircleCheck } from "@tabler/icons-react";
+import { api } from "~/trpc/react";
 import { getConsoleBuffer } from "~/lib/console-buffer";
 
 type FeedbackType = "Bug" | "Feature Request" | "General";
@@ -24,6 +25,8 @@ export function FeedbackModal({ opened, onClose }: FeedbackModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { data: authData } = api.auth.me.useQuery(undefined, { staleTime: 60_000 });
+  const user = authData?.user;
 
   function handleClose() {
     setType("General");
@@ -41,10 +44,9 @@ export function FeedbackModal({ opened, onClose }: FeedbackModalProps) {
       const payload = {
         type,
         message: message.trim(),
+        userEmail: user?.email ?? "unknown",
         pageUrl: window.location.href,
-        // The route clips each line to 5,000 characters and caps the body at 1 MB;
-        // clip here too so 50 long lines cannot push a report over that cap.
-        ...(type === "Bug" && { consoleLogs: getConsoleBuffer().map((line) => line.slice(0, 5_000)) }),
+        ...(type === "Bug" && { consoleLogs: getConsoleBuffer() }),
       };
       const res = await fetch("/api/feedback", {
         method: "POST",

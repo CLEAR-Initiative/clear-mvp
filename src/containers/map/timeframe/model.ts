@@ -75,7 +75,7 @@ export function presetOf(tf: Timeframe): Preset | null {
   return PRESETS.find((preset) => PRESET_DAYS[preset] === tf.days) ?? null;
 }
 
-export function presetTimeframe(preset: Preset): Extract<Timeframe, { kind: "rolling" }> {
+export function presetTimeframe(preset: Preset): Timeframe {
   return { kind: "rolling", days: PRESET_DAYS[preset] };
 }
 

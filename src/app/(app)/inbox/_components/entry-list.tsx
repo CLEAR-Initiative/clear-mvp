@@ -17,8 +17,7 @@ import {
 import { locationChain } from "~/lib/location-challenge";
 import { WEB_SEARCH_KIND } from "~/lib/impact-prior-source";
 import { getHazardName } from "~/lib/disaster-types";
-import { placeResearchBadge } from "~/lib/place-names";
-import { InboxEntryPills, InboxPlaceResearchBadge } from "./classification-pill";
+import { InboxEntryPills } from "./classification-pill";
 import styles from "../inbox.module.css";
 
 interface EntryListProps {
@@ -127,9 +126,6 @@ function PlaceNameRow({ entry }: { entry: PlaceNameEntry }) {
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const row = entry.row;
-  // The research fields are read only behind the `place_research` flag: a
-  // row has no badge without it.
-  const research = placeResearchBadge(row);
   return (
     <span className={styles.entryBody}>
       <span className={styles.entryLine1}>
@@ -149,7 +145,6 @@ function PlaceNameRow({ entry }: { entry: PlaceNameEntry }) {
       </span>
       <span className={styles.entryMeta}>
         <InboxEntryPills entry={entry} />
-        {research && <InboxPlaceResearchBadge value={research} />}
       </span>
     </span>
   );

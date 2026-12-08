@@ -154,29 +154,12 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
     defaultEnabled: false,
   },
   {
-    key: "place_research",
-    label: "Place research",
-    description:
-      "In the Inbox Places pane: the Research this place button, the research state, and the researched suggestion with its sources. In the Places queue list: the research badge on each row and the research filter. A Worker researches the name; a person still decides. Needs a place research Worker on the environment (clear-api kind place_name.locate.web). UI-only gate.",
-    tier: 4,
-    defaultEnabled: false,
-  },
-  {
     key: "map_v2",
     label: "Map v2",
     description:
       "Rebuilt map at /map-v2, in progress (src/containers/map). Not in the nav. The route returns 404 while this is off.",
     tier: 4,
     defaultEnabled: false,
-  },
-  {
-    key: "crisis",
-    label: "Crises",
-    description:
-      "Crisis records: the Crises list at /crises (nav item), Create crisis and Add to crisis on the Detection bulk bar and the Event page, the Map's Crisis marker view, and /crisis/<id>. Off: all of these are hidden and the pages return 404; existing crises stay in clear-api. Not the map-v2 Crisis layer, which filters by crisis type.",
-    tier: 3,
-    defaultEnabled: true,
-    route: "/crises",
   },
 ];
 

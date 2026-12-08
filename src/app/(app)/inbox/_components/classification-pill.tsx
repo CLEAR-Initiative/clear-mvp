@@ -11,7 +11,6 @@ import type {
   LocationChallengeEntry,
   PlaceNameEntry,
 } from "~/lib/hotline-inbox";
-import type { PlaceResearchBadge } from "~/lib/place-names";
 
 const STYLES: Record<InboxClassification, { bg: string; color: string }> = {
   field_report: { bg: "var(--color-critical-light)", color: "var(--color-critical)" },
@@ -176,28 +175,5 @@ export function InboxEntryPills({ entry }: { entry: PillEntry }) {
       )}
       {failed && <InboxFailedPill failures={entry.failures} />}
     </>
-  );
-}
-
-const RESEARCH_BADGE_STYLES: Record<PlaceResearchBadge, { bg: string; color: string }> = {
-  running: { bg: "var(--color-info-light)", color: "var(--color-info)" },
-  found: { bg: "var(--color-success-light)", color: "var(--color-success)" },
-  not_found: { bg: "var(--color-bg-muted)", color: "var(--color-text-muted)" },
-  not_a_place: { bg: "var(--color-bg-muted)", color: "var(--color-text-muted)" },
-};
-
-/** Where the place research of a queue row stands: a Task is open, or what
- * the newest place proposal says. Shown behind the `place_research` flag. */
-export function InboxPlaceResearchBadge({ value }: { value: PlaceResearchBadge }) {
-  const t = useTranslations("inbox");
-  const style = RESEARCH_BADGE_STYLES[value];
-  return (
-    <span
-      data-testid="inbox-place-research-badge"
-      data-research={value}
-      style={{ ...PILL, padding: "1px 7px", background: style.bg, color: style.color }}
-    >
-      {t(`place.research.badge.${value}`)}
-    </span>
   );
 }

@@ -10,15 +10,6 @@ export function mapFocusHref(kind: MapFocusKind, id: string): string {
 }
 
 /**
- * The detail page for a focused map marker (the focus chip links back to it).
- * `from=map` makes the detail page's Back return to the map, as other
- * map-to-detail links do.
- */
-export function entityDetailHref(kind: MapFocusKind, id: string): string {
-  return `/${kind}/${encodeURIComponent(id)}?from=map`;
-}
-
-/**
  * Marker zoom when returning from a detail page via Back / Full Map.
  * Country overview is ~5–6; 14 is street/neighborhood — pin-dominant framing.
  */

@@ -62,9 +62,6 @@ export interface GqlSignal {
   destinationLocation: GqlLocation | null;
   generalLocation: GqlLocation | null;
   events: Array<{ id: string }>;
-  /** Other sites the text names, beside the primary location (clear-api
-   *  ADR-0025). Only the signal and event detail queries ask for them. */
-  otherSites?: GqlSignalSite[];
 }
 
 /** Signal detail - richer events list returned by the `signal(id)` query */
@@ -86,14 +83,6 @@ export interface GqlSignalDetail extends Omit<GqlSignal, "events"> {
   }>;
   /** Open Location challenge when clear-api exposes Signal.locationChallenge. */
   locationChallenge?: GqlSignalLocationChallenge | null;
-}
-
-/** An other site of a signal. Grouping reads the primary location only. */
-export interface GqlSignalSite {
-  /** The name as the signal's text gives it. */
-  name: string | null;
-  kind: "NAMED_SITE";
-  location: Pick<GqlLocation, "id" | "name" | "level" | "geometry">;
 }
 
 /**
@@ -175,39 +164,6 @@ export interface GqlUnresolvedPlaceName {
   lastSeenAt: string;
   /** Up to 5, newest first. */
   signals: GqlUnresolvedPlaceNameSignal[];
-  /** The outcome of the row's newest place proposal; null when it has none.
-   *  Read only behind the `place_research` flag, so absent without it. */
-  researchOutcome?: GqlPlaceNameProposal["outcome"] | null;
-  /** Whether a place research Task of the row is PENDING or LEASED. Read
-   *  only behind the `place_research` flag. */
-  researchOpen?: boolean;
-}
-
-/** The typed result of one place research Task (clear-api
- *  `PlaceNameProposal`, ADR-0019): where a Worker says the name is. A person
- *  decides; the Worker never resolves a name. */
-export interface GqlPlaceNameProposal {
-  id: string;
-  outcome: "found" | "not_found" | "not_a_place";
-  /** Null unless the outcome is `found`. */
-  latitude: number | null;
-  longitude: number | null;
-  nameFound: string | null;
-  confidence: "high" | "medium" | "low" | null;
-  reason: string;
-  sources: { url: string; quote: string }[];
-  createdAt: string;
-}
-
-/** Place research on one queue row (clear-api `PlaceNameResearch`). */
-export interface GqlPlaceNameResearch {
-  /** PENDING (waits for a Worker) or LEASED (a Worker has it). Null when no
-   *  Task is open. */
-  taskStatus: "PENDING" | "LEASED" | null;
-  /** The newest Task of the row in any status. */
-  latestTask: { id: string; status: string; createdAt: string } | null;
-  /** The newest proposal of the row. */
-  proposal: GqlPlaceNameProposal | null;
 }
 
 /** A spelling that CLEAR maps to one of its own locations (clear-api

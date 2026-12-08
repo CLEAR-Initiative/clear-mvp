@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
-import { useFeatureFlags } from "~/components/feature-flags-provider";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -14,6 +13,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMediaQuery } from "@mantine/hooks";
+import { IconX } from "@tabler/icons-react";
 import { DisasterTypePicker } from "~/components/disaster-type-picker";
 import type {
   CrisisMapApi,
@@ -65,10 +65,9 @@ import {
   MapPanelConnectors,
   type PanelGeometry,
 } from "./_components/map-panel-connectors";
-import { MapFocusChip } from "./_components/map-focus-chip";
 import type { DataView } from "./_components/map-layers-panel";
 import type { BoundaryLevel } from "./_components/map-settings-popover";
-import { entityDetailHref, MAP_FOCUS_ZOOM, mapFocusHref } from "~/lib/map-focus-href";
+import { MAP_FOCUS_ZOOM, mapFocusHref } from "~/lib/map-focus-href";
 import {
   clearMapFocusSession,
   readMapFocusSession,
@@ -140,7 +139,6 @@ import {
 import { useAgentDeepLink } from "~/components/agent/use-agent-deep-link";
 import { readMapFiltersSession, writeMapFiltersSession } from "~/lib/map-filters-session";
 import { useHydrated } from "~/hooks/use-hydrated";
-import { ClientOnly } from "~/components/client-only";
 
 const MAX_OPEN_PANELS = 4;
 
@@ -207,14 +205,7 @@ function MapPageContent() {
   const searchParams = useSearchParams();
   const urlFocusEventId = searchParams.get("event");
   const urlFocusSignalId = searchParams.get("signal");
-  // Crises are hidden while they are redesigned (Ticket #1246): with the
-  // `crisis` flag off, ?crisis= and a remembered crisis focus are ignored.
-  // Until flags load, keep the link, so the initial state is right when the
-  // flag is on; it drops once flags say off.
-  const { flags: featureFlags, isLoading: featureFlagsLoading } = useFeatureFlags();
-  const crisisEnabled = featureFlags.crisis ?? false;
-  const crisisAllowed = crisisEnabled || featureFlagsLoading;
-  const urlFocusCrisisId = crisisAllowed ? searchParams.get("crisis") : null;
+  const urlFocusCrisisId = searchParams.get("crisis");
   // An Agent navigation deep link (?countryId&regionId&timeframe) sets the
   // filters for this visit only, ahead of stored state and any remembered
   // focus; the user changing the country drops it.
@@ -289,7 +280,6 @@ function MapPageContent() {
     if (hasMapDeepLink) return;
     const session = readMapFocusSession();
     if (!session || session.kind === "place") return;
-    if (session.kind === "crisis" && !crisisAllowed) return;
     const key = `${session.kind}:${session.id}`;
     if (reapplyFocusKeyRef.current === key) return;
     reapplyFocusKeyRef.current = key;
@@ -300,7 +290,6 @@ function MapPageContent() {
     urlFocusCrisisId,
     focusDismissed,
     hasMapDeepLink,
-    crisisAllowed,
     router,
   ]);
   
@@ -337,12 +326,6 @@ function MapPageContent() {
     const prefs = resolveMapPreferences(getMapPreferences(activeTeamId));
     return prefs.dataView;
   });
-
-  // A crisis view saved in preferences falls back to alerts while crises are
-  // hidden (see crisisEnabled above).
-  useEffect(() => {
-    if (!featureFlagsLoading && !crisisEnabled && dataView === "crisis") setDataView("alert");
-  }, [featureFlagsLoading, crisisEnabled, dataView]);
 
   /** Map load error (offline / style load failure) */
   const [mapLoadError, setMapLoadError] = useState<{ message: string; isOffline: boolean } | null>(null);
@@ -441,21 +424,6 @@ function MapPageContent() {
     focusCrisisQuery.data,
     t,
   ]);
-
-  // Where the focus chip's label leads: back to the detail page the map was
-  // opened from (#1714). Place focus has no detail page.
-  const focusDetail = useMemo(() => {
-    if (focusEventId) {
-      return { href: entityDetailHref("event", focusEventId), linkLabel: t("timeline.openFocusEvent") };
-    }
-    if (focusSignalId) {
-      return { href: entityDetailHref("signal", focusSignalId), linkLabel: t("timeline.openFocusSignal") };
-    }
-    if (focusCrisisId) {
-      return { href: entityDetailHref("crisis", focusCrisisId), linkLabel: t("timeline.openFocusCrisis") };
-    }
-    return null;
-  }, [focusEventId, focusSignalId, focusCrisisId, t]);
 
   // Persist active focus so Map tab / Insights can round-trip without wiping.
   useEffect(() => {
@@ -2726,15 +2694,39 @@ function MapPageContent() {
             {/* Place / entity focus chip — not the timeline month strip.
                 Stacked search pills replace the single place chip. */}
             {(isFocusMode || (placeFocus && placeStackCount === 0)) && focusFilterLabel && (
-              <MapFocusChip
-                label={focusFilterLabel}
-                detailHref={focusDetail?.href ?? null}
-                detailLinkLabel={focusDetail?.linkLabel}
-                clearLabel={t("timeline.clearFocus")}
-                onClear={clearSoloFocus}
-                maxWidth={220}
-                flexShrink={0}
-              />
+              <button
+                type="button"
+                onClick={clearSoloFocus}
+                aria-label={t("timeline.clearFocus")}
+                title={focusFilterLabel}
+                style={{
+                  flexShrink: 0,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  maxWidth: 220,
+                  padding: "4px 10px 4px 12px",
+                  borderRadius: 999,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  border: "1px solid var(--color-accent)",
+                  background: "var(--color-accent)",
+                  color: "white",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    minWidth: 0,
+                  }}
+                >
+                  {focusFilterLabel}
+                </span>
+                <IconX size={14} stroke={2.25} style={{ flexShrink: 0 }} aria-hidden />
+              </button>
             )}
 
             {/* Month timeline — browse only; place lookup must not open this. */}
@@ -2841,14 +2833,38 @@ function MapPageContent() {
             onStackChange={handlePlaceStackChange}
           />
           {(isFocusMode || (placeFocus && placeStackCount === 0)) && focusFilterLabel && (
-            <MapFocusChip
-              label={focusFilterLabel}
-              detailHref={focusDetail?.href ?? null}
-              detailLinkLabel={focusDetail?.linkLabel}
-              clearLabel={t("timeline.clearFocus")}
-              onClear={clearSoloFocus}
-              maxWidth="100%"
-            />
+            <button
+              type="button"
+              onClick={clearSoloFocus}
+              aria-label={t("timeline.clearFocus")}
+              title={focusFilterLabel}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                maxWidth: "100%",
+                padding: "4px 10px 4px 12px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: "pointer",
+                border: "1px solid var(--color-accent)",
+                background: "var(--color-accent)",
+                color: "white",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <span
+                style={{
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  minWidth: 0,
+                }}
+              >
+                {focusFilterLabel}
+              </span>
+              <IconX size={14} stroke={2.25} style={{ flexShrink: 0 }} aria-hidden />
+            </button>
           )}
         </Box>
       )}
@@ -2866,14 +2882,9 @@ function MapPageContent() {
 }
 
 export default function MapPage() {
-  // The page seeds its state from the browser: the map preference cookie,
-  // the session camera and the place focus. The server sees none of them,
-  // so render it after hydration only, or React throws #418.
   return (
-    <ClientOnly fallback={<MapLoadingPlaceholder />}>
-      <Suspense fallback={null}>
-        <MapPageContent />
-      </Suspense>
-    </ClientOnly>
+    <Suspense fallback={null}>
+      <MapPageContent />
+    </Suspense>
   );
 }

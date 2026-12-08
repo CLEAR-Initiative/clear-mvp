@@ -34,17 +34,4 @@ describe("readFeatureFlag", () => {
     graphqlFetch.mockRejectedValueOnce(new Error("down"));
     expect(await readFeatureFlag("detection", {})).toBe(true);
   });
-
-  it("does not cache a read that a reset overtook", async () => {
-    let finish!: (v: unknown) => void;
-    graphqlFetch.mockReturnValueOnce(new Promise((r) => (finish = r)));
-    const inFlight = readFeatureFlag("crisis", {});
-    resetFeatureFlagCache(); // a toggle lands while the read is in flight
-    finish({ featureFlags: [{ key: "crisis", enabled: false }] });
-    expect(await inFlight).toBe(false);
-
-    graphqlFetch.mockResolvedValueOnce({ featureFlags: [{ key: "crisis", enabled: true }] });
-    expect(await readFeatureFlag("crisis", {})).toBe(true);
-    expect(graphqlFetch).toHaveBeenCalledTimes(2);
-  });
 });

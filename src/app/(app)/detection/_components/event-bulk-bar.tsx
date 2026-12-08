@@ -8,7 +8,6 @@ import { IconBellRinging, IconLayoutGridAdd, IconPlus, IconX } from "@tabler/ico
 import { api } from "~/trpc/react";
 import { canWriteCrisisEvents } from "~/lib/roles";
 import { CreateCrisisModal } from "~/components/crisis/create-crisis-modal";
-import { useFeatureEnabled } from "~/components/feature-flags-provider";
 import { CreateAlertModal } from "./create-alert-modal";
 
 interface EventBulkBarProps {
@@ -35,14 +34,12 @@ export function EventBulkBar({
     authData?.user?.role,
     authData?.user?.teamMemberships,
   );
-  // Crises are hidden while they are redesigned (Ticket #1246).
-  const crisisEnabled = useFeatureEnabled("crisis");
   const [menuOpened, setMenuOpened] = useState(false);
   const [createOpened, setCreateOpened] = useState(false);
   const [alertOpened, setAlertOpened] = useState(false);
 
   const crisesQuery = api.crises.listMenu.useQuery(undefined, {
-    enabled: crisisEnabled && menuOpened,
+    enabled: menuOpened,
   });
 
   const addEvent = api.crises.addEvent.useMutation();
@@ -115,7 +112,7 @@ export function EventBulkBar({
               {t("raiseAlert")}
             </Button>
           )}
-          {crisisEnabled && canAddToCrisis && (
+          {canAddToCrisis && (
           <Menu
             position="bottom-end"
             width={260}
@@ -170,20 +167,17 @@ export function EventBulkBar({
             </Menu.Dropdown>
           </Menu>
           )}
-          {crisisEnabled && (
-            <Button
-              size="xs"
-              leftSection={<IconPlus size={12} />}
-              onClick={() => setCreateOpened(true)}
-              style={{ background: "#E85D3D", borderColor: "#E85D3D" }}
-            >
-              {t("createCrisis")}
-            </Button>
-          )}
+          <Button
+            size="xs"
+            leftSection={<IconPlus size={12} />}
+            onClick={() => setCreateOpened(true)}
+            style={{ background: "#E85D3D", borderColor: "#E85D3D" }}
+          >
+            {t("createCrisis")}
+          </Button>
         </Group>
       </Group>
 
-      {crisisEnabled && (
       <CreateCrisisModal
         opened={createOpened}
         onClose={() => setCreateOpened(false)}
@@ -193,7 +187,6 @@ export function EventBulkBar({
         defaultSeverity={defaultSeverity}
         from="detection"
       />
-      )}
 
       <CreateAlertModal
         opened={alertOpened}
