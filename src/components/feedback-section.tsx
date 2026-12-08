@@ -35,11 +35,20 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
   const tActions = useTranslations("common.actions");
   const [modalOpen, setModalOpen] = useState(false);
   const [modalSubmitted, setModalSubmitted] = useState(false);
-  const [helpfulSubmitted, setHelpfulSubmitted] = useState(false);
+  // The "Helpful" feedback this user just gave, with the entity it is about.
+  // While it matches the entity on screen, the thanks line shows with an Undo,
+  // so one wrong click can be taken back. The section can stay mounted when
+  // the user moves to another event or signal, so the id alone is not enough:
+  // Undo must never delete feedback given on a different entity.
+  const entityKey = `${entityType}:${entityId}`;
+  const [helpfulFeedback, setHelpfulFeedback] = useState<{ id: string; entityKey: string } | null>(null);
+  const helpfulFeedbackId =
+    helpfulFeedback?.entityKey === entityKey ? helpfulFeedback.id : null;
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [modalComment, setModalComment] = useState("");
 
   const addFeedback = api.feedback.add.useMutation();
+  const deleteFeedback = api.feedback.delete.useMutation();
 
   function toggleTag(id: string) {
     setSelectedTags((prev) =>
@@ -49,10 +58,23 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
 
   async function handleHelpful() {
     try {
-      await addFeedback.mutateAsync({ entityId, entityType, rating: 5 });
-      setHelpfulSubmitted(true);
+      const feedback = await addFeedback.mutateAsync({ entityId, entityType, rating: 5 });
+      // entityKey is the one this click was for, also when the request
+      // finishes after the user has moved to another entity.
+      setHelpfulFeedback({ id: feedback.id, entityKey });
     } catch (err) {
       console.error("Failed to submit feedback", err);
+    }
+  }
+
+  async function handleUndoHelpful() {
+    if (!helpfulFeedbackId) return;
+    try {
+      const id = helpfulFeedbackId;
+      await deleteFeedback.mutateAsync({ id });
+      setHelpfulFeedback((current) => (current?.id === id ? null : current));
+    } catch (err) {
+      console.error("Failed to undo feedback", err);
     }
   }
 
@@ -79,12 +101,21 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
         </Text>
       </Box>
       <Box p={16}>
-        {helpfulSubmitted ? (
+        {helpfulFeedbackId ? (
           <Group gap={6} justify="center">
             <IconCircleCheck size={15} color="var(--color-success)" style={{ strokeWidth: 1.5 }} />
             <Text size="xs" style={{ color: "var(--color-success)" }} fw={500}>
               {t("thanksInline")}
             </Text>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-xs"
+              loading={deleteFeedback.isPending}
+              onClick={handleUndoHelpful}
+            >
+              {t("undo")}
+            </Button>
           </Group>
         ) : (
           <Group gap={8}>
@@ -95,6 +126,7 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
                 setSelectedTags([]);
                 setModalComment("");
               }}
+              disabled={addFeedback.isPending}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
               style={{
                 background: "var(--color-critical-light)",

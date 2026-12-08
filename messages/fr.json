@@ -885,6 +885,7 @@
         "signal": "Ce signal vous a-t-il été utile ?"
       },
       "thanksInline": "Merci pour votre retour !",
+      "undo": "Annuler",
       "issues": "Problèmes",
       "helpful": "Utile",
       "modalTitle": "Quel était le problème ?",

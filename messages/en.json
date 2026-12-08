@@ -885,6 +885,7 @@
         "signal": "Was this signal helpful?"
       },
       "thanksInline": "Thanks for the feedback!",
+      "undo": "Undo",
       "issues": "Issues",
       "helpful": "Helpful",
       "modalTitle": "What was the issue?",
