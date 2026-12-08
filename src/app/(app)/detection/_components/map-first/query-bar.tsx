@@ -82,7 +82,7 @@ interface QueryBarProps {
   typeFilters: readonly string[];
   severities: ReadonlySet<string>;
   sources: ReadonlySet<string> | null;
-  /** Sources in the loaded rows and their counts, most first. */
+  /** Sources and their counts, most first: the scope's for signals, the loaded rows' for events and alerts. */
   sourceFacet: readonly (readonly [string, number])[];
   dateKey: DateKey | null;
   sortChoices: readonly SortChoice[];
