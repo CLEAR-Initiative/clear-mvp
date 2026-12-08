@@ -31,6 +31,7 @@ import {
   matchesSearch,
   normalizeTypeKeys,
   parseQuery,
+  passesSeverity,
   pickSeverity,
   placeName,
   placeState,
@@ -332,7 +333,7 @@ export function MapFirstView(props: MapFirstViewProps) {
   // Region, date and type are server filters; severity (exact levels), sources and search apply here.
   const clientPass = useCallback(
     (it: FeedItem, except: "sources" | "search" | null = null) => {
-      if (!(filters.severities.size === 0 || filters.severities.has(it.severity))) return false;
+      if (!passesSeverity(filters.severities, it.severity)) return false;
       if (except !== "sources" && feedTab !== "signals" && filters.sources && filters.sources.size > 0 && !it.sources.some((s) => filters.sources!.has(s))) return false;
       if (except !== "search" && !matchesSearch(it, search)) return false;
       return true;
@@ -348,8 +349,7 @@ export function MapFirstView(props: MapFirstViewProps) {
   }, [tabMarkers, items]);
   const narrowed = search.trim() !== "" || (feedTab !== "signals" && !!filters.sources) || (active.sev && filters.severities.size > 1);
 
-  const sourceFacet = useMemo(() => sourceCounts(allItems, { ...filterState, locIds: [], typeFilters: [] }, hierarchy), [allItems, filterState, hierarchy]);
-  allSourceNames.current = sourceFacet.map(([n]) => n);
+  const loadedSourceFacet = useMemo(() => sourceCounts(allItems, { ...filterState, locIds: [], typeFilters: [] }, hierarchy), [allItems, filterState, hierarchy]);
 
   // ── Server scope and facet counts ─────────────────────────────────────────
   const base: CountScope = useMemo(
@@ -367,6 +367,22 @@ export function MapFirstView(props: MapFirstViewProps) {
     [filters.teamId, filters.selectedLocationId, filters.multiLocIds, filters.fromIso, filters.effectiveTo, filters.severityMin, filters.severityMax, filters.expandedTypeCodes, filters.sources, feedTab],
   );
   const countryScope = countryLocationId ?? undefined;
+
+  // Signals filter on source server-side, so their source options come from the
+  // server too: the loaded rows are one page and miss the less frequent sources.
+  const { eventTypes: _fe, sourceNames: _fs, ...sourceScope } = base;
+  const sourceStatsQ = api.alerts.entityStats.useQuery(
+    { entity: "signal", groupBy: "type", ...sourceScope },
+    { enabled: filters.locationsReady && feedTab === "signals", staleTime: 60_000, refetchOnWindowFocus: false, retry: false },
+  );
+  const sourceFacet = useMemo(() => {
+    const buckets = feedTab === "signals" ? sourceStatsQ.data?.buckets : undefined;
+    if (!buckets) return loadedSourceFacet;
+    return buckets
+      .map((b): [string, number] => [b.key, b.count])
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [feedTab, sourceStatsQ.data, loadedSourceFacet]);
+  allSourceNames.current = sourceFacet.map(([n]) => n);
 
   // Tab counts in the header: the active feed's own total, limit:1 queries for the others.
   const tabCountOpts = { staleTime: 60_000, refetchOnWindowFocus: false, enabled: filters.locationsReady };

@@ -418,6 +418,12 @@ export function isDimActive(dim: Dim, f: FilterState): boolean {
   }
 }
 
+/** All four levels, like none, is no severity filter: items with no severity pass too. */
+export function passesSeverity(severities: ReadonlySet<string>, severity: FeedItem["severity"]): boolean {
+  const filtered = severities.size > 0 && severities.size < SEVERITIES.length;
+  return !filtered || severities.has(severity);
+}
+
 export function matchesSearch(item: FeedItem, q: string): boolean {
   const s = q.trim().toLowerCase();
   if (!s) return true;
@@ -436,7 +442,7 @@ export function passes(
   except: Dim | "search" | null = null,
 ): boolean {
   if (except !== "region" && !inPlaces(item, f.locIds)) return false;
-  if (except !== "sev" && !(f.severities.size === 0 || f.severities.has(item.severity))) return false;
+  if (except !== "sev" && !passesSeverity(f.severities, item.severity)) return false;
   if (except !== "types" && item.kind !== "signal" && f.typeFilters.length > 0) {
     const { leaves } = itemTypeKeys(item, hierarchy);
     if (!normalizeTypeKeys(f.typeFilters, hierarchy).some((k) => leaves.has(k))) return false;

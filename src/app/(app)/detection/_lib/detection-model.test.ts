@@ -93,6 +93,14 @@ describe("passes", () => {
     expect(passes(item(), { ...none, search: "zzqx" }, H)).toBe(false);
   });
 
+  it("keeps an item with no severity unless a severity filter is set", () => {
+    const unknown = item({ severity: "unknown" });
+    expect(passes(unknown, none, H)).toBe(true);
+    expect(passes(unknown, { ...none, severities: new Set(SEVERITIES) }, H)).toBe(true);
+    expect(passes(unknown, { ...none, severities: new Set() }, H)).toBe(true);
+    expect(passes(unknown, { ...none, severities: new Set(["critical", "high"]) }, H)).toBe(false);
+  });
+
   it("ignores the excepted dimension (faceted counts)", () => {
     expect(passes(item(), { ...none, locIds: ["s-nd"] }, H, "region")).toBe(true);
   });
