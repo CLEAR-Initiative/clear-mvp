@@ -53,6 +53,11 @@ opens Detection (`e2e/deployed`, `playwright.deployed.config.ts`). It is not par
 - Branch off `dev` and open the pull request against `dev`. Conventional Commits
   (`feat:`, `fix:`, `docs:`, ...). A merge to `dev` builds and deploys the dev environment; a
   merge to `prod` deploys production.
+- Write the pull request body from `.github/pull_request_template.md`: keep every heading, in
+  order, and fill each one. `gh pr create --body` and `--body-file` skip the template, so copy
+  its headings yourself. The `Manual deploy steps` check fails while that section is blank:
+  write `None` on its own line, or list each step with its command, a `dev` and a `prod`
+  checkbox, and the ticket for the prod step.
 - Greptile reviews every pull request, but not every push: small follow-up commits are often
   skipped. The PR merges itself once Greptile has reviewed the head commit with no open P0 or
   P1 and the checks pass. If the automerge bot comments "Greptile hasn't reviewed `<sha>`",
