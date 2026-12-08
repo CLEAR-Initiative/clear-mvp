@@ -73,6 +73,23 @@ describe("FeedbackSection", () => {
     error.mockRestore();
   });
 
+  it("does not offer Undo for feedback given on another entity", async () => {
+    const view = renderSection();
+    fireEvent.click(screen.getByText("helpful"));
+    await screen.findByText("undo");
+
+    view.rerender(
+      <MantineProvider>
+        <FeedbackSection entityId="evt-2" entityType="event" />
+      </MantineProvider>,
+    );
+
+    expect(screen.queryByText("undo")).toBeNull();
+    expect(screen.queryByText("thanksInline")).toBeNull();
+    expect(screen.getByText("helpful")).toBeTruthy();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
   it("opening and closing the Issues modal sends nothing", async () => {
     renderSection();
     fireEvent.click(screen.getByText("issues"));

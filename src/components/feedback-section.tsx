@@ -35,9 +35,15 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
   const tActions = useTranslations("common.actions");
   const [modalOpen, setModalOpen] = useState(false);
   const [modalSubmitted, setModalSubmitted] = useState(false);
-  // The id of the "Helpful" feedback this user just gave. While it is set,
-  // the thanks line shows with an Undo, so one wrong click can be taken back.
-  const [helpfulFeedbackId, setHelpfulFeedbackId] = useState<string | null>(null);
+  // The "Helpful" feedback this user just gave, with the entity it is about.
+  // While it matches the entity on screen, the thanks line shows with an Undo,
+  // so one wrong click can be taken back. The section can stay mounted when
+  // the user moves to another event or signal, so the id alone is not enough:
+  // Undo must never delete feedback given on a different entity.
+  const entityKey = `${entityType}:${entityId}`;
+  const [helpfulFeedback, setHelpfulFeedback] = useState<{ id: string; entityKey: string } | null>(null);
+  const helpfulFeedbackId =
+    helpfulFeedback?.entityKey === entityKey ? helpfulFeedback.id : null;
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [modalComment, setModalComment] = useState("");
 
@@ -53,7 +59,9 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
   async function handleHelpful() {
     try {
       const feedback = await addFeedback.mutateAsync({ entityId, entityType, rating: 5 });
-      setHelpfulFeedbackId(feedback.id);
+      // entityKey is the one this click was for, also when the request
+      // finishes after the user has moved to another entity.
+      setHelpfulFeedback({ id: feedback.id, entityKey });
     } catch (err) {
       console.error("Failed to submit feedback", err);
     }
@@ -62,8 +70,9 @@ export function FeedbackSection({ entityId, entityType }: FeedbackSectionProps) 
   async function handleUndoHelpful() {
     if (!helpfulFeedbackId) return;
     try {
-      await deleteFeedback.mutateAsync({ id: helpfulFeedbackId });
-      setHelpfulFeedbackId(null);
+      const id = helpfulFeedbackId;
+      await deleteFeedback.mutateAsync({ id });
+      setHelpfulFeedback((current) => (current?.id === id ? null : current));
     } catch (err) {
       console.error("Failed to undo feedback", err);
     }
