@@ -1,0 +1,16 @@
+# Line endings for files that start with a `#!` line.
+#
+# A Windows checkout with core.autocrlf=true writes text files with CRLF. For these files that
+# breaks things: Vite moves a `#!` line that ends in CRLF into the middle of the module, so
+# Vitest cannot load scripts/bun-lock-snapshot.mjs ("SyntaxError: Invalid or unexpected token"),
+# and bash cannot run a script whose first line ends in `\r`.
+#
+# Every file matched here is already LF in the repository, so these rules change no committed
+# content. They only stop git from writing CRLF into the working tree.
+*.mjs text eol=lf
+*.sh  text eol=lf
+
+# TypeScript files that start with a `#!` line. Listed one by one so the other .ts files keep
+# the developer's own line-ending setting.
+scripts/logie/cli.ts        text eol=lf
+scripts/seed-test-events.ts text eol=lf
