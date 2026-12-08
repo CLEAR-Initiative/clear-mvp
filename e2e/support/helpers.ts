@@ -77,12 +77,14 @@ export async function enableFeatureFlags(
  * ids, never names).
  */
 export async function countryIdByName(page: Page, name: string): Promise<string> {
-  const res = await page.request.post("/api/graphql", {
-    data: { query: "{ locations(level: 0) { id name } }" },
-  });
+  // Through tRPC, like the app itself: `locations.list` needs a session.
+  const input = encodeURIComponent(JSON.stringify({ json: { level: 0 } }));
+  const res = await page.request.get(`/api/trpc/locations.list?input=${input}`);
   expect(res.ok()).toBe(true);
-  const body = (await res.json()) as { data?: { locations?: Array<{ id: string; name: string }> } };
-  const id = body.data?.locations?.find((l) => l.name === name)?.id;
+  const body = (await res.json()) as {
+    result?: { data?: { json?: Array<{ id: string; name: string }> } };
+  };
+  const id = body.result?.data?.json?.find((l) => l.name === name)?.id;
   if (!id) throw new Error(`no country called ${name}`);
   return id;
 }
