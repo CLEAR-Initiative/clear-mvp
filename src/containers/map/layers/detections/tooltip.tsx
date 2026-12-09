@@ -3,14 +3,14 @@
 import { Group, Paper, Stack, Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import { Popup } from "react-map-gl/mapbox";
-import type { LayerId } from "../registry";
+import type { DetectionLayerId } from "../detection-layers";
 import type { HoveredDetection } from "./hovered-signal";
 import { SeverityTag } from "./severity-tag";
 
 const TOOLTIP_OFFSET_PX = 8;
 const TOOLTIP_WIDTH_PX = 222;
 
-export function DetectionTooltip({ layerId, detection }: { layerId: LayerId; detection: HoveredDetection }) {
+export function DetectionTooltip({ layerId, detection }: { layerId: DetectionLayerId; detection: HoveredDetection }) {
   const t = useTranslations("mapV2");
 
   return (

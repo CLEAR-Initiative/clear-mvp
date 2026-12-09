@@ -4719,6 +4719,10 @@
         },
         "fewer": "Moins de signaux",
         "more": "Plus de signaux"
+      },
+      "food-security": {
+        "title": "Insécurité alimentaire (IPC phase 3+)",
+        "inSentence": "insécurité alimentaire"
       }
     },
     "errors": {
@@ -4965,6 +4969,26 @@
       "clear": "Effacer la recherche",
       "noResults": "Aucun lieu trouvé",
       "error": "Recherche indisponible"
+    },
+    "contextualLegend": {
+      "selectCountry": "Sélectionnez un pays pour voir cette couche",
+      "noDataFor": "Aucune donnée pour {place}",
+      "loadFailed": "Impossible de charger cette couche",
+      "retry": "Réessayer",
+      "byLevel": {
+        "1": "Par État",
+        "2": "Par district"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (la plupart des zones)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "Aucune donnée",
+      "source": "Source : {source}",
+      "sources": {
+        "ipc": "IPC via HDX HAPI"
+      }
     }
   },
   "whatsNew": {

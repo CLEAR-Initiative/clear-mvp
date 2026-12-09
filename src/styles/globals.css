@@ -121,6 +121,13 @@
   --map-heatmap-high: #A1000D;
   --map-toggle-off: #E9E9E9;
   --map-control-border: #FEDDD2;
+  --choropleth-food-security-1: #FFF4D6;
+  --choropleth-food-security-2: #FAD27A;
+  --choropleth-food-security-3: #E67800;
+  --choropleth-food-security-4: #C80000;
+  --choropleth-food-security-5: #640000;
+  --choropleth-no-data: #D9D9D9;
+  --choropleth-zero: #FFFFFF;
 }
 
 /* ============================================
@@ -208,6 +215,8 @@
   --map-heatmap-high: #D11A23;
   --map-toggle-off: #2D2D2D;
   --map-control-border: #4A2721;
+  --choropleth-no-data: #6B6B6B;
+  --choropleth-zero: rgba(0, 0, 0, 0);
 }
 
 /* Base styles */

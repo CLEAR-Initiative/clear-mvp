@@ -2,19 +2,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
+import type { LegendProps } from "../layers/types";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({ number: String }),
 }));
 
-vi.mock("../layers/registry", async () => ({
-  LAYERS: {
-    signals: { Legend: (await import("../layers/detections/legend")).DetectionsLegend },
-    alerts: { Legend: () => null },
-  },
-  isLayerId: (id: string) => id === "signals" || id === "alerts",
-}));
+vi.mock("../layers/registry", async () => {
+  const { DetectionsLegend } = await import("../layers/detections/legend");
+  return {
+    LAYERS: {
+      signals: { Legend: (props: LegendProps) => <DetectionsLegend kind="signal" {...props} /> },
+      alerts: { Legend: () => null },
+    },
+    isLayerId: (id: string) => id === "signals" || id === "alerts",
+  };
+});
 
 const { Legend } = await import("./index");
 const { useActiveLayers } = await import("../hooks/use-active-layers");

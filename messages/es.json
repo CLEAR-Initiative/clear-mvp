@@ -4719,6 +4719,10 @@
         },
         "fewer": "Menos señales",
         "more": "Más señales"
+      },
+      "food-security": {
+        "title": "Inseguridad alimentaria (CIF fase 3+)",
+        "inSentence": "inseguridad alimentaria"
       }
     },
     "errors": {
@@ -4965,6 +4969,26 @@
       "clear": "Borrar búsqueda",
       "noResults": "No se encontraron lugares",
       "error": "Búsqueda no disponible"
+    },
+    "contextualLegend": {
+      "selectCountry": "Selecciona un país para ver esta capa",
+      "noDataFor": "No hay datos para {place}",
+      "loadFailed": "No se pudo cargar esta capa",
+      "retry": "Reintentar",
+      "byLevel": {
+        "1": "Por estado",
+        "2": "Por distrito"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (la mayoría de las zonas)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "Sin datos",
+      "source": "Fuente: {source}",
+      "sources": {
+        "ipc": "CIF vía HDX HAPI"
+      }
     }
   },
   "whatsNew": {
