@@ -131,6 +131,11 @@
   --choropleth-poverty-3: #9E9AC8;
   --choropleth-poverty-4: #6A51A3;
   --choropleth-poverty-5: #3F007D;
+  --choropleth-presence-1: #E0F3EF;
+  --choropleth-presence-2: #A8DDD2;
+  --choropleth-presence-3: #66BFB0;
+  --choropleth-presence-4: #2A9187;
+  --choropleth-presence-5: #0B5E5C;
   --choropleth-no-data: #D9D9D9;
   --choropleth-zero: #FFFFFF;
 }

@@ -63,3 +63,44 @@ describe("poverty reducer", () => {
     expect(reduce(blob([])).value).toBeNull();
   });
 });
+
+describe("presence reducer", () => {
+  const reduce = REDUCERS.presence;
+  const sector = (name: string, org_count: number) => ({ code: name.toLowerCase(), name, org_count });
+
+  it("takes total_org_count as the value, sectors with organisations by count, and as_of as the period", () => {
+    const result = reduce({
+      as_of: "2026-07-31",
+      total_org_count: 30,
+      sectors: [
+        sector("Shelter", 3),
+        sector("Health", 12),
+        sector("WASH", 8),
+        sector("Education", 0),
+        sector("Protection", 5),
+        sector("Food Security", 10),
+        sector("Nutrition", 4),
+        sector("Logistics", 1),
+      ],
+    });
+    expect(result).toEqual({
+      value: 30,
+      extras: {
+        sectors: [
+          { name: "Health", orgCount: 12 },
+          { name: "Food Security", orgCount: 10 },
+          { name: "WASH", orgCount: 8 },
+          { name: "Protection", orgCount: 5 },
+          { name: "Nutrition", orgCount: 4 },
+          { name: "Shelter", orgCount: 3 },
+          { name: "Logistics", orgCount: 1 },
+        ],
+      },
+      period: { kind: "range", start: "2026-07-31", end: "2026-07-31" },
+    });
+  });
+
+  it("keeps an explicit 0 as the value, so it draws as Zero and not No data", () => {
+    expect(reduce({ as_of: "2026-07-31", total_org_count: 0, sectors: [] }).value).toBe(0);
+  });
+});

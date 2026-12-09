@@ -4734,6 +4734,13 @@
         "value": "MPI {value}",
         "headcountRatio": "{share, number, ::percent} من الناس فقراء",
         "inSeverePoverty": "{share, number, ::percent} في فقر شديد"
+      },
+      "presence": {
+        "title": "الحضور العملياتي (3W)",
+        "inSentence": "الحضور العملياتي",
+        "description": "عدد المنظمات الإنسانية العاملة في كل منطقة، من بيانات 3W لمكتب أوتشا (من يفعل ماذا وأين).",
+        "value": "{count, plural, zero {لا منظمات} one {منظمة واحدة} two {منظمتان} few {# منظمات} many {# منظمة} other {# منظمة}}",
+        "sector": "{name}: {count, number}"
       }
     },
     "errors": {
@@ -4902,7 +4909,8 @@
         "expand": "إظهار الطبقات السياقية",
         "show": "إظهار {name}",
         "groups": {
-          "food-security-poverty": "الأمن الغذائي والفقر"
+          "food-security-poverty": "الأمن الغذائي والفقر",
+          "operational": "العمليات"
         }
       }
     },
@@ -5005,13 +5013,16 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "لا توجد بيانات",
       "source": "المصدر: {source}",
       "sources": {
         "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
-        "mpi": "MPI من OPHI عبر HDX HAPI"
+        "mpi": "MPI من OPHI عبر HDX HAPI",
+        "ocha3w": "3W من أوتشا"
       },
-      "survey": "مسح {years}"
+      "survey": "مسح {years}",
+      "asOf": "حتى {date}"
     },
     "contextualTooltip": {
       "period": "بيانات {period}"

@@ -2,7 +2,7 @@
 
 import { Button } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
-import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
 import type { LegendProps } from "../types";
 import { CLASS_TOKENS, CONTEXTUAL_STYLE, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
@@ -12,7 +12,11 @@ import classes from "./legend.module.css";
 export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
-  const formatPeriod = useFormatPeriod(layer);
+  const formatPeriodText = useFormatPeriod(layer);
+  const formatPeriod = (period: ContextualPeriod) =>
+    CONTEXTUAL_STYLE[layer].period === "asOf"
+      ? t("asOf", { date: formatPeriodText(period) })
+      : formatPeriodText(period);
   const { status, place, values, refetch } = useContextualData(layer);
   const { breaks, hasZero, sourceKey } = CONTEXTUAL_LAYERS[layer];
   const tokens = CLASS_TOKENS[layer];
@@ -33,13 +37,22 @@ export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLay
     );
   }
 
-  const labels = [
-    t("below", { value: number(breaks[0]) }),
-    t("range", { from: number(breaks[0]), to: number(breaks[1]) }),
-    t("range", { from: number(breaks[1]), to: number(breaks[2]) }),
-    t("range", { from: number(breaks[2]), to: number(breaks[3]) }),
-    t("atLeast", { value: number(breaks[3]) }),
-  ];
+  const labels =
+    CONTEXTUAL_STYLE[layer].labels === "count"
+      ? [
+          t("range", { from: number(hasZero ? 1 : 0), to: number(breaks[0] - 1) }),
+          t("range", { from: number(breaks[0]), to: number(breaks[1] - 1) }),
+          t("range", { from: number(breaks[1]), to: number(breaks[2] - 1) }),
+          t("range", { from: number(breaks[2]), to: number(breaks[3] - 1) }),
+          t("above", { value: number(breaks[3] - 1) }),
+        ]
+      : [
+          t("below", { value: number(breaks[0]) }),
+          t("range", { from: number(breaks[0]), to: number(breaks[1]) }),
+          t("range", { from: number(breaks[1]), to: number(breaks[2]) }),
+          t("range", { from: number(breaks[2]), to: number(breaks[3]) }),
+          t("atLeast", { value: number(breaks[3]) }),
+        ];
 
   return (
     <div className={classes.root}>

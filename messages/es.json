@@ -4734,6 +4734,13 @@
         "value": "IPM {value}",
         "headcountRatio": "{share, number, ::percent} de personas pobres",
         "inSeverePoverty": "{share, number, ::percent} en pobreza grave"
+      },
+      "presence": {
+        "title": "Presencia operativa (3W)",
+        "inSentence": "presencia operativa",
+        "description": "Número de organizaciones humanitarias que trabajan en cada zona, según el 3W de OCHA (quién hace qué y dónde).",
+        "value": "{count, plural, one {# organización} other {# organizaciones}}",
+        "sector": "{name}: {count, number}"
       }
     },
     "errors": {
@@ -4902,7 +4909,8 @@
         "expand": "Mostrar capas contextuales",
         "show": "Mostrar {name}",
         "groups": {
-          "food-security-poverty": "Seguridad alimentaria y pobreza"
+          "food-security-poverty": "Seguridad alimentaria y pobreza",
+          "operational": "Operativo"
         }
       }
     },
@@ -5005,13 +5013,16 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "Sin datos",
       "source": "Fuente: {source}",
       "sources": {
         "ipc": "CIF vía HDX HAPI",
-        "mpi": "IPM de OPHI vía HDX HAPI"
+        "mpi": "IPM de OPHI vía HDX HAPI",
+        "ocha3w": "3W de OCHA"
       },
-      "survey": "encuesta {years}"
+      "survey": "encuesta {years}",
+      "asOf": "al {date}"
     },
     "contextualTooltip": {
       "period": "Datos de {period}"

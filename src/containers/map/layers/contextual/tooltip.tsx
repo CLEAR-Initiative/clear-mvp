@@ -29,6 +29,10 @@ const EXTRA_LINES: Record<ContextualLayerId, (extras: ContextualUnit["extras"], 
       ? [t("layers.poverty.inSeverePoverty", { share: extras.inSeverePoverty / 100 })]
       : []),
   ],
+  presence: (extras, t) =>
+    Array.isArray(extras.sectors)
+      ? extras.sectors.map((sector) => t("layers.presence.sector", { name: sector.name, count: sector.orgCount }))
+      : [],
 };
 
 type ContextualTooltipProps = {
@@ -75,12 +79,12 @@ export function ContextualTooltip({ layer, inspected, unit, summaryPeriod }: Con
           <Text size="xs" c="var(--color-text-primary)">
             {value == null
               ? t("contextualLegend.noData")
-              : t(`layers.${layer}.value`, { value: format.number(value, CONTEXTUAL_STYLE[layer].format) })}
+              : t(`layers.${layer}.value`, { value: format.number(value, CONTEXTUAL_STYLE[layer].format), count: value })}
           </Text>
           {unit &&
             value != null &&
-            EXTRA_LINES[layer](unit.extras, t).map((line) => (
-              <Text key={line} size="xs" c="var(--color-text-secondary)">
+            EXTRA_LINES[layer](unit.extras, t).map((line, i) => (
+              <Text key={`${i}-${line}`} size="xs" c="var(--color-text-secondary)">
                 {line}
               </Text>
             ))}

@@ -11,6 +11,9 @@ export function useFormatPeriod(layer: ContextualLayerId) {
   return (period: ContextualPeriod) => {
     const start = utcDay(period.start);
     const end = utcDay(period.end);
+    if (style === "asOf") {
+      return format.dateTime(end, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    }
     if (style === "survey") {
       return t("survey", { years: format.dateTimeRange(start, end, { year: "numeric", timeZone: "UTC" }) });
     }

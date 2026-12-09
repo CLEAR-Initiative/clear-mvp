@@ -35,6 +35,13 @@ export const CONTEXTUAL_LAYERS = {
     hasZero: false,
     sourceKey: "mpi",
   },
+  presence: {
+    type: "ocha_3w",
+    group: "operational",
+    breaks: [6, 11, 21, 41],
+    hasZero: true,
+    sourceKey: "ocha3w",
+  },
 } as const satisfies Record<string, ContextualLayerDefinition>;
 
 export type ContextualLayerId = keyof typeof CONTEXTUAL_LAYERS;

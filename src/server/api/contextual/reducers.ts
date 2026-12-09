@@ -1,6 +1,11 @@
 import type { ContextualLayerId, ContextualPeriod } from "~/lib/contextual-layers";
 
-export type ContextualExtras = Record<string, number | string | null>;
+export interface ContextualSector {
+  name: string;
+  orgCount: number;
+}
+
+export type ContextualExtras = Record<string, number | string | null | ContextualSector[]>;
 
 export interface ReducedValue {
   value: number | null;
@@ -55,7 +60,23 @@ function reducePoverty(data: unknown): ReducedValue {
   };
 }
 
+function reducePresence(data: unknown): ReducedValue {
+  const blob = asRecord(data);
+  if (!blob) return NO_VALUE;
+  const sectors = (Array.isArray(blob.sectors) ? blob.sectors.map(asRecord) : [])
+    .map((s) => ({ name: typeof s?.name === "string" ? s.name : null, orgCount: asNumber(s?.org_count) }))
+    .filter((s): s is ContextualSector => s.name != null && s.orgCount != null && s.orgCount > 0)
+    .sort((a, b) => b.orgCount - a.orgCount);
+  const asOf = typeof blob.as_of === "string" ? blob.as_of.slice(0, 10) : null;
+  return {
+    value: asNumber(blob.total_org_count),
+    extras: { sectors },
+    period: asOf ? { kind: "range", start: asOf, end: asOf } : null,
+  };
+}
+
 export const REDUCERS: Record<ContextualLayerId, Reducer> = {
   "food-security": reduceFoodSecurity,
   poverty: reducePoverty,
+  presence: reducePresence,
 };
