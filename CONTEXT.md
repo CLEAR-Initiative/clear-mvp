@@ -719,9 +719,11 @@ _Avoid_: calling the working-country choice "focus country" (that name is for th
 ### Map operational layers
 
 **Operational**:
-The Layers panel section for field-presence and movement-constraint overlays (not basemap
-cartography, not Detection data views). Contains **Access** (movement constraints) and
-**NRC locations** (presence) as siblings.
+In map v2, a group inside **Contextual layers** for field-presence and movement-constraint
+layers: **Access** (movement constraints), **NRC locations** and **Operational presence**
+(organisations per district, OCHA 3W). On the old `/map` it was a section of the Layers panel
+(not basemap cartography, not Detection data views) with **Access** and **NRC locations** as
+siblings.
 _Avoid_: treating **Operational** as synonymous with **Access**; putting **Roads** or
 **Satellite** here.
 
@@ -796,6 +798,24 @@ done; putting the spike script in clear-api before **LogIE ingest**; folding ing
 shipping only blocked GeoJSON with no domain/counts report; burying the ingest gap only
 inside `docs/logie-spike-sudan.md` without `docs/clear-api-logie-ingest.md`; committing
 full SDN GeoJSON dumps into the app tree by default.
+
+### Map contextual layers
+
+**Contextual layer**:
+A map v2 layer of background data about a place from an outside source (IPC, MPI, DTM, 3W;
+later OSM facilities, hazards, population), as opposed to Detection data. Listed in the
+**Contextual layers** section of the Map panel and drawn under the detection layer.
+_Avoid_: "data layer", "overlay", "choropleth" as the product name.
+
+**Area figure**:
+A **Contextual layer** that colours each admin unit by one value for one period. At most one
+**Area figure** is on at a time. Point and line **Contextual layers** are not limited this way.
+_Avoid_: calling the value an "indicator" or a "score".
+
+**No data**:
+An admin unit with no current value for the active **Area figure**. It is never shown as zero.
+**Zero** is a reported value of 0.
+_Avoid_: grey for zero, white for no data.
 
 ### Situation Analysis
 

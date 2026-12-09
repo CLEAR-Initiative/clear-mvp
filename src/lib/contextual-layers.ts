@@ -1,0 +1,50 @@
+export type ContextualGroup = "food-security-poverty" | "displacement" | "operational";
+
+export type ContextualBreaks = readonly [number, number, number, number];
+
+export type ContextualClass = 0 | 1 | 2 | 3 | 4 | "zero" | "no-data";
+
+export type ContextualLevel = 1 | 2;
+
+export interface ContextualPeriod {
+  kind: "range";
+  start: string;
+  end: string;
+}
+
+export interface ContextualLayerDefinition {
+  type: string;
+  group: ContextualGroup;
+  breaks: ContextualBreaks;
+  hasZero: boolean;
+  sourceKey: string;
+}
+
+export const CONTEXTUAL_LAYERS = {
+  "food-security": {
+    type: "hapi_food_security",
+    group: "food-security-poverty",
+    breaks: [0.1, 0.2, 0.3, 0.5],
+    hasZero: false,
+    sourceKey: "ipc",
+  },
+} as const satisfies Record<string, ContextualLayerDefinition>;
+
+export type ContextualLayerId = keyof typeof CONTEXTUAL_LAYERS;
+
+export const CONTEXTUAL_LAYER_IDS = Object.keys(CONTEXTUAL_LAYERS) as [ContextualLayerId, ...ContextualLayerId[]];
+
+export function isContextualLayerId(id: string): id is ContextualLayerId {
+  return Object.hasOwn(CONTEXTUAL_LAYERS, id);
+}
+
+export function classify(
+  value: number | null | undefined,
+  layer: Pick<ContextualLayerDefinition, "breaks" | "hasZero">,
+): ContextualClass {
+  if (value == null || !Number.isFinite(value)) return "no-data";
+  if (value === 0 && layer.hasZero) return "zero";
+  let cls = 0;
+  for (const edge of layer.breaks) if (value >= edge) cls++;
+  return cls as 0 | 1 | 2 | 3 | 4;
+}

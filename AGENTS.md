@@ -96,6 +96,7 @@ for the area you are changing:
 | Basemap, terrain, markers, marker panels | Map foundation, Map marker panels |
 | Country scope and framing on the map | Country framing |
 | Roads, access constraints, LogIE layers | Map operational layers |
+| Contextual layers panel, `contextual.values` | Map contextual layers |
 | Foresight | Foresight |
 | Situation analysis pages and windows | Situation Analysis |
 | Colours and theme tokens | Theming language |
