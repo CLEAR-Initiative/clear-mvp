@@ -79,7 +79,7 @@ describe("WorldCountryPanel analysis", () => {
     teamCountries = [{ id: "loc-sd", name: "Sudan" }];
     renderPanel("SD");
     expect(screen.getByText("Fighting displaced 40,000 in El Fasher.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/insights?country=loc-sd");
+    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/analysis?country=loc-sd");
   });
 
   it("shows nothing about the analysis outside the team's scope", () => {
@@ -93,19 +93,19 @@ describe("WorldCountryPanel analysis", () => {
   it("matches the API's long country names", () => {
     teamCountries = [{ id: "loc-ve", name: "Venezuela (Bolivarian Republic of)" }];
     renderPanel("VE");
-    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/insights?country=loc-ve");
+    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/analysis?country=loc-ve");
   });
 
   it("matches the API's full DRC name, which the ISO lookup does not know", () => {
     teamCountries = [{ id: "loc-cd", name: "Democratic Republic of the Congo" }];
     renderPanel("CD");
-    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/insights?country=loc-cd");
+    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/analysis?country=loc-cd");
   });
 
-  it("lets an unscoped team open any country, like Insights", () => {
+  it("lets an unscoped team open any country, like Analysis", () => {
     allCountries = [{ id: "loc-md", name: "Moldova" }];
     renderPanel("MD");
-    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/insights?country=loc-md");
+    expect(screen.getByRole("link", { name: /Open analysis/ }).getAttribute("href")).toBe("/analysis?country=loc-md");
   });
 });
 

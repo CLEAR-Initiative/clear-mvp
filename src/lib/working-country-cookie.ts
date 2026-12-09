@@ -1,7 +1,7 @@
 /**
  * Working country cookie — one L0 location per team, or unset.
  *
- * Client-readable (not httpOnly) so Map / Detection / Overview / Insights
+ * Client-readable (not httpOnly) so Map / Detection / Overview / Analysis
  * can frame the last country before team bindings finish loading.
  * A missing entry on a multi-country team means all assigned countries
  * (world camera), not the alphabetically first binding.

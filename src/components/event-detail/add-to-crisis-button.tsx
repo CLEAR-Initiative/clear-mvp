@@ -138,7 +138,7 @@ export function AddToCrisisButton({
         eventIds={[eventId]}
         suggestedTitle={eventTitle ?? ""}
         defaultSeverity={defaultSeverity}
-        from="insights"
+        from="analysis"
       />
     </>
   );

@@ -19,7 +19,7 @@ MODE="${1:-}"
 print_manual() {
   cat <<'EOF'
 ══════════════════════════════════════════════════════════════════
- MANUAL SMOKE — recent merges (map / scope / insights / ground)
+ MANUAL SMOKE — recent merges (map / scope / analysis / ground)
 ══════════════════════════════════════════════════════════════════
 
 Prep
@@ -40,12 +40,12 @@ Prep
   [ ] Create/update a signal → pin appears/moves without full page reload (realtime)
 
 3. Team country scope
-  [ ] Dashboard / Detection / Insights frame on the team country (not hard-coded Sudan)
+  [ ] Dashboard / Detection / Analysis frame on the team country (not hard-coded Sudan)
   [ ] Onboarding phone country defaults to team scope
   [ ] INFORM / Venezuela resolve without falling back to Sudan center
 
-4. Insights — Situation analysis
-  [ ] /insights → Situation tab loads Overview / Sectors / Sources
+4. Analysis — Situation analysis
+  [ ] /analysis → Situation tab loads Overview / Sectors / Sources
   [ ] Country switcher respects team scope (or all countries if global)
   [ ] KPIs ≤ 4, INFORM severity tooltip, numbered Sources list
   [ ] What-changed strip + 1-week comparison when pipeline has data

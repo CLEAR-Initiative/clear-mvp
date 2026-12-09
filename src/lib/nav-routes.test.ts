@@ -17,10 +17,15 @@ describe("navItemForRoute", () => {
     }
   });
 
-  it("opens Insights at /insights", () => {
-    expect(NAV_ROUTES.insights).toBe("/insights");
-    expect(enMessages.nav.items.insights).toBe("Insights");
-    expect(navItemForRoute("/insights")).toBe("insights");
-    expect(navItemForRoute("/analysis")).toBeUndefined();
+  it("opens Analysis at /analysis", () => {
+    expect(NAV_ROUTES.analysis).toBe("/analysis");
+    expect(enMessages.nav.items.analysis).toBe("Analysis");
+    expect(navItemForRoute("/analysis")).toBe("analysis");
+    expect(navItemForRoute("/insights")).toBeUndefined();
+  });
+
+  it("does not list Metrics, an admin page, as a section", () => {
+    expect(Object.values(NAV_ROUTES)).not.toContain("/metrics");
+    expect(navItemForRoute("/admin/metrics")).toBeUndefined();
   });
 });

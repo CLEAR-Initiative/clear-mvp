@@ -11,10 +11,10 @@ import { toBriefView } from "~/lib/brief/view";
 import { useBriefTextLabels, useBriefViewLabels } from "../_hooks/use-brief-view-labels";
 import type { BriefDocumentLabels } from "./brief-document";
 
-/** Scripts the PDF's built-in font and layout engine can't set (no shaping / bidi), as for the Insights report. */
+/** Scripts the PDF's built-in font and layout engine can't set (no shaping / bidi), as for the Analysis report. */
 const UNSUPPORTED_LOCALES = new Set(["ar"]);
 
-/** "Download PDF": the Brief on screen, built in the browser like the Insights report. */
+/** "Download PDF": the Brief on screen, built in the browser like the Analysis report. */
 export function BriefPdfButton({ beforeBuild }: { beforeBuild: () => Promise<Brief | null> }) {
   const t = useTranslations("brief");
   const format = useFormatter();

@@ -8,7 +8,7 @@ import { IconAlertTriangle, IconDownload } from "@tabler/icons-react";
 import { PageHeader, StatsGrid } from "~/components/ui";
 import { api } from "~/trpc/react";
 
-/** An Alert in theme tokens, as on /metrics. */
+/** An Alert in theme tokens, as on /admin/metrics. */
 function noticeStyles(tone: "critical" | "warning" | "info") {
   return {
     root: {

@@ -26,14 +26,14 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-/** The Insights page URL. Empty is the list. `replace` applies it, as the router would. */
+/** The Analysis page URL. Empty is the list. `replace` applies it, as the router would. */
 let search = "";
 const replace = vi.fn((href: string) => {
   const q = href.indexOf("?");
   search = q === -1 ? "" : href.slice(q + 1);
 });
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/insights",
+  usePathname: () => "/analysis",
   useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -317,7 +317,7 @@ afterEach(() => {
   reportToBlob.mockImplementation(async () => new Blob(["%PDF-"]));
 });
 
-describe("Insights > Analysis tab", () => {
+describe("Analysis page", () => {
   it("scopes to the team's working country and renders every overview section", () => {
     renderPage();
     expect(currentQuery).toHaveBeenCalledWith(
@@ -509,8 +509,8 @@ describe("Insights > Analysis tab", () => {
     );
     expect(screen.getByRole("heading", { name: "Sheikan, North Kordofan, Sudan" })).toBeInTheDocument();
     expect(screen.queryByText("analysis.home.title")).not.toBeInTheDocument();
-    expect(replace).toHaveBeenCalledWith("/insights?insights=auto-1", { scroll: false });
-    expect(search).toBe("insights=auto-1");
+    expect(replace).toHaveBeenCalledWith("/analysis?analysis=auto-1", { scroll: false });
+    expect(search).toBe("analysis=auto-1");
 
     cleanup();
     renderHome();
@@ -518,10 +518,10 @@ describe("Insights > Analysis tab", () => {
 
     cleanup();
     replace.mockClear();
-    search = "analysis=auto-1";
+    search = "insights=auto-1"; // the name the id had while the page was Insights
     renderHome();
     expect(screen.getByRole("heading", { name: "Sheikan, North Kordofan, Sudan" })).toBeInTheDocument();
-    expect(replace).toHaveBeenCalledWith("/insights?insights=auto-1", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/analysis?analysis=auto-1", { scroll: false });
   });
 
   it("records the automation id when a created analysis is opened, and back returns to the list", () => {
@@ -536,10 +536,10 @@ describe("Insights > Analysis tab", () => {
     };
     renderHome();
     fireEvent.click(within(screen.getByTestId("analysis-scope-auto-1")).getAllByRole("button")[0]!);
-    expect(replace).toHaveBeenCalledWith("/insights?insights=auto-1", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/analysis?analysis=auto-1", { scroll: false });
     expect(screen.getByRole("heading", { name: "Sheikan, North Kordofan, Sudan" })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("analysis-back"));
-    expect(replace).toHaveBeenLastCalledWith("/insights", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/analysis", { scroll: false });
     expect(screen.getByText("analysis.home.title")).toBeInTheDocument();
   });
 
@@ -563,10 +563,10 @@ describe("Insights > Analysis tab", () => {
   it("records the country location id when the country analysis is opened, and back returns to the list", () => {
     renderHome();
     fireEvent.click(within(screen.getByTestId("analysis-scope-country")).getAllByRole("button")[0]!);
-    expect(replace).toHaveBeenCalledWith("/insights?country=sdn", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/analysis?country=sdn", { scroll: false });
     expect(screen.getByRole("heading", { name: "Sudan" })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("analysis-back"));
-    expect(replace).toHaveBeenLastCalledWith("/insights", { scroll: false });
+    expect(replace).toHaveBeenLastCalledWith("/analysis", { scroll: false });
     expect(screen.getByText("analysis.home.title")).toBeInTheDocument();
   });
 
@@ -609,7 +609,7 @@ describe("Insights > Analysis tab", () => {
     expect(screen.getByText("analysis.home.title")).toBeInTheDocument();
     expect(screen.queryByText("analysis.error")).not.toBeInTheDocument();
     expect(frameQuery).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ enabled: true }));
-    expect(replace).toHaveBeenCalledWith("/insights?insights=missing", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/analysis?analysis=missing", { scroll: false });
   });
 
   it("shows the list for a country id this team cannot open", () => {
@@ -631,7 +631,7 @@ describe("Insights > Analysis tab", () => {
     const view = renderHome();
 
     fireEvent.click(within(screen.getByTestId("analysis-scope-auto-1")).getAllByRole("button")[0]!);
-    expect(search).toBe("insights=auto-1");
+    expect(search).toBe("analysis=auto-1");
     expect(screen.getByRole("heading", { name: "Sheikan, North Kordofan, Sudan" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("analysis-back"));

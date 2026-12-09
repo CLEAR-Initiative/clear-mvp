@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NextIntlClientProvider } from "next-intl";
-import enMessages from "../../../../../messages/en.json";
+import enMessages from "../../../../../../messages/en.json";
 import { withShares, type GqlDetectionMetrics } from "~/lib/detection-metrics";
 import { StatTiles } from "./stat-tiles";
 import { bucketLabelKey, TtdHistogram } from "./ttd-histogram";

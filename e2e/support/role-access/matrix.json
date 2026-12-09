@@ -112,7 +112,7 @@
       "id": "nav-content",
       "area": "access",
       "action": "Load content pages",
-      "route": "/overview|/detection|/map|/insights",
+      "route": "/overview|/detection|/map|/analysis",
       "selectors": [],
       "flags": [],
       "source": "roles.ts:78",
@@ -625,7 +625,7 @@
       "id": "an-new",
       "area": "analysis",
       "action": "Create analysis automation",
-      "route": "/insights",
+      "route": "/analysis",
       "selectors": [
         "analysis-new"
       ],
@@ -646,7 +646,7 @@
       "id": "an-manage",
       "area": "analysis",
       "action": "Refresh/cadence/remove analysis",
-      "route": "/insights",
+      "route": "/analysis",
       "selectors": [
         "refresh",
         "cadence",

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegments, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Box, Text, Badge, UnstyledButton, Tooltip, Menu, Drawer } from "@mantine/core";
+import { Box, Text, Badge, Indicator, UnstyledButton, Tooltip, Menu, Drawer } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { FeedbackModal } from "~/components/feedback-modal";
 import {
@@ -12,7 +12,6 @@ import {
   IconTarget,
   IconInbox,
   IconChartPie,
-  IconChartBar,
   IconUser,
   IconCurrencyDollar,
   IconBook,
@@ -39,7 +38,7 @@ import { colors, fontSizesPx, spacingPx } from "~/lib/tokens";
 import { api } from "~/trpc/react";
 import { useFeatureFlags } from "~/components/feature-flags-provider";
 import { isEmergencyResponseManager, isPlatformAdmin } from "~/lib/roles";
-import { inboxAccess, type InboxAccess } from "~/lib/inbox-access";
+import { inboxAccess } from "~/lib/inbox-access";
 import { isMapNavOverlay, useOptimisticNavSegment } from "~/hooks/use-optimistic-nav-segment";
 import { useSlidingNavIndicator } from "~/hooks/use-sliding-nav-indicator";
 import { SlidingNavIndicator } from "~/components/ui/sliding-nav-indicator";
@@ -57,16 +56,9 @@ interface NavVisibility {
   isAdmin: boolean;
   role: string | null | undefined;
   flags: Record<string, boolean>;
-  /** Computed once per render: the Inbox entry and its badge share it. */
-  inbox: InboxAccess;
 }
 
 type NavLabelKey = NavItemKey;
-
-function navBadge(badges: Partial<Record<NavItemKey, string>>, key: NavLabelKey): string | undefined {
-  if (!(key in badges)) return undefined;
-  return badges[key as NavItemKey];
-}
 
 interface NavItem {
   labelKey: NavLabelKey;
@@ -79,14 +71,10 @@ interface NavItem {
   adminOnly?: boolean;
   /** Shown but greyed out with "Coming Soon" for non-admin users */
   comingSoonForNonAdmin?: boolean;
-  /** An item whose gate is more than one flag and one role: this decides
-   * instead of `featureKey` / `adminOnly`. */
-  visibleWhen?: (ctx: NavVisibility) => boolean;
 }
 
 /** Whether `item` shows for this reader. */
 function isItemVisible(item: NavItem, ctx: NavVisibility): boolean {
-  if (item.visibleWhen) return item.visibleWhen(ctx);
   if (item.adminOnly && !ctx.isAdmin) return false;
   return item.featureKey ? (ctx.flags[item.featureKey] ?? true) : true;
 }
@@ -110,19 +98,9 @@ const navSections: NavSection[] = [
     items: [
       { labelKey: "overview", href: NAV_ROUTES.overview, icon: IconLayoutDashboard, featureKey: "overview" },
       { labelKey: "detection", href: NAV_ROUTES.detection, icon: IconTarget, featureKey: "detection" },
-      {
-        labelKey: "inbox",
-        href: NAV_ROUTES.inbox,
-        icon: IconInbox,
-        // The same rule as the page gate: community signals for admins,
-        // team admins and ERMs, proposed signals for deciders, each behind
-        // its flag.
-        visibleWhen: ({ inbox }) => inbox.any,
-      },
       { labelKey: "map", href: NAV_ROUTES.map, icon: IconMapPin, featureKey: "crisis_map" },
       { labelKey: "crises", href: NAV_ROUTES.crises, icon: IconStack2, featureKey: "crisis" },
-      { labelKey: "insights", href: NAV_ROUTES.insights, icon: IconChartPie },
-      { labelKey: "metrics", href: NAV_ROUTES.metrics, icon: IconChartBar, adminOnly: true },
+      { labelKey: "analysis", href: NAV_ROUTES.analysis, icon: IconChartPie },
       { labelKey: "operations", href: NAV_ROUTES.operations, icon: IconUser, featureKey: "operations", adminOnly: true },
       { labelKey: "cash", href: NAV_ROUTES.cash, icon: IconCurrencyDollar, featureKey: "cash_assistance", adminOnly: true },
     ],
@@ -187,6 +165,9 @@ export function NavSidebar({
   const teamMemberships = authData?.user?.teamMemberships;
   const isErm = isEmergencyResponseManager(teamMemberships);
   const { flags } = useFeatureFlags();
+  // The Inbox opens from the account menu. The same rule as the page gate:
+  // community signals for admins, team admins and ERMs, proposed signals for
+  // deciders, each behind its flag.
   const reviewAccess = inboxAccess({
     role,
     teamMemberships,
@@ -194,7 +175,7 @@ export function NavSidebar({
     hotlineInbox: flags.hotline_inbox ?? true,
     impactPriorReview: flags.impact_prior_review ?? true,
   });
-  const visibility: NavVisibility = { isAdmin, role, flags, inbox: reviewAccess };
+  const visibility: NavVisibility = { isAdmin, role, flags };
 
   // The Inbox badge: proposed signals this decider has not opened yet.
   // Until the Inbox has measured that, it is the server queue (ids only;
@@ -226,7 +207,9 @@ export function NavSidebar({
     locationsCapped: reviewAccess.locations && !!locationCount.data?.capped,
     places: reviewAccess.places ? placeCount.data?.count : undefined,
   });
-  const badges: Partial<Record<NavItemKey, string>> = { inbox: inboxBadge };
+  // The count shows on the menu's Inbox entry and on the account card, so it
+  // is in view while the menu is closed.
+  const showInboxBadge = reviewAccess.any && !!inboxBadge;
 
   // Publish overlay width before paint. Keep motion flag out of this cleanup —
   // clearing it on every collapse/expand disabled chrome `left` transitions.
@@ -412,11 +395,6 @@ export function NavSidebar({
                       <Text fw={isActive ? 600 : 500} style={{ fontSize: fontSizesPx.lg, flex: 1 }}>{t(`items.${item.labelKey}`)}</Text>
                       {isDisabled && <Badge size="xs" variant="light" color="gray" style={{ fontSize: fontSizesPx["2xs"] }}>{tBadges("soon")}</Badge>}
                       {!isDisabled && item.demo && <Badge size="xs" variant="light" color="accent" style={{ fontSize: fontSizesPx["2xs"] }}>{tBadges("demo")}</Badge>}
-                      {!isDisabled && navBadge(badges, item.labelKey) && (
-                        <Badge size="xs" variant="filled" color="accent" circle data-testid={`nav-badge-${item.labelKey}`} style={{ fontSize: fontSizesPx["2xs"] }}>
-                          {navBadge(badges, item.labelKey)}
-                        </Badge>
-                      )}
                     </Box>
                   );
                   return isDisabled ? (
@@ -496,6 +474,37 @@ export function NavSidebar({
             <IconSpeakerphone size={18} style={{ opacity: 0.7, flexShrink: 0 }} />
             <Text fw={500} style={{ fontSize: fontSizesPx.lg }}>{t("feedback")}</Text>
           </UnstyledButton>
+
+          {reviewAccess.any && (
+            <UnstyledButton
+              component={Link}
+              href={NAV_ROUTES.inbox}
+              onClick={closeMobile}
+              data-testid="nav-inbox"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: spacingPx[3],
+                padding: spacingPx[3],
+                width: "100%",
+                borderRadius: 6,
+                color: colors.textSecondary,
+                marginBottom: spacingPx[1],
+                background: "transparent",
+                minHeight: 44,
+                textDecoration: "none",
+              }}
+              className="hover:bg-[var(--color-bg-muted)] transition-colors"
+            >
+              <IconInbox size={18} style={{ opacity: 0.7, flexShrink: 0 }} />
+              <Text fw={500} style={{ fontSize: fontSizesPx.lg, flex: 1 }}>{t("items.inbox")}</Text>
+              {showInboxBadge && (
+                <Badge size="xs" variant="filled" color="accent" circle data-testid="nav-badge-inbox" style={{ fontSize: fontSizesPx["2xs"] }}>
+                  {inboxBadge}
+                </Badge>
+              )}
+            </UnstyledButton>
+          )}
 
           {isAdmin && (
             <UnstyledButton
@@ -815,19 +824,6 @@ export function NavSidebar({
                         </Badge>
                       )}
 
-                      {!isDisabled && navBadge(badges, item.labelKey) && (
-                        <Badge
-                          size="xs"
-                          variant="filled"
-                          color="accent"
-                          circle
-                          data-testid={`nav-badge-${item.labelKey}`}
-                          style={{ fontSize: fontSizesPx["2xs"], fontWeight: 600, flexShrink: 0, ...labelStyle }}
-                        >
-                          {navBadge(badges, item.labelKey)}
-                        </Badge>
-                      )}
-
                     </Box>
                   );
 
@@ -930,6 +926,7 @@ export function NavSidebar({
               <Box>
                 {authData?.user && (
                   <UnstyledButton
+                    data-testid="account-menu"
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -945,24 +942,33 @@ export function NavSidebar({
                     }}
                     className="hover:bg-[var(--color-bg-hover)] transition-colors"
                   >
-                    {/* Avatar */}
-                    <Box
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 9999,
-                        border: "1px solid var(--color-accent)",
-                        background: "var(--color-accent-light)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
+                    {/* Avatar, with the Inbox count while the menu is closed */}
+                    <Indicator
+                      label={inboxBadge}
+                      disabled={!showInboxBadge}
+                      size={16}
+                      color="accent"
+                      offset={3}
+                      data-testid="account-inbox-count"
+                      style={{ flexShrink: 0 }}
                     >
-                      <Text fw={600} size="sm" c="var(--color-accent)">
-                        {authData.user.email?.[0]?.toUpperCase() ?? "U"}
-                      </Text>
-                    </Box>
+                      <Box
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 9999,
+                          border: "1px solid var(--color-accent)",
+                          background: "var(--color-accent-light)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Text fw={600} size="sm" c="var(--color-accent)">
+                          {authData.user.email?.[0]?.toUpperCase() ?? "U"}
+                        </Text>
+                      </Box>
+                    </Indicator>
 
                     {/* User info - only show when not collapsed */}
                     {!collapsed && (
@@ -1000,6 +1006,25 @@ export function NavSidebar({
             </Menu.Target>
 
             <Menu.Dropdown>
+              {/* Inbox menu item: for the readers the Inbox page admits */}
+              {reviewAccess.any && (
+                <Menu.Item
+                  component={Link}
+                  href={NAV_ROUTES.inbox}
+                  data-testid="nav-inbox"
+                  leftSection={<IconInbox size={16} />}
+                  rightSection={
+                    showInboxBadge ? (
+                      <Badge size="xs" variant="filled" color="accent" circle data-testid="nav-badge-inbox" style={{ fontSize: fontSizesPx["2xs"] }}>
+                        {inboxBadge}
+                      </Badge>
+                    ) : undefined
+                  }
+                >
+                  {t("items.inbox")}
+                </Menu.Item>
+              )}
+
               {/* Admin menu item */}
               {isAdmin && (
                 <Menu.Item

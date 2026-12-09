@@ -54,11 +54,11 @@ decisions are recorded in [`docs/adr/`](./docs/adr/).
 | Overview | `/dashboard` | Headline numbers and recent activity for the user's countries. |
 | Detection | `/detection` | Live feed of Alerts, Events and Signals, with filters and history. |
 | Map | `/map` | Everything on a Mapbox map, with layers (e.g. access constraints, seismic activity). |
-| Inbox | `/inbox` | Items waiting on a person's decision — hotline threads, proposed signals. |
-| Insights | `/insights`, `/crisis/[id]` | Build and read situation analyses; open a crisis to see its Events, summary and scenarios; export to PDF. `/analysis` still opens `/insights`. |
+| Inbox | `/inbox` | Items waiting on a person's decision — hotline threads, proposed signals. Opens from the account menu, for the people who may decide. |
+| Analysis | `/analysis`, `/crisis/[id]` | Build and read situation analyses; open a crisis to see its Events, summary and scenarios; export to PDF. `/insights` still opens `/analysis`. |
 | Agent | `/agent` (and a drawer on every page) | Chat with the CLEAR Agent, which answers from CLEAR's data and NRC's knowledge base. |
 | Observe | `/observe` | Field officers report something they have seen as a new Signal. |
-| Admin | `/admin`, `/metrics`, `/brief` | Users, teams, invitations, data sources, platform metrics, hand-picked Briefs (hidden, admin-only). |
+| Admin | `/admin`, `/admin/metrics`, `/brief` | Users, teams, invitations, data sources, platform metrics (`/metrics` still opens `/admin/metrics`), hand-picked Briefs (hidden, admin-only). |
 
 The UI is available in English, French, Spanish and Arabic ([`messages/`](./messages/)), and is
 an installable PWA with an offline fallback page.

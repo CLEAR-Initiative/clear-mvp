@@ -320,7 +320,8 @@
     "header": {
       "title": "Admin",
       "subtitle": "Configuración de la plataforma, gestión de usuarios y organizaciones",
-      "activityLink": "Actividad de uso"
+      "activityLink": "Actividad de uso",
+      "metricsLink": "Métricas"
     },
     "tabs": {
       "users": "Usuarios",
@@ -2239,9 +2240,7 @@
       "detection": "Detección",
       "inbox": "Bandeja",
       "map": "Mapa",
-      "insights": "Hallazgos",
       "analysis": "Análisis",
-      "metrics": "Métricas",
       "operations": "Operaciones",
       "cash": "Asistencia en efectivo",
       "knowledge": "Centro de conocimiento",
@@ -3955,7 +3954,8 @@
   "metrics": {
     "page": {
       "title": "Métricas",
-      "breadcrumb": "Métricas"
+      "breadcrumb": "Métricas",
+      "breadcrumbAdmin": "Administración"
     },
     "loading": "Cargando métricas…",
     "error": {

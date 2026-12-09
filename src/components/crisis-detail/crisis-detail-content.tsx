@@ -78,6 +78,7 @@ import { NeedsAssessmentPanel } from "~/components/crisis-detail/needs-assessmen
 import { AddEventsToCrisisButton } from "~/components/crisis-detail/add-events-to-crisis-modal";
 import { KpiStack } from "~/components/ui/kpi-stack";
 import { useAgentCurrentView } from "~/lib/agent-current-view";
+import { NAV_ROUTES } from "~/lib/nav-routes";
 
 /** Humanitarian need row - parsed from a crisis's free-form `needs` JSON. */
 interface ClusterNeed {
@@ -225,7 +226,7 @@ export function CrisisDetailContent({
   loading,
   mode,
   relatedCrises = [],
-  referrer = "insights",
+  referrer = "analysis",
 }: CrisisDetailContentProps) {
   // Tell the CLEAR Agent which crisis is on screen (identifiers only).
   const agentViewId = crisis?.id;
@@ -303,7 +304,7 @@ export function CrisisDetailContent({
   const deleteCrisis = api.crises.deleteCrisis.useMutation({
     onSuccess: () => {
       void utils.crises.list.invalidate();
-      router.push("/insights");
+      router.push(NAV_ROUTES.analysis);
     },
   });
 
@@ -1956,7 +1957,7 @@ function EventsTimeline({ events, isAdmin, crisisId, totalEventCount }: { events
       void utils.crises.list.invalidate();
       if (totalEventCount <= 1) {
         // Last event removed - crisis was deleted by the backend
-        router.push("/insights");
+        router.push(NAV_ROUTES.analysis);
       } else {
         void utils.crises.get.invalidate({ id: crisisId });
       }

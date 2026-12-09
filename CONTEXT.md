@@ -37,11 +37,11 @@ turns until it resets.
 _Avoid_: "quota", "credits", "rate limit" (a rate limit is about bursts, the budget is about spend).
 
 **Agent metrics**:
-The **CLEAR Agent** section of the admin `/metrics` page: spend, cost per **Turn**, latency,
+The **CLEAR Agent** section of the admin `/admin/metrics` page: spend, cost per **Turn**, latency,
 tokens, tool calls, and what people ask, by ISO week, with a marker where the answering model
 changed. clear-api defines and computes it (`agentMetrics`, clear-api ADR-0013); this app only
 charts it. Question text is shown only on an explicit click, and clear-api logs that read.
-_Avoid_: "usage dashboard", "cost page" (it is one section of `/metrics`).
+_Avoid_: "usage dashboard", "cost page" (it is one section of `/admin/metrics`).
 
 **Turn**:
 One answer the **CLEAR Agent** gave, with the model, tokens, cost and latency recorded for it.
@@ -91,9 +91,9 @@ An **Event** (or set of Events) raised into the attention lifecycle
 (`draft` | `published` | `archived`) — what analysts act on first.
 _Avoid_: using Alert for any raw Signal; "notification" (product push/tagging is separate).
 
-**Time to detection** (TTD): defined by clear-api (its `CONTEXT.md` "Time to detection" entry and ADR-0011), shown read-only on the admin `/metrics` page, never recomputed here.
+**Time to detection** (TTD): defined by clear-api (its `CONTEXT.md` "Time to detection" entry and ADR-0011), shown read-only on the admin `/admin/metrics` page, never recomputed here.
 
-**Progress over time**: the first section of the admin `/metrics` page. One metric at a time from clear-api's metric registry (its ADR-0015: `metricDefinitions` lists the keys with name, Notion dimension, unit, method text and time basis; `metricSeries` reads any of them as numerator over denominator per bucket by day, ISO week or calendar month, optionally grouped by source) through `metrics.definitions` and `metrics.series`. A key this app has a translation for shows it; any other shows the registry's English name, so a new metric appears without a frontend change. The markers drawn on it are clear-api's metric annotations (its ADR-0016): the changes recorded against the metric, read for the range through `metrics.annotations`, added and removed by admins from the section (`metrics.createAnnotation`, `metrics.deleteAnnotation`); the before-and-after beside the chart compares the seven whole days before the latest marker with the days after it, read over its own window. An "At a glance" grid above it shows every registry metric over the last 12 weeks, each tile selecting that metric. The whole page's state (range, country, metric, bucket size, grouping, the source picker) lives in the URL, so a view can be shared, reloaded or linked from a Notion metric row: `/metrics?metric=DISTRICT_OR_FINER&granularity=day&from=2026-10-25&to=2026-10-31`. Nothing about what counts is decided here. For a metric that has a replay series (location precision; clear-api ADR-0020), a "Replay run" selector lists the runs that re-located Signals in the range (`metrics.replayRuns`). The chosen run is a second, dashed line: what that pipeline version does with the same Signals, each in the bucket it was first located in, beside the history lines. A sentence above the chart states the run's coverage: how many of the Signals in range it re-processed. The run choice is not in the URL.
+**Progress over time**: the first section of the admin `/admin/metrics` page. One metric at a time from clear-api's metric registry (its ADR-0015: `metricDefinitions` lists the keys with name, Notion dimension, unit, method text and time basis; `metricSeries` reads any of them as numerator over denominator per bucket by day, ISO week or calendar month, optionally grouped by source) through `metrics.definitions` and `metrics.series`. A key this app has a translation for shows it; any other shows the registry's English name, so a new metric appears without a frontend change. The markers drawn on it are clear-api's metric annotations (its ADR-0016): the changes recorded against the metric, read for the range through `metrics.annotations`, added and removed by admins from the section (`metrics.createAnnotation`, `metrics.deleteAnnotation`); the before-and-after beside the chart compares the seven whole days before the latest marker with the days after it, read over its own window. An "At a glance" grid above it shows every registry metric over the last 12 weeks, each tile selecting that metric. The whole page's state (range, country, metric, bucket size, grouping, the source picker) lives in the URL, so a view can be shared, reloaded or linked from a Notion metric row: `/metrics?metric=DISTRICT_OR_FINER&granularity=day&from=2026-10-25&to=2026-10-31`. Nothing about what counts is decided here. For a metric that has a replay series (location precision; clear-api ADR-0020), a "Replay run" selector lists the runs that re-located Signals in the range (`metrics.replayRuns`). The chosen run is a second, dashed line: what that pipeline version does with the same Signals, each in the bucket it was first located in, beside the history lines. A sentence above the chart states the run's coverage: how many of the Signals in range it re-processed. The run choice is not in the URL.
 
 ### Review
 
@@ -327,8 +327,8 @@ Addresses need not belong to CLEAR users; each email carries an unsubscribe link
 **Alert Digest**: clear-api's automatic email of Alert titles to daily/weekly/monthly
 alert subscribers (`notifyAlertDigest`). Nothing calls it yet; a Brief is the hand-made
 counterpart, not a replacement.
-_Avoid_: "report" (collides with ReliefWeb reports, LogIE PAC reports and the Insights
-analysis PDF) and "digest" for a Brief; sending a Brief to alert subscribers.
+_Avoid_: "report" (collides with ReliefWeb reports, LogIE PAC reports and the Analysis
+page's PDF) and "digest" for a Brief; sending a Brief to alert subscribers.
 
 ### Detection detail navigation
 
@@ -663,13 +663,13 @@ no countries at all.
 _Avoid_: calling the user's choice "scope" (scope is the set, not the pick).
 
 **Working country**:
-The country currently framing Map, Overview, Detection, and Insights, or unset.
+The country currently framing Map, Overview, Detection, and Analysis, or unset.
 One-country **Country scope** pins to that country. Multi-country scope: a pick is
 one member of the set; **unset / All Countries** shows every assigned country and
 a world camera (not a zoom on the alphabetically first binding). Unscoped = global
 monitoring. Persisted per team in a cookie (`clear-working-country`); clearing the
 picker deletes that team's entry. Changed only via the Country picker on Map /
-Overview / Detection / Insights — not by Full Map or detail Back.
+Overview / Detection / Analysis — not by Full Map or detail Back.
 _Avoid_: "focus country" for the choice (that is the map paint treatment); "selected
 country" without qualifier (ambiguous).
 
@@ -689,7 +689,7 @@ zoom floor at the NRC footprint. Clicking a fill or pin zooms to the country, ke
 while the other NRC countries fade (no dimming mask), shows its offices (Sudan's from the
 annual report data, elsewhere the country office only) and the right panel. The map paints
 it itself, not as the **Focus country**. The right panel shows: INFORM Risk, the country analysis (only when the country is in the team's
-scope, the Insights rule), HDX HAPI figures and ACAPS crisis severity, the same sections for
+scope, the Analysis page's rule), HDX HAPI figures and ACAPS crisis severity, the same sections for
 every country. Local to the page: it never changes the **Working country** or its cookie.
 Back to world or Escape clears it.
 _Avoid_: setting the **Working country** from a world-map click (a team may not even be
@@ -828,7 +828,7 @@ yearly snapshot (no monthly row), nothing was borrowed — no per-tile qualifier
 **INFORM Severity** is also shown as a tile but is a different source — it is
 not a datapoint and is never filled from the yearly window.
 _Avoid_: "KPI" for the pipeline field (overloaded across Dashboard, Detection,
-and Insights); calling INFORM a datapoint; silent mix of monthly and yearly
+and Analysis); calling INFORM a datapoint; silent mix of monthly and yearly
 numbers; labeling every tile.
 
 **Datapoint**:

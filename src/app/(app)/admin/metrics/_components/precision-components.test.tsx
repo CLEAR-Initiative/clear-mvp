@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NextIntlClientProvider } from "next-intl";
-import enMessages from "../../../../../messages/en.json";
+import enMessages from "../../../../../../messages/en.json";
 import { withShares, type GqlLocationPrecisionMetrics } from "~/lib/location-precision";
 import { PrecisionTiles } from "./precision-tiles";
 import { PrecisionBySource } from "./precision-by-source";

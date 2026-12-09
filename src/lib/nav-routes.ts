@@ -1,7 +1,9 @@
 /**
- * The app sections in the nav, by their `nav.items` label key, and the route
- * each one opens. One list for the nav sidebar and the CLEAR Agent's context
- * row, so a section added or moved in the nav is named in both.
+ * The app sections, by their `nav.items` label key, and the route each one
+ * opens. One list for the nav sidebar and the CLEAR Agent's context row, so a
+ * section added or moved in the nav is named in both. The Inbox opens from
+ * the account menu, not from the sidebar's list. Admin pages (`/admin`,
+ * `/admin/metrics`) are not sections.
  */
 export const NAV_ROUTES = {
   overview: "/dashboard",
@@ -9,8 +11,7 @@ export const NAV_ROUTES = {
   inbox: "/inbox",
   map: "/map",
   crises: "/crises",
-  insights: "/insights",
-  metrics: "/metrics",
+  analysis: "/analysis",
   operations: "/operations",
   cash: "/cash",
   knowledge: "/knowledge",

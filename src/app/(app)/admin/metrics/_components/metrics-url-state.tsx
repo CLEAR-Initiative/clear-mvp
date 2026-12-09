@@ -6,7 +6,7 @@ import { GRANULARITIES, METRIC_VIEWS, type Granularity, type MetricKey, type Met
 import type { MetricsFilterValues } from "./metrics-filters";
 
 /**
- * The /metrics page's state as its URL carries it (Exponential #1279), so a
+ * The /admin/metrics page's state as its URL carries it (Exponential #1279), so a
  * view can be shared, reloaded, or linked from a Notion metric row:
  * `?from=2026-10-25&to=2026-10-31&location=<id>&metric=DISTRICT_OR_FINER&granularity=day&lines=source&sources=sudan-war-x,dataminr&view=as-delivered`.
  * Components keep their own state, read it from the URL once on mount and
