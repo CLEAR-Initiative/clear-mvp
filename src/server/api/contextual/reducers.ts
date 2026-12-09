@@ -40,6 +40,22 @@ function reduceFoodSecurity(data: unknown): ReducedValue {
   };
 }
 
+function reducePoverty(data: unknown): ReducedValue {
+  const blob = asRecord(data);
+  if (!blob) return NO_VALUE;
+  const records = Array.isArray(blob.records) ? blob.records.map(asRecord) : [];
+  const record = records.find((r) => asNumber(r?.mpi) != null);
+  return {
+    value: asNumber(record?.mpi),
+    extras: {
+      headcountRatio: asNumber(record?.headcount_ratio),
+      inSeverePoverty: asNumber(record?.in_severe_poverty),
+    },
+    period: hapiPeriod(blob),
+  };
+}
+
 export const REDUCERS: Record<ContextualLayerId, Reducer> = {
   "food-security": reduceFoodSecurity,
+  poverty: reducePoverty,
 };

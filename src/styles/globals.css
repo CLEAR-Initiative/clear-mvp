@@ -126,6 +126,11 @@
   --choropleth-food-security-3: #E67800;
   --choropleth-food-security-4: #C80000;
   --choropleth-food-security-5: #640000;
+  --choropleth-poverty-1: #F2F0F7;
+  --choropleth-poverty-2: #CBC9E2;
+  --choropleth-poverty-3: #9E9AC8;
+  --choropleth-poverty-4: #6A51A3;
+  --choropleth-poverty-5: #3F007D;
   --choropleth-no-data: #D9D9D9;
   --choropleth-zero: #FFFFFF;
 }

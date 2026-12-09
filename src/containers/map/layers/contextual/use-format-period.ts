@@ -1,12 +1,21 @@
-import { useFormatter } from "next-intl";
-import type { ContextualPeriod } from "~/lib/contextual-layers";
+import { useFormatter, useTranslations } from "next-intl";
+import type { ContextualLayerId, ContextualPeriod } from "~/lib/contextual-layers";
+import { CONTEXTUAL_STYLE } from "./config";
 
 const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
-export function useFormatPeriod() {
+export function useFormatPeriod(layer: ContextualLayerId) {
   const format = useFormatter();
-  return (period: ContextualPeriod) =>
-    format.dateTimeRange(utcDay(period.start), utcDay(period.end), { month: "short", year: "numeric", timeZone: "UTC" });
+  const t = useTranslations("mapV2.contextualLegend");
+  const style = CONTEXTUAL_STYLE[layer].period;
+  return (period: ContextualPeriod) => {
+    const start = utcDay(period.start);
+    const end = utcDay(period.end);
+    if (style === "survey") {
+      return t("survey", { years: format.dateTimeRange(start, end, { year: "numeric", timeZone: "UTC" }) });
+    }
+    return format.dateTimeRange(start, end, { month: "short", year: "numeric", timeZone: "UTC" });
+  };
 }
 
 export const samePeriod = (a: ContextualPeriod | null, b: ContextualPeriod | null) =>

@@ -4726,6 +4726,14 @@
         "description": "Part de la population en phase 3 de l'IPC (crise) ou pire, selon l'analyse actuelle.",
         "value": "{value} de la population en phase 3+",
         "populationInPhase": "{count, number} personnes en phase 3+"
+      },
+      "poverty": {
+        "title": "Pauvreté multidimensionnelle (IPM)",
+        "inSentence": "pauvreté multidimensionnelle",
+        "description": "Indice de pauvreté multidimensionnelle issu de la dernière enquête auprès des ménages : 0 signifie aucune pauvreté, 1 la plus grave.",
+        "value": "IPM {value}",
+        "headcountRatio": "{share, number, ::percent} de personnes pauvres",
+        "inSeverePoverty": "{share, number, ::percent} en pauvreté sévère"
       }
     },
     "errors": {
@@ -5000,8 +5008,10 @@
       "noData": "Aucune donnée",
       "source": "Source : {source}",
       "sources": {
-        "ipc": "IPC via HDX HAPI"
-      }
+        "ipc": "IPC via HDX HAPI",
+        "mpi": "IPM de l'OPHI via HDX HAPI"
+      },
+      "survey": "enquête {years}"
     },
     "contextualTooltip": {
       "period": "Données pour {period}"

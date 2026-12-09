@@ -12,7 +12,7 @@ import classes from "./legend.module.css";
 export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
-  const formatPeriod = useFormatPeriod();
+  const formatPeriod = useFormatPeriod(layer);
   const { status, place, values, refetch } = useContextualData(layer);
   const { breaks, hasZero, sourceKey } = CONTEXTUAL_LAYERS[layer];
   const tokens = CLASS_TOKENS[layer];

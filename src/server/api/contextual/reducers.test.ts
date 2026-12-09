@@ -37,3 +37,29 @@ describe("food-security reducer", () => {
     expect(reduce(null).value).toBeNull();
   });
 });
+
+describe("poverty reducer", () => {
+  const reduce = REDUCERS.poverty;
+  const blob = (records: unknown[]) => ({
+    records,
+    reference_period_start: "2022-01-01T00:00:00",
+    reference_period_end: "2023-12-31T23:59:59",
+    admin_level: 1,
+  });
+
+  it("takes mpi as the value and the headcount and severe poverty shares as extras", () => {
+    const result = reduce(
+      blob([{ mpi: 0.272, headcount_ratio: 55.9, intensity_of_deprivation: 48.6, in_severe_poverty: 24.9 }]),
+    );
+    expect(result).toEqual({
+      value: 0.272,
+      extras: { headcountRatio: 55.9, inSeverePoverty: 24.9 },
+      period: { kind: "range", start: "2022-01-01", end: "2023-12-31" },
+    });
+  });
+
+  it("is No data when the record has no mpi", () => {
+    expect(reduce(blob([{ headcount_ratio: 55.9 }])).value).toBeNull();
+    expect(reduce(blob([])).value).toBeNull();
+  });
+});

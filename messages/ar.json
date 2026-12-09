@@ -4726,6 +4726,14 @@
         "description": "نسبة السكان في المرحلة 3 (أزمة) أو أسوأ من التصنيف المرحلي المتكامل، وفق التحليل الحالي.",
         "value": "{value} من السكان في المرحلة 3+",
         "populationInPhase": "{count, number} شخص في المرحلة 3+"
+      },
+      "poverty": {
+        "title": "الفقر متعدد الأبعاد (MPI)",
+        "inSentence": "الفقر متعدد الأبعاد",
+        "description": "مؤشر الفقر متعدد الأبعاد من أحدث مسح للأسر: 0 يعني لا فقر، و1 هو الأشد.",
+        "value": "MPI {value}",
+        "headcountRatio": "{share, number, ::percent} من الناس فقراء",
+        "inSeverePoverty": "{share, number, ::percent} في فقر شديد"
       }
     },
     "errors": {
@@ -5000,8 +5008,10 @@
       "noData": "لا توجد بيانات",
       "source": "المصدر: {source}",
       "sources": {
-        "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI"
-      }
+        "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
+        "mpi": "MPI من OPHI عبر HDX HAPI"
+      },
+      "survey": "مسح {years}"
     },
     "contextualTooltip": {
       "period": "بيانات {period}"

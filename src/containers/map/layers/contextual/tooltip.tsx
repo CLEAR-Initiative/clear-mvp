@@ -21,6 +21,14 @@ const EXTRA_LINES: Record<ContextualLayerId, (extras: ContextualUnit["extras"], 
     typeof extras.populationInPhase === "number"
       ? [t("layers.food-security.populationInPhase", { count: extras.populationInPhase })]
       : [],
+  poverty: (extras, t) => [
+    ...(typeof extras.headcountRatio === "number"
+      ? [t("layers.poverty.headcountRatio", { share: extras.headcountRatio / 100 })]
+      : []),
+    ...(typeof extras.inSeverePoverty === "number"
+      ? [t("layers.poverty.inSeverePoverty", { share: extras.inSeverePoverty / 100 })]
+      : []),
+  ],
 };
 
 type ContextualTooltipProps = {
@@ -33,7 +41,7 @@ type ContextualTooltipProps = {
 export function ContextualTooltip({ layer, inspected, unit, summaryPeriod }: ContextualTooltipProps) {
   const t = useTranslations("mapV2");
   const format = useFormatter();
-  const formatPeriod = useFormatPeriod();
+  const formatPeriod = useFormatPeriod(layer);
   const value = unit?.value ?? null;
   const ownPeriod = value != null && unit?.period && !samePeriod(unit.period, summaryPeriod) ? unit.period : null;
 

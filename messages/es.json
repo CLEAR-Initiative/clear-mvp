@@ -4726,6 +4726,14 @@
         "description": "Proporción de personas en fase 3 de la CIF (crisis) o peor, según el análisis actual.",
         "value": "{value} de personas en fase 3+",
         "populationInPhase": "{count, number} personas en fase 3+"
+      },
+      "poverty": {
+        "title": "Pobreza multidimensional (IPM)",
+        "inSentence": "pobreza multidimensional",
+        "description": "Índice de Pobreza Multidimensional de la última encuesta de hogares: 0 es sin pobreza, 1 es la más grave.",
+        "value": "IPM {value}",
+        "headcountRatio": "{share, number, ::percent} de personas pobres",
+        "inSeverePoverty": "{share, number, ::percent} en pobreza grave"
       }
     },
     "errors": {
@@ -5000,8 +5008,10 @@
       "noData": "Sin datos",
       "source": "Fuente: {source}",
       "sources": {
-        "ipc": "CIF vía HDX HAPI"
-      }
+        "ipc": "CIF vía HDX HAPI",
+        "mpi": "IPM de OPHI vía HDX HAPI"
+      },
+      "survey": "encuesta {years}"
     },
     "contextualTooltip": {
       "period": "Datos de {period}"

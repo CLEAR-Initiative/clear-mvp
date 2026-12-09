@@ -28,6 +28,13 @@ export const CONTEXTUAL_LAYERS = {
     hasZero: false,
     sourceKey: "ipc",
   },
+  poverty: {
+    type: "hapi_poverty_rate",
+    group: "food-security-poverty",
+    breaks: [0.05, 0.1, 0.2, 0.3],
+    hasZero: false,
+    sourceKey: "mpi",
+  },
 } as const satisfies Record<string, ContextualLayerDefinition>;
 
 export type ContextualLayerId = keyof typeof CONTEXTUAL_LAYERS;
