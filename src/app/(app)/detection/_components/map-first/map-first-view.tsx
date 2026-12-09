@@ -83,6 +83,12 @@ export interface FeedState<T> {
   isFetchingMore: boolean;
   hasMore: boolean;
   total: number;
+  /**
+   * The total for the filters on screen now, straight from the feed's query:
+   * `null` until that query has answered. `total` can still hold the count of
+   * the filters before a change; the tab count must not.
+   */
+  scopeTotal: number | null;
   newCount: number;
   onLoadMore: () => void;
   onRefresh: () => void;
@@ -398,11 +404,11 @@ export function MapFirstView(props: MapFirstViewProps) {
   const pageScopeKey = JSON.stringify(pageScope);
   const tabCounts = {
     alerts: settleTabCount(tabCountMemory.current, "alerts", pageScopeKey,
-      feedTab === "alerts" ? (alerts.loading ? null : alerts.total) : (alertsCountQ.data?.totalCount ?? null)),
+      feedTab === "alerts" ? alerts.scopeTotal : (alertsCountQ.data?.totalCount ?? null)),
     events: settleTabCount(tabCountMemory.current, "events", pageScopeKey,
-      feedTab === "events" ? (events.loading ? null : events.total) : (eventsCountQ.data?.totalCount ?? null)),
+      feedTab === "events" ? events.scopeTotal : (eventsCountQ.data?.totalCount ?? null)),
     signals: settleTabCount(tabCountMemory.current, "signals", JSON.stringify(signalScope),
-      feedTab === "signals" ? (signals.loading ? null : signals.total) : (signalsCountQ.data?.totalCount ?? null)),
+      feedTab === "signals" ? signals.scopeTotal : (signalsCountQ.data?.totalCount ?? null)),
   };
 
   // ── Timeline ──────────────────────────────────────────────────────────────

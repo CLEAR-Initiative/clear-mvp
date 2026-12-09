@@ -39,3 +39,17 @@ describe("settleTabCount", () => {
     expect(settleTabCount(memory, "signals", "scope-a", null)).toBeNull();
   });
 });
+
+// The caller's side of the rule: `live` must be the count for `scopeKey`.
+// The feed's query has no answer for new filters yet, so it passes null, and
+// the count of the old filters is not carried to the new scope.
+describe("settleTabCount after a filter change", () => {
+  it("shows nothing for the new scope until its own count arrives", () => {
+    const memory: TabCountMemory = {};
+    settleTabCount(memory, "events", "scope-a", 411);
+    expect(settleTabCount(memory, "events", "scope-b", null)).toBeNull();
+    expect(settleTabCount(memory, "events", "scope-b", null)).toBeNull();
+    expect(settleTabCount(memory, "events", "scope-b", 37)).toBe(37);
+    expect(settleTabCount(memory, "events", "scope-b", null)).toBe(37);
+  });
+});
