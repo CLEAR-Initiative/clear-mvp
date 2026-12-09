@@ -11,6 +11,7 @@ import { api } from "~/trpc/react";
 import type { GqlAlert, GqlEvent, GqlSignal } from "~/lib/types/graphql";
 import type { DetectionFilters } from "../../_hooks/use-detection-filters";
 import { useFacetCounts, type CountScope, type CountVariant } from "../../_hooks/use-facet-counts";
+import { settleTabCount, type TabCountMemory } from "../../_lib/tab-counts";
 import {
   DEFAULT_DATE,
   SEVERITIES,
@@ -177,6 +178,7 @@ export function MapFirstView(props: MapFirstViewProps) {
   const previewRef = useRef<HTMLElement>(null);
   const keyboardOpener = useRef<HTMLElement | null>(null);
   const queryRef = useRef<QueryBarHandle>(null);
+  const tabCountMemory = useRef<TabCountMemory>({});
   const parsedQuery = parseQuery(query, locale);
   const search = parsedQuery.key ? "" : parsedQuery.value;
 
@@ -391,10 +393,16 @@ export function MapFirstView(props: MapFirstViewProps) {
   const eventsCountQ = api.alerts.eventsPage.useQuery({ ...pageScope, limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "events" });
   const { eventTypes: _et, ...signalScope } = base;
   const signalsCountQ = api.signals.signalsPage.useQuery({ ...signalScope, limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "signals" });
+  // A tab switch swaps a count's source, and the new source loads for a moment.
+  // The last count for the same scope fills that gap, so the tabs do not jump.
+  const pageScopeKey = JSON.stringify(pageScope);
   const tabCounts = {
-    alerts: feedTab === "alerts" ? (alerts.loading ? null : alerts.total) : (alertsCountQ.data?.totalCount ?? null),
-    events: feedTab === "events" ? (events.loading ? null : events.total) : (eventsCountQ.data?.totalCount ?? null),
-    signals: feedTab === "signals" ? (signals.loading ? null : signals.total) : (signalsCountQ.data?.totalCount ?? null),
+    alerts: settleTabCount(tabCountMemory.current, "alerts", pageScopeKey,
+      feedTab === "alerts" ? (alerts.loading ? null : alerts.total) : (alertsCountQ.data?.totalCount ?? null)),
+    events: settleTabCount(tabCountMemory.current, "events", pageScopeKey,
+      feedTab === "events" ? (events.loading ? null : events.total) : (eventsCountQ.data?.totalCount ?? null)),
+    signals: settleTabCount(tabCountMemory.current, "signals", JSON.stringify(signalScope),
+      feedTab === "signals" ? (signals.loading ? null : signals.total) : (signalsCountQ.data?.totalCount ?? null)),
   };
 
   // ── Timeline ──────────────────────────────────────────────────────────────
