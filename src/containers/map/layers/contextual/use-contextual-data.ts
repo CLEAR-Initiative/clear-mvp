@@ -30,6 +30,11 @@ export function useContextualData(id: ContextualLayerId) {
     refetchOnWindowFocus: false,
   });
 
+  const unitsById = useMemo(
+    () => new Map(values.data?.units.map((unit) => [unit.locationId, unit])),
+    [values.data],
+  );
+
   const features = useMemo(
     () => (boundaries.data && values.data ? toUnitFeatures(id, boundaries.data, values.data.units) : undefined),
     [id, boundaries.data, values.data],
@@ -50,6 +55,7 @@ export function useContextualData(id: ContextualLayerId) {
     status,
     place,
     values: values.data,
+    unitsById,
     features,
     valuesError: values.error,
     boundariesError: boundaries.error,

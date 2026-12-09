@@ -2,17 +2,17 @@
 
 import { Button } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
-import { CONTEXTUAL_LAYERS, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-layers";
 import type { LegendProps } from "../types";
 import { CLASS_TOKENS, CONTEXTUAL_STYLE, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
+import { useFormatPeriod } from "./use-format-period";
 import classes from "./legend.module.css";
-
-const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
+  const formatPeriod = useFormatPeriod();
   const { status, place, values, refetch } = useContextualData(layer);
   const { breaks, hasZero, sourceKey } = CONTEXTUAL_LAYERS[layer];
   const tokens = CLASS_TOKENS[layer];
@@ -32,9 +32,6 @@ export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLay
       </div>
     );
   }
-
-  const formatPeriod = (period: ContextualPeriod) =>
-    format.dateTimeRange(utcDay(period.start), utcDay(period.end), { month: "short", year: "numeric", timeZone: "UTC" });
 
   const labels = [
     t("below", { value: number(breaks[0]) }),

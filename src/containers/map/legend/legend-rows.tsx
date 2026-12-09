@@ -1,6 +1,5 @@
 "use client";
 
-import { Fragment } from "react";
 import { UnstyledButton } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
@@ -23,7 +22,7 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
     const { Legend: LayerLegend } = LAYERS[id];
     const title = t(`layers.${id}.title`);
     return (
-      <Fragment key={id}>
+      <div key={id} className={classes.layer}>
         <div className={classes.header}>
           <h2 className={classes.title}>{title}</h2>
           <LayerControls layer={layer} onChange={(patch) => updateLayer(id, patch)} />
@@ -37,7 +36,7 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
           </UnstyledButton>
         </div>
         <LayerLegend id={id} settings={layer.settings} onSettingsChange={(settings) => updateLayer(id, { settings })} />
-      </Fragment>
+      </div>
     );
   });
 }

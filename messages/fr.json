@@ -4722,7 +4722,10 @@
       },
       "food-security": {
         "title": "Insécurité alimentaire (IPC phase 3+)",
-        "inSentence": "insécurité alimentaire"
+        "inSentence": "insécurité alimentaire",
+        "description": "Part de la population en phase 3 de l'IPC (crise) ou pire, selon l'analyse actuelle.",
+        "value": "{value} de la population en phase 3+",
+        "populationInPhase": "{count, number} personnes en phase 3+"
       }
     },
     "errors": {
@@ -4883,6 +4886,16 @@
         "noOptions": "Aucune option",
         "optionSelected": "sélectionné",
         "optionPartlySelected": "partiellement sélectionné"
+      },
+      "contextualLayers": {
+        "title": "Couches contextuelles",
+        "activeCount": "{count, plural, one {# couche active} other {# couches actives}}",
+        "collapse": "Masquer les couches contextuelles",
+        "expand": "Afficher les couches contextuelles",
+        "show": "Afficher {name}",
+        "groups": {
+          "food-security-poverty": "Sécurité alimentaire et pauvreté"
+        }
       }
     },
     "place": {
@@ -4989,6 +5002,9 @@
       "sources": {
         "ipc": "IPC via HDX HAPI"
       }
+    },
+    "contextualTooltip": {
+      "period": "Données pour {period}"
     }
   },
   "whatsNew": {

@@ -13,6 +13,7 @@ export type MapInteractions = {
   select: (target: MapSelectTarget | null) => void;
   /** Lets a layer's clicked features become selections. Returns the unregister function. */
   registerSelectableLayer: (layerId: string, toTarget: FeatureToTarget) => () => void;
+  registerInspectLayer: (layerId: string) => () => void;
 };
 
 const MapInteractionsContext = createContext<MapInteractions | null>(null);
@@ -49,6 +50,14 @@ export function MapInteractionsProvider({ selection, onSelect, children }: MapIn
     };
   }, []);
 
+  const inspectLayers = useRef(new Set<string>());
+  const registerInspectLayer = useCallback((layerId: string) => {
+    inspectLayers.current.add(layerId);
+    return () => {
+      inspectLayers.current.delete(layerId);
+    };
+  }, []);
+
   useEffect(() => {
     const map = mapRef?.getMap();
     if (!map) return;
@@ -57,7 +66,13 @@ export function MapInteractionsProvider({ selection, onSelect, children }: MapIn
       const layers = [...selectableLayers.current.keys()].filter((id) => map.getLayer(id));
       const feature = layers.length > 0 ? map.queryRenderedFeatures(event.point, { layers })[0] : undefined;
       const toTarget = feature ? selectableLayers.current.get(feature.layer?.id ?? "") : undefined;
-      select(feature && toTarget ? toTarget(feature) : null);
+      if (feature && toTarget) {
+        select(toTarget(feature));
+        return;
+      }
+      const inspect = [...inspectLayers.current.keys()].filter((id) => map.getLayer(id));
+      if (inspect.length > 0 && map.queryRenderedFeatures(event.point, { layers: inspect }).length > 0) return;
+      select(null);
     };
     map.on("click", onClick);
     return () => {
@@ -66,8 +81,8 @@ export function MapInteractionsProvider({ selection, onSelect, children }: MapIn
   }, [mapRef, select]);
 
   const value = useMemo<MapInteractions>(
-    () => ({ selection, select, registerSelectableLayer }),
-    [selection, select, registerSelectableLayer],
+    () => ({ selection, select, registerSelectableLayer, registerInspectLayer }),
+    [selection, select, registerSelectableLayer, registerInspectLayer],
   );
 
   return <MapInteractionsContext.Provider value={value}>{children}</MapInteractionsContext.Provider>;

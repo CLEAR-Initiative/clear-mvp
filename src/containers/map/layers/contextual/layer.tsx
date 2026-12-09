@@ -9,16 +9,18 @@ import { markerId } from "../../layer-manager/order";
 import type { LayerProps } from "../types";
 import { CLASS_TOKENS, HOVER_TOKENS, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
-import { useHoveredUnit } from "./use-hovered-unit";
+import { ContextualTooltip } from "./tooltip";
+import { useInspectedUnit } from "./use-inspected-unit";
 
 export function ContextualLayer({ layer, opacity, visible, onStatusChange }: LayerProps & { layer: ContextualLayerId }) {
   const shown = visible && opacity > 0;
-  const { status, features, valuesError, boundariesError } = useContextualData(layer);
+  const { status, values, unitsById, features, valuesError, boundariesError } = useContextualData(layer);
   const colors = useThemeColors(CLASS_TOKENS[layer]);
   const hover = useThemeColors(HOVER_TOKENS);
   const fillId = `${layer}-fill`;
   const drawn = features !== undefined && status === "ready";
-  const hovered = useHoveredUnit(fillId, shown && drawn);
+  const inspected = useInspectedUnit(fillId, shown && drawn);
+  const hovered = inspected?.locationId ?? null;
 
   const loading = shown && status === "loading";
 
@@ -36,7 +38,6 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
 
   if (!drawn) return null;
 
-  // react-map-gl adds layers in mount order, so only our own marker keeps the boundary lines above the fill.
   const below = markerId(layer);
 
   return (
@@ -65,6 +66,14 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
         layout={{ visibility: shown && hovered ? "visible" : "none", "line-join": "round" }}
         paint={{ "line-color": hover.outline, "line-width": 2, "line-opacity": opacity }}
       />
+      {inspected && shown && (
+        <ContextualTooltip
+          layer={layer}
+          inspected={inspected}
+          unit={unitsById.get(inspected.locationId)}
+          summaryPeriod={values?.period ?? null}
+        />
+      )}
     </Source>
   );
 }

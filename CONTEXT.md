@@ -810,6 +810,8 @@ _Avoid_: "data layer", "overlay", "choropleth" as the product name.
 **Area figure**:
 A **Contextual layer** that colours each admin unit by one value for one period. At most one
 **Area figure** is on at a time. Point and line **Contextual layers** are not limited this way.
+A hover or tap on a unit shows its value in a tooltip. A click on a unit never changes the
+place and never opens or closes a panel.
 _Avoid_: calling the value an "indicator" or a "score".
 
 **No data**:
