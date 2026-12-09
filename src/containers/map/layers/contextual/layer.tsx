@@ -17,7 +17,8 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
   const colors = useThemeColors(CLASS_TOKENS[layer]);
   const hover = useThemeColors(HOVER_TOKENS);
   const fillId = `${layer}-fill`;
-  const hovered = useHoveredUnit(fillId, shown && features !== undefined);
+  const drawn = features !== undefined && status === "ready";
+  const hovered = useHoveredUnit(fillId, shown && drawn);
 
   const loading = shown && status === "loading";
 
@@ -33,7 +34,7 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
     if (boundariesError) reportHandledError(boundariesError, { feature: "map-v2-contextual", stage: "boundaries" });
   }, [boundariesError]);
 
-  if (!features || status === "error") return null;
+  if (!drawn) return null;
 
   // react-map-gl adds layers in mount order, so only our own marker keeps the boundary lines above the fill.
   const below = markerId(layer);
