@@ -2,6 +2,7 @@ import { agentRouter } from "~/server/api/routers/agent";
 import { alertsRouter } from "~/server/api/routers/alerts";
 import { analysisRouter } from "~/server/api/routers/analysis";
 import { commentsRouter } from "~/server/api/routers/comments";
+import { contextualRouter } from "~/server/api/routers/contextual";
 import { feedbackRouter } from "~/server/api/routers/feedback";
 import { featureFlagsRouter } from "~/server/api/routers/featureFlags";
 import { authRouter } from "~/server/api/routers/auth";
@@ -34,6 +35,7 @@ export const appRouter = createTRPCRouter({
   auth: authRouter,
   briefs: briefsRouter,
   comments: commentsRouter,
+  contextual: contextualRouter,
   feedback: feedbackRouter,
   events: eventsRouter,
   ground: groundRouter,

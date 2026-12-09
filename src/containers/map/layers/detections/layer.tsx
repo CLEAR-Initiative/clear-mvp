@@ -6,6 +6,7 @@ import { useDetectionsForMap } from "../../hooks/use-detections-for-map";
 import { useThemeColors } from "../../hooks/use-theme-color";
 import { useMapInteractions } from "../../interactions";
 import type { DetectionKind } from "../../selection";
+import { DETECTION_LAYER_IDS } from "../detection-layers";
 import type { LayerProps } from "../types";
 import { DetectionClusterMarker } from "./cluster-marker";
 import { clusterLeafIds, type ClusterMarker } from "./clusters";
@@ -23,7 +24,6 @@ import { useSignalTooltip } from "./use-signal-tooltip";
 const POINT_RADIUS = 5;
 
 export function DetectionsLayer({
-  id,
   kind,
   beforeId,
   opacity,
@@ -31,6 +31,7 @@ export function DetectionsLayer({
   settings,
   onStatusChange,
 }: LayerProps & { kind: DetectionKind }) {
+  const id = DETECTION_LAYER_IDS[kind];
   const shown = visible && opacity > 0;
   const { density } = parseSignalsSettings(settings);
   const heat = density === "heatmap";

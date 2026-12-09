@@ -28,6 +28,14 @@ describe("layers param", () => {
     expect(parseLayers(value)).toEqual([{ id: "signals", visibility: true, opacity: 1 }]);
   });
 
+  it("moves a contextual layer below the detection layer", () => {
+    const value = JSON.stringify([
+      { id: "food-security", visibility: true, opacity: 0.5 },
+      { id: "alerts", visibility: true, opacity: 1 },
+    ]);
+    expect(parseLayers(value)?.map((layer) => layer.id)).toEqual(["alerts", "food-security"]);
+  });
+
   it("drops an item with an out-of-range opacity", () => {
     expect(parseLayers(JSON.stringify([{ id: "signals", visibility: true, opacity: 2 }]))).toEqual([]);
   });

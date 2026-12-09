@@ -4719,6 +4719,13 @@
         },
         "fewer": "Menos señales",
         "more": "Más señales"
+      },
+      "food-security": {
+        "title": "Inseguridad alimentaria (CIF fase 3+)",
+        "inSentence": "inseguridad alimentaria",
+        "description": "Proporción de personas en fase 3 de la CIF (crisis) o peor, según el análisis actual.",
+        "value": "{value} de personas en fase 3+",
+        "populationInPhase": "{count, number} personas en fase 3+"
       }
     },
     "errors": {
@@ -4879,6 +4886,16 @@
         "noOptions": "No hay opciones",
         "optionSelected": "seleccionado",
         "optionPartlySelected": "parcialmente seleccionado"
+      },
+      "contextualLayers": {
+        "title": "Capas contextuales",
+        "activeCount": "{count, plural, one {# capa activa} other {# capas activas}}",
+        "collapse": "Ocultar capas contextuales",
+        "expand": "Mostrar capas contextuales",
+        "show": "Mostrar {name}",
+        "groups": {
+          "food-security-poverty": "Seguridad alimentaria y pobreza"
+        }
       }
     },
     "place": {
@@ -4965,6 +4982,29 @@
       "clear": "Borrar búsqueda",
       "noResults": "No se encontraron lugares",
       "error": "Búsqueda no disponible"
+    },
+    "contextualLegend": {
+      "selectCountry": "Selecciona un país para ver esta capa",
+      "noDataFor": "No hay datos para {place}",
+      "loadFailed": "No se pudo cargar esta capa",
+      "retry": "Reintentar",
+      "byLevel": {
+        "1": "Por estado",
+        "2": "Por distrito"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (la mayoría de las zonas)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "Sin datos",
+      "source": "Fuente: {source}",
+      "sources": {
+        "ipc": "CIF vía HDX HAPI"
+      }
+    },
+    "contextualTooltip": {
+      "period": "Datos de {period}"
     }
   },
   "whatsNew": {

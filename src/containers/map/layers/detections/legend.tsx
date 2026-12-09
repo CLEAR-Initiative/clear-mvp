@@ -3,6 +3,8 @@
 import { useId } from "react";
 import { SegmentedControl } from "@mantine/core";
 import { useTranslations } from "next-intl";
+import type { DetectionKind } from "../../selection";
+import { DETECTION_LAYER_IDS } from "../detection-layers";
 import type { LegendProps } from "../types";
 import { donutBand, donutGradient, type SeverityCounts } from "./donut";
 import { DENSITY_DISPLAYS, parseSignalsSettings, signalsSettingsFor, type DensityDisplay } from "./settings";
@@ -20,7 +22,8 @@ function isDensityDisplay(value: string): value is DensityDisplay {
   return (DENSITY_DISPLAYS as readonly string[]).includes(value);
 }
 
-export function DetectionsLegend({ id, settings, onSettingsChange }: LegendProps) {
+export function DetectionsLegend({ kind, settings, onSettingsChange }: LegendProps & { kind: DetectionKind }) {
+  const id = DETECTION_LAYER_IDS[kind];
   const t = useTranslations();
   const { density } = parseSignalsSettings(settings);
   const severityHeadingId = useId();

@@ -11,6 +11,7 @@ import type { DetectionKind } from "~/containers/map/selection";
 import { MapPanel } from "./map-panel";
 import { AlertDetailView } from "./map-panel/alert-detail-view";
 import { backToList, type PanelBack } from "./map-panel/back-link";
+import { ContextualLayers } from "./map-panel/contextual-layers";
 import { CrisisLayer } from "./map-panel/crisis-layer";
 import { PlaceHeader } from "./map-panel/place-header";
 import { EventDetailView } from "./map-panel/event-detail-view";
@@ -98,6 +99,7 @@ export function MapLayout({ initialPanelCollapsed }: { initialPanelCollapsed: bo
       <>
         <PlaceHeader onPlaceChange={clear} />
         <CrisisLayer onLevelChange={clear} onFilterChange={clear} />
+        <ContextualLayers />
       </>
     );
   }

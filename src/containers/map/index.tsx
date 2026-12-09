@@ -126,7 +126,7 @@ export default function MapV2({
               <LayerManager labelAnchorId={labelAnchorId} onLoadingChange={onLoadingChange} />
             </MapInteractionsProvider>
           )}
-          {loaded && <AdminBoundaries basemap={basemap} labelAnchorId={labelAnchorId} />}
+          {loaded && <AdminBoundaries basemap={basemap} />}
           <MapControls selection={selection} offset={offset} onSearchResultsShown={onSearchResultsShown} />
         </ReactMapGL>
         {children}

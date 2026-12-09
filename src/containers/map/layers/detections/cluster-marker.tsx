@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { Marker, useMap } from "react-map-gl/mapbox";
 import { ZOOM_RANGE } from "../../constants";
-import type { LayerId } from "../registry";
+import type { DetectionLayerId } from "../detection-layers";
 import { abbreviateCount, clusterSize, type ClusterMarker } from "./clusters";
 import { donutBand, donutGradient } from "./donut";
 
 type DetectionClusterMarkerProps = {
-  layerId: LayerId;
+  layerId: DetectionLayerId;
   cluster: ClusterMarker;
   opacity: number;
   selected: boolean;

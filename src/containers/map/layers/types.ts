@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { ContextualGroup } from "~/lib/contextual-layers";
 import type { LayerSettings } from "../hooks/use-active-layers";
 import type { LayerId } from "./registry";
 
@@ -22,4 +23,4 @@ export type LegendProps = {
 export type LayerDefinition = {
   Component: ComponentType<LayerProps>;
   Legend: ComponentType<LegendProps>;
-};
+} & ({ kind: "detection" } | { kind: "contextual"; group: ContextualGroup });

@@ -4719,6 +4719,13 @@
         },
         "fewer": "إشارات أقل",
         "more": "إشارات أكثر"
+      },
+      "food-security": {
+        "title": "انعدام الأمن الغذائي (المرحلة 3+ من التصنيف المرحلي المتكامل)",
+        "inSentence": "انعدام الأمن الغذائي",
+        "description": "نسبة السكان في المرحلة 3 (أزمة) أو أسوأ من التصنيف المرحلي المتكامل، وفق التحليل الحالي.",
+        "value": "{value} من السكان في المرحلة 3+",
+        "populationInPhase": "{count, number} شخص في المرحلة 3+"
       }
     },
     "errors": {
@@ -4879,6 +4886,16 @@
         "noOptions": "لا توجد خيارات",
         "optionSelected": "محدد",
         "optionPartlySelected": "محدد جزئيا"
+      },
+      "contextualLayers": {
+        "title": "الطبقات السياقية",
+        "activeCount": "{count, plural, zero {لا توجد طبقات نشطة} one {طبقة نشطة واحدة} two {طبقتان نشطتان} few {# طبقات نشطة} many {# طبقة نشطة} other {# طبقة نشطة}}",
+        "collapse": "إخفاء الطبقات السياقية",
+        "expand": "إظهار الطبقات السياقية",
+        "show": "إظهار {name}",
+        "groups": {
+          "food-security-poverty": "الأمن الغذائي والفقر"
+        }
       }
     },
     "place": {
@@ -4965,6 +4982,29 @@
       "clear": "مسح البحث",
       "noResults": "لم يُعثر على أماكن",
       "error": "البحث غير متاح"
+    },
+    "contextualLegend": {
+      "selectCountry": "اختر بلدًا لعرض هذه الطبقة",
+      "noDataFor": "لا توجد بيانات لـ {place}",
+      "loadFailed": "تعذّر تحميل هذه الطبقة",
+      "retry": "إعادة المحاولة",
+      "byLevel": {
+        "1": "حسب الولاية",
+        "2": "حسب المنطقة"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (معظم المناطق)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "لا توجد بيانات",
+      "source": "المصدر: {source}",
+      "sources": {
+        "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI"
+      }
+    },
+    "contextualTooltip": {
+      "period": "بيانات {period}"
     }
   },
   "whatsNew": {

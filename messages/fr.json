@@ -4719,6 +4719,13 @@
         },
         "fewer": "Moins de signaux",
         "more": "Plus de signaux"
+      },
+      "food-security": {
+        "title": "Insécurité alimentaire (IPC phase 3+)",
+        "inSentence": "insécurité alimentaire",
+        "description": "Part de la population en phase 3 de l'IPC (crise) ou pire, selon l'analyse actuelle.",
+        "value": "{value} de la population en phase 3+",
+        "populationInPhase": "{count, number} personnes en phase 3+"
       }
     },
     "errors": {
@@ -4879,6 +4886,16 @@
         "noOptions": "Aucune option",
         "optionSelected": "sélectionné",
         "optionPartlySelected": "partiellement sélectionné"
+      },
+      "contextualLayers": {
+        "title": "Couches contextuelles",
+        "activeCount": "{count, plural, one {# couche active} other {# couches actives}}",
+        "collapse": "Masquer les couches contextuelles",
+        "expand": "Afficher les couches contextuelles",
+        "show": "Afficher {name}",
+        "groups": {
+          "food-security-poverty": "Sécurité alimentaire et pauvreté"
+        }
       }
     },
     "place": {
@@ -4965,6 +4982,29 @@
       "clear": "Effacer la recherche",
       "noResults": "Aucun lieu trouvé",
       "error": "Recherche indisponible"
+    },
+    "contextualLegend": {
+      "selectCountry": "Sélectionnez un pays pour voir cette couche",
+      "noDataFor": "Aucune donnée pour {place}",
+      "loadFailed": "Impossible de charger cette couche",
+      "retry": "Réessayer",
+      "byLevel": {
+        "1": "Par État",
+        "2": "Par district"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (la plupart des zones)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "Aucune donnée",
+      "source": "Source : {source}",
+      "sources": {
+        "ipc": "IPC via HDX HAPI"
+      }
+    },
+    "contextualTooltip": {
+      "period": "Données pour {period}"
     }
   },
   "whatsNew": {

@@ -4719,6 +4719,13 @@
         },
         "fewer": "Fewer signals",
         "more": "More signals"
+      },
+      "food-security": {
+        "title": "Food insecurity (IPC phase 3+)",
+        "inSentence": "food insecurity",
+        "description": "Share of people in IPC phase 3 (crisis) or worse, from the current analysis.",
+        "value": "{value} of people in phase 3+",
+        "populationInPhase": "{count, number} people in phase 3+"
       }
     },
     "errors": {
@@ -4879,6 +4886,16 @@
         "noOptions": "Nothing to pick",
         "optionSelected": "selected",
         "optionPartlySelected": "partly selected"
+      },
+      "contextualLayers": {
+        "title": "Contextual layers",
+        "activeCount": "{count, plural, one {# active layer} other {# active layers}}",
+        "collapse": "Hide contextual layers",
+        "expand": "Show contextual layers",
+        "show": "Show {name}",
+        "groups": {
+          "food-security-poverty": "Food security & poverty"
+        }
       }
     },
     "place": {
@@ -4965,6 +4982,29 @@
       "clear": "Clear search",
       "noResults": "No places found",
       "error": "Search unavailable"
+    },
+    "contextualLegend": {
+      "selectCountry": "Select a country to see this layer",
+      "noDataFor": "No data for {place}",
+      "loadFailed": "Couldn't load this layer",
+      "retry": "Retry",
+      "byLevel": {
+        "1": "By state",
+        "2": "By district"
+      },
+      "levelPeriod": "{level} · {period}",
+      "mostAreas": "{period} (most areas)",
+      "below": "<{value}",
+      "range": "{from}–{to}",
+      "atLeast": "≥{value}",
+      "noData": "No data",
+      "source": "Source: {source}",
+      "sources": {
+        "ipc": "IPC via HDX HAPI"
+      }
+    },
+    "contextualTooltip": {
+      "period": "Data for {period}"
     }
   },
   "whatsNew": {
