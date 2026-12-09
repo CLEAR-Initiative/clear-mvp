@@ -65,5 +65,5 @@ export function valuesForPlace(rows: readonly ReducedRow[], index: UnitIndex, pl
     .filter((r) => place.kind === "country" || r.locationId === place.id || r.ancestorIds.includes(place.id))
     .map(({ locationId, value, extras, period }) => ({ locationId, value, extras, period }));
 
-  return { level, units, ...summarizePeriod(units.map((u) => u.period)) };
+  return { level, units, ...summarizePeriod(units.filter((u) => u.value != null).map((u) => u.period)) };
 }
