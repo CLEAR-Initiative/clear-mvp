@@ -174,6 +174,9 @@ next-intl · Sentry.
 - **Disaster types.** Events carry GLIDE codes (e.g. `["fl"]`); resolve labels and colours with
   [`src/lib/disaster-types.ts`](./src/lib/disaster-types.ts).
 - **Colours** come from theme tokens, not hex literals ([ADR 0002](./docs/adr/0002-colors-come-from-theme-tokens.md)).
+- **Lint ratchet.** Lint bans React effect misuse, timers in `src` and suppression comments.
+  Old violations are frozen in `eslint-suppressions.json`; after removing one, run
+  `bunx eslint . --prune-suppressions`.
 - **Strings** go in `messages/en.json` and the other locales; `bun run i18n:check` verifies every
   locale has every key.
 
