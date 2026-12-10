@@ -59,13 +59,3 @@
   line-height: 16px;
   color: var(--color-text-secondary);
 }
-
-.extraSwatch {
-  width: 16px;
-  height: 10px;
-}
-
-.zeroSwatch {
-  composes: extraSwatch;
-  box-shadow: inset 0 0 0 1px var(--color-border);
-}

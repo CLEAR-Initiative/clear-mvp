@@ -4724,23 +4724,22 @@
         "title": "Insécurité alimentaire (IPC phase 3+)",
         "inSentence": "insécurité alimentaire",
         "description": "Part de la population en phase 3 de l'IPC (crise) ou pire, selon l'analyse actuelle.",
-        "value": "{value} de la population en phase 3+",
-        "populationInPhase": "{count, number} personnes en phase 3+"
+        "value": "<b>{value}</b> de la population en phase 3+",
+        "populationInPhase": "Personnes en phase 3+"
       },
       "poverty": {
         "title": "Indice de pauvreté multidimensionnelle (IPM)",
         "inSentence": "Indice de pauvreté multidimensionnelle",
         "description": "Indice de pauvreté multidimensionnelle issu de la dernière enquête auprès des ménages : 0 signifie aucune pauvreté, 1 la plus grave.",
-        "value": "IPM {value}",
-        "headcountRatio": "{share, number, ::percent} de personnes pauvres",
-        "inSeverePoverty": "{share, number, ::percent} en pauvreté sévère"
+        "value": "IPM <b>{value}</b>",
+        "headcountRatio": "Pauvres",
+        "inSeverePoverty": "Pauvreté sévère"
       },
       "presence": {
         "title": "Présence opérationnelle (3W)",
         "inSentence": "présence opérationnelle",
         "description": "Nombre d'organisations humanitaires actives dans chaque zone, d'après le 3W d'OCHA (qui fait quoi, où).",
-        "value": "{count, plural, one {# organisation} other {# organisations}}",
-        "sector": "{name} : {count, number}"
+        "value": "{count, plural, one {<b>#</b> organisation} other {<b>#</b> organisations}}"
       }
     },
     "errors": {
@@ -5025,7 +5024,7 @@
       "asOf": "au {date}"
     },
     "contextualTooltip": {
-      "period": "Données pour {period}"
+      "period": "Données : {period}"
     }
   },
   "whatsNew": {

@@ -4724,23 +4724,22 @@
         "title": "Food insecurity (IPC phase 3+)",
         "inSentence": "food insecurity",
         "description": "Share of people in IPC phase 3 (crisis) or worse, from the current analysis.",
-        "value": "{value} of people in phase 3+",
-        "populationInPhase": "{count, number} people in phase 3+"
+        "value": "<b>{value}</b> of people in phase 3+",
+        "populationInPhase": "People in phase 3+"
       },
       "poverty": {
         "title": "Multidimensional Poverty Index (MPI)",
         "inSentence": "Multidimensional Poverty Index",
         "description": "Multidimensional Poverty Index from the latest household survey: 0 is no poverty, 1 is the most severe.",
-        "value": "MPI {value}",
-        "headcountRatio": "{share, number, ::percent} of people poor",
-        "inSeverePoverty": "{share, number, ::percent} in severe poverty"
+        "value": "MPI <b>{value}</b>",
+        "headcountRatio": "Poor",
+        "inSeverePoverty": "Severe poverty"
       },
       "presence": {
         "title": "Operational presence (3W)",
         "inSentence": "operational presence",
         "description": "Number of humanitarian organisations working in each area, from OCHA's 3W (who does what, where).",
-        "value": "{count, plural, one {# organisation} other {# organisations}}",
-        "sector": "{name}: {count, number}"
+        "value": "{count, plural, one {<b>#</b> organisation} other {<b>#</b> organisations}}"
       }
     },
     "errors": {
@@ -5025,7 +5024,7 @@
       "asOf": "as of {date}"
     },
     "contextualTooltip": {
-      "period": "Data for {period}"
+      "period": "Data: {period}"
     }
   },
   "whatsNew": {

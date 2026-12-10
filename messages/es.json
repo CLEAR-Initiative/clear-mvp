@@ -4724,23 +4724,22 @@
         "title": "Inseguridad alimentaria (CIF fase 3+)",
         "inSentence": "inseguridad alimentaria",
         "description": "Proporción de personas en fase 3 de la CIF (crisis) o peor, según el análisis actual.",
-        "value": "{value} de personas en fase 3+",
-        "populationInPhase": "{count, number} personas en fase 3+"
+        "value": "<b>{value}</b> de personas en fase 3+",
+        "populationInPhase": "Personas en fase 3+"
       },
       "poverty": {
         "title": "Índice de Pobreza Multidimensional (IPM)",
         "inSentence": "Índice de Pobreza Multidimensional",
         "description": "Índice de Pobreza Multidimensional de la última encuesta de hogares: 0 es sin pobreza, 1 es la más grave.",
-        "value": "IPM {value}",
-        "headcountRatio": "{share, number, ::percent} de personas pobres",
-        "inSeverePoverty": "{share, number, ::percent} en pobreza grave"
+        "value": "IPM <b>{value}</b>",
+        "headcountRatio": "Pobres",
+        "inSeverePoverty": "Pobreza grave"
       },
       "presence": {
         "title": "Presencia operativa (3W)",
         "inSentence": "presencia operativa",
         "description": "Número de organizaciones humanitarias que trabajan en cada zona, según el 3W de OCHA (quién hace qué y dónde).",
-        "value": "{count, plural, one {# organización} other {# organizaciones}}",
-        "sector": "{name}: {count, number}"
+        "value": "{count, plural, one {<b>#</b> organización} other {<b>#</b> organizaciones}}"
       }
     },
     "errors": {
@@ -5025,7 +5024,7 @@
       "asOf": "al {date}"
     },
     "contextualTooltip": {
-      "period": "Datos de {period}"
+      "period": "Datos: {period}"
     }
   },
   "whatsNew": {

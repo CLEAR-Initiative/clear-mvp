@@ -2,25 +2,23 @@
 
 import { Button } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
-import { CONTEXTUAL_LAYERS, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-layers";
 import type { LegendProps } from "../types";
 import { CLASS_TOKENS, CONTEXTUAL_STYLE, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
+import { Swatch } from "./swatch";
 import { useFormatPeriod } from "./use-format-period";
 import classes from "./legend.module.css";
 
 export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
-  const formatPeriodText = useFormatPeriod(layer);
-  const formatPeriod = (period: ContextualPeriod) =>
-    CONTEXTUAL_STYLE[layer].period === "asOf"
-      ? t("asOf", { date: formatPeriodText(period) })
-      : formatPeriodText(period);
+  const formatPeriod = useFormatPeriod(layer);
   const { status, place, values, refetch } = useContextualData(layer);
   const { breaks, hasZero, sourceKey } = CONTEXTUAL_LAYERS[layer];
   const tokens = CLASS_TOKENS[layer];
-  const number = (value: number) => format.number(value, CONTEXTUAL_STYLE[layer].format);
+  const { format: valueFormat, legendFormat = valueFormat } = CONTEXTUAL_STYLE[layer];
+  const number = (value: number) => format.number(value, legendFormat);
 
   if (status === "global") return <p className={classes.message}>{t("selectCountry")}</p>;
   if (status === "no-data" && place.kind !== "global") {
@@ -76,12 +74,12 @@ export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLay
       </ul>
       <ul className={classes.extra}>
         <li className={classes.extraStep}>
-          <span className={classes.extraSwatch} style={{ background: `var(${tokens["no-data"]})` }} />
+          <Swatch layer={layer} cls="no-data" />
           {t("noData")}
         </li>
         {hasZero && (
           <li className={classes.extraStep}>
-            <span className={classes.zeroSwatch} style={{ background: `var(${tokens.zero})` }} />
+            <Swatch layer={layer} cls="zero" />
             {number(0)}
           </li>
         )}

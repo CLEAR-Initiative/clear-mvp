@@ -8,11 +8,14 @@ export type PeriodStyle = "months" | "survey" | "asOf";
 
 export type LabelStyle = "threshold" | "count";
 
+type NumberStyle = { style: "percent" | "decimal"; minimumFractionDigits?: number; maximumFractionDigits: number };
+
 export const CONTEXTUAL_STYLE: Record<
   ContextualLayerId,
   {
     ramp: string;
-    format: { style: "percent" | "decimal"; minimumFractionDigits?: number; maximumFractionDigits: number };
+    format: NumberStyle;
+    legendFormat?: NumberStyle;
     period: PeriodStyle;
     labels: LabelStyle;
   }
@@ -26,6 +29,7 @@ export const CONTEXTUAL_STYLE: Record<
   poverty: {
     ramp: "--choropleth-poverty",
     format: { style: "decimal", minimumFractionDigits: 3, maximumFractionDigits: 3 },
+    legendFormat: { style: "decimal", maximumFractionDigits: 2 },
     period: "survey",
     labels: "threshold",
   },
