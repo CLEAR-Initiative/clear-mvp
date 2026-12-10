@@ -4728,8 +4728,8 @@
         "populationInPhase": "{count, number} شخص في المرحلة 3+"
       },
       "poverty": {
-        "title": "الفقر متعدد الأبعاد (MPI)",
-        "inSentence": "الفقر متعدد الأبعاد",
+        "title": "مؤشر الفقر متعدد الأبعاد (MPI)",
+        "inSentence": "مؤشر الفقر متعدد الأبعاد",
         "description": "مؤشر الفقر متعدد الأبعاد من أحدث مسح للأسر: 0 يعني لا فقر، و1 هو الأشد.",
         "value": "MPI {value}",
         "headcountRatio": "{share, number, ::percent} من الناس فقراء",

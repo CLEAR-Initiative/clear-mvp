@@ -4728,8 +4728,8 @@
         "populationInPhase": "{count, number} personnes en phase 3+"
       },
       "poverty": {
-        "title": "Pauvreté multidimensionnelle (IPM)",
-        "inSentence": "pauvreté multidimensionnelle",
+        "title": "Indice de pauvreté multidimensionnelle (IPM)",
+        "inSentence": "Indice de pauvreté multidimensionnelle",
         "description": "Indice de pauvreté multidimensionnelle issu de la dernière enquête auprès des ménages : 0 signifie aucune pauvreté, 1 la plus grave.",
         "value": "IPM {value}",
         "headcountRatio": "{share, number, ::percent} de personnes pauvres",
