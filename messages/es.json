@@ -4724,8 +4724,22 @@
         "title": "Inseguridad alimentaria (CIF fase 3+)",
         "inSentence": "inseguridad alimentaria",
         "description": "Proporción de personas en fase 3 de la CIF (crisis) o peor, según el análisis actual.",
-        "value": "{value} de personas en fase 3+",
-        "populationInPhase": "{count, number} personas en fase 3+"
+        "value": "<b>{value}</b> de personas en fase 3+",
+        "populationInPhase": "Personas en fase 3+"
+      },
+      "poverty": {
+        "title": "Índice de Pobreza Multidimensional (IPM)",
+        "inSentence": "Índice de Pobreza Multidimensional",
+        "description": "Índice de Pobreza Multidimensional de la última encuesta de hogares: 0 es sin pobreza, 1 es la más grave.",
+        "value": "IPM <b>{value}</b>",
+        "headcountRatio": "Pobres",
+        "inSeverePoverty": "Pobreza grave"
+      },
+      "presence": {
+        "title": "Presencia operativa (3W)",
+        "inSentence": "presencia operativa",
+        "description": "Número de organizaciones humanitarias que trabajan en cada zona, según el 3W de OCHA (quién hace qué y dónde).",
+        "value": "{count, plural, one {<b>#</b> organización} other {<b>#</b> organizaciones}}"
       }
     },
     "errors": {
@@ -4894,7 +4908,8 @@
         "expand": "Mostrar capas contextuales",
         "show": "Mostrar {name}",
         "groups": {
-          "food-security-poverty": "Seguridad alimentaria y pobreza"
+          "food-security-poverty": "Seguridad alimentaria y pobreza",
+          "operational": "Operativo"
         }
       }
     },
@@ -4997,14 +5012,19 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "Sin datos",
       "source": "Fuente: {source}",
       "sources": {
-        "ipc": "CIF vía HDX HAPI"
-      }
+        "ipc": "CIF vía HDX HAPI",
+        "mpi": "IPM de OPHI vía HDX HAPI",
+        "ocha3w": "3W de OCHA"
+      },
+      "survey": "encuesta {years}",
+      "asOf": "al {date}"
     },
     "contextualTooltip": {
-      "period": "Datos de {period}"
+      "period": "Datos: {period}"
     }
   },
   "whatsNew": {

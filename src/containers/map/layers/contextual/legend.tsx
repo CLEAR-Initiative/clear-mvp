@@ -6,17 +6,19 @@ import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-laye
 import type { LegendProps } from "../types";
 import { CLASS_TOKENS, CONTEXTUAL_STYLE, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
+import { Swatch } from "./swatch";
 import { useFormatPeriod } from "./use-format-period";
 import classes from "./legend.module.css";
 
 export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
-  const formatPeriod = useFormatPeriod();
+  const formatPeriod = useFormatPeriod(layer);
   const { status, place, values, refetch } = useContextualData(layer);
   const { breaks, hasZero, sourceKey } = CONTEXTUAL_LAYERS[layer];
   const tokens = CLASS_TOKENS[layer];
-  const number = (value: number) => format.number(value, CONTEXTUAL_STYLE[layer].format);
+  const { format: valueFormat, legendFormat = valueFormat } = CONTEXTUAL_STYLE[layer];
+  const number = (value: number) => format.number(value, legendFormat);
 
   if (status === "global") return <p className={classes.message}>{t("selectCountry")}</p>;
   if (status === "no-data" && place.kind !== "global") {
@@ -33,13 +35,22 @@ export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLay
     );
   }
 
-  const labels = [
-    t("below", { value: number(breaks[0]) }),
-    t("range", { from: number(breaks[0]), to: number(breaks[1]) }),
-    t("range", { from: number(breaks[1]), to: number(breaks[2]) }),
-    t("range", { from: number(breaks[2]), to: number(breaks[3]) }),
-    t("atLeast", { value: number(breaks[3]) }),
-  ];
+  const labels =
+    CONTEXTUAL_STYLE[layer].labels === "count"
+      ? [
+          t("range", { from: number(hasZero ? 1 : 0), to: number(breaks[0] - 1) }),
+          t("range", { from: number(breaks[0]), to: number(breaks[1] - 1) }),
+          t("range", { from: number(breaks[1]), to: number(breaks[2] - 1) }),
+          t("range", { from: number(breaks[2]), to: number(breaks[3] - 1) }),
+          t("above", { value: number(breaks[3] - 1) }),
+        ]
+      : [
+          t("below", { value: number(breaks[0]) }),
+          t("range", { from: number(breaks[0]), to: number(breaks[1]) }),
+          t("range", { from: number(breaks[1]), to: number(breaks[2]) }),
+          t("range", { from: number(breaks[2]), to: number(breaks[3]) }),
+          t("atLeast", { value: number(breaks[3]) }),
+        ];
 
   return (
     <div className={classes.root}>
@@ -63,12 +74,12 @@ export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLay
       </ul>
       <ul className={classes.extra}>
         <li className={classes.extraStep}>
-          <span className={classes.extraSwatch} style={{ background: `var(${tokens["no-data"]})` }} />
+          <Swatch layer={layer} cls="no-data" />
           {t("noData")}
         </li>
         {hasZero && (
           <li className={classes.extraStep}>
-            <span className={classes.zeroSwatch} style={{ background: `var(${tokens.zero})` }} />
+            <Swatch layer={layer} cls="zero" />
             {number(0)}
           </li>
         )}
