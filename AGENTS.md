@@ -125,6 +125,14 @@ you make a decision that a future reader would otherwise reverse, add an ADR.
   `src/lib/report-handled-error.ts`, with a `feature` and `stage`. Sentry only sees errors that
   throw past us, so a handled error that isn't reported never reaches GlitchTip or Matrix.
 - Keep tRPC procedures thin. Business rules belong in clear-api; this app shapes data for the UI.
+- Lint bans React misuse and suppression comments in `src` (CLEAR ADR 0003): the React
+  Compiler rules of `eslint-plugin-react-hooks` 7, `eslint-plugin-react-you-might-not-need-an-effect`,
+  `setTimeout` / `setInterval` / `requestAnimationFrame`, `eslint-disable` comments, and
+  `@ts-ignore` / `@ts-expect-error`. Use derived state, an event handler or a query hook
+  instead (react.dev, "You Might Not Need an Effect"). Fix the code; do not add a comment
+  that turns the rule off. The old violations are frozen in `eslint-suppressions.json`. Never
+  raise a count there. When you remove a violation, run `bunx eslint . --prune-suppressions`
+  in the same PR, or lint fails on the stale entry.
 
 ## Related repositories
 

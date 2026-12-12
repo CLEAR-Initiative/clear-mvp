@@ -1,0 +1,1114 @@
+{
+  "src/app/(app)/admin/metrics/_components/progress-over-time.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/admin/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/analysis-desk.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/analysis-detail.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 4
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/analysis-home.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/analysis-tab.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/create-report-button.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/dark/dark-analysis.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    },
+    "react-hooks/static-components": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 7
+    },
+    "react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/dark/displacement-section.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/scope-map.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/app-shell.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_components/brief-copy-button.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_components/brief-date-filter.tsx": {
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_components/brief-items.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_components/brief-pdf-button.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_components/brief-test-button.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/brief/_hooks/use-brief-autosave.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/cash/_components/distribution-wizard.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/dashboard/_components/create-alert-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/dashboard/_components/map-section.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 4
+    }
+  },
+  "src/app/(app)/detection/_components/create-alert-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_components/events-tab.tsx": {
+    "react-hooks/preserve-manual-memoization": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_components/map-first/date-menu.tsx": {
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_components/map-first/detection-marker-preview.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_components/map-first/map-first-view.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/detection/_components/map-first/place-labels.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_components/map-first/query-bar.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_hooks/use-detection-filters.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 13
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 8
+    }
+  },
+  "src/app/(app)/detection/_hooks/use-detection-url-sync.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/detection/_hooks/use-facet-counts.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 3
+    }
+  },
+  "src/app/(app)/detection/_hooks/use-history-feed.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 12
+    }
+  },
+  "src/app/(app)/detection/page.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 10
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 10
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 10
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 9
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 14
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 6
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/inbox/_components/add-to-clear-modal.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/inbox/_components/reading-pane.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/inbox/_components/voice-note.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/inbox/page.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 5
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 17
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 6
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/knowledge/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 3
+    }
+  },
+  "src/app/(app)/map-v2/_components/map-panel/crisis-layer.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map-v2/_components/use-place-fit.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 5
+    }
+  },
+  "src/app/(app)/map/_components/map-loading-overlay.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map/_components/map-marker-detail.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map/_components/map-place-search.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    },
+    "react-hooks/immutability": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 13
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 15
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 23
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 30
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/profile/_components/NotificationPreferencesSection.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/profile/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    }
+  },
+  "src/app/api/agent/source/[fileId]/route.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/auth/reset-password/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/global-error.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/app/observe/page.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/app/verify-email/[token]/page.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/app/welcome/profile/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/app/welcome/settings/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 2
+    }
+  },
+  "src/components/agent/agent-drawer.test.tsx": {
+    "react-hooks/globals": {
+      "count": 1
+    }
+  },
+  "src/components/agent/agent-drawer.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 1
+    }
+  },
+  "src/components/agent/agent-navigation.test.tsx": {
+    "react-hooks/globals": {
+      "count": 1
+    }
+  },
+  "src/components/agent/agent-provider.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-chain-state-updates": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 5
+    }
+  },
+  "src/components/agent/use-agent-deep-link.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 5
+    }
+  },
+  "src/components/analytics/usage-tracker.test.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/components/analytics/usage-tracker.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/components/create-signal-modal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/components/crisis-detail/crisis-detail-content.tsx": {
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/crisis/create-crisis-modal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/components/event-detail/event-detail-content.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "src/components/event-detail/event-detail-drawer.tsx": {
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 5
+    }
+  },
+  "src/components/location-challenge/location-challenge-map.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 3
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 8
+    }
+  },
+  "src/components/location-challenge/location-challenge-modal.tsx": {
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/components/location-challenge/location-point-picker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 3
+    }
+  },
+  "src/components/map/crisis-map.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 6
+    },
+    "no-restricted-syntax": {
+      "count": 15
+    },
+    "react-hooks/refs": {
+      "count": 9
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 35
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 6
+    }
+  },
+  "src/components/map/minimap-card.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/components/map/presence-map-mode.test.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/components/map/presence-map-mode.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    }
+  },
+  "src/components/nav-sidebar.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/onboarding/product-tour-host.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 3
+    }
+  },
+  "src/components/onboarding/product-tour.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 4
+    },
+    "react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/components/page-transition.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/containers/map/controls/index.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/containers/map/controls/search.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 2
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/containers/map/hooks/use-map-offset.ts": {
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    }
+  },
+  "src/containers/map/hooks/use-show-after-delay.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/containers/map/hooks/use-theme-color.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/containers/map/hooks/use-timeframe.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/containers/map/index.tsx": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 4
+    }
+  },
+  "src/containers/map/layer-manager/index.tsx": {
+    "react-you-might-not-need-an-effect/no-pass-data-to-parent": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-pass-live-state-to-parent": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/contextual/layer.tsx": {
+    "react-you-might-not-need-an-effect/no-pass-data-to-parent": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/contextual/use-inspected-unit.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/detections/layer.tsx": {
+    "react-you-might-not-need-an-effect/no-pass-data-to-parent": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/detections/use-selection-blink.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/containers/map/layers/detections/use-signal-clusters.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/detections/use-signal-tooltip.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/containers/map/timeline/index.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-active-team.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    },
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 2
+    }
+  },
+  "src/hooks/use-detail-keyboard-scrub.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-derived-state": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-entity-navigation.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/hooks/use-event-navigation.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    }
+  },
+  "src/hooks/use-is-dark.ts": {
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-last-focused-country.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/hooks/use-navigation-map-display.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-external-store-subscription": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-optimistic-nav-segment.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-adjust-state-on-prop-change": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-sliding-nav-indicator.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/lib/agent-current-view.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/lib/analysis-report.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/lib/analytics/events.test.ts": {
+    "@typescript-eslint/ban-ts-comment": {
+      "count": 2
+    }
+  },
+  "src/lib/analytics/use-once-per-view.ts": {
+    "react-hooks/refs": {
+      "count": 5
+    },
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 2
+    }
+  },
+  "src/lib/brief/ordered-saver.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/lib/e2e/e2e-hooks.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/lib/inbox-badge.ts": {
+    "react-you-might-not-need-an-effect/no-event-handler": {
+      "count": 1
+    }
+  },
+  "src/lib/map/load-mapbox-gl.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/lib/map/safe-paint.ts": {
+    "@eslint-community/eslint-comments/no-use": {
+      "count": 1
+    }
+  },
+  "src/middleware.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/providers/working-country-provider.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-you-might-not-need-an-effect/no-initialize-state": {
+      "count": 1
+    }
+  },
+  "src/server/api/fetch-all-pages.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/api/routers/auth.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/api/routers/ground-inbox.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/hapi.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/session.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  }
+}

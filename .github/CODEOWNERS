@@ -19,6 +19,8 @@
 /next.config.js                    @positonic @Prajjawalk
 /.coderabbit.yaml                  @positonic @Prajjawalk
 /.github/                          @positonic @Prajjawalk
+# The lint ratchet: a raised count lets a new violation in
+/eslint-suppressions.json          @positonic @Prajjawalk
 
 # Agent instructions
 /AGENTS.md                         @positonic
