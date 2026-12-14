@@ -4724,8 +4724,22 @@
         "title": "انعدام الأمن الغذائي (المرحلة 3+ من التصنيف المرحلي المتكامل)",
         "inSentence": "انعدام الأمن الغذائي",
         "description": "نسبة السكان في المرحلة 3 (أزمة) أو أسوأ من التصنيف المرحلي المتكامل، وفق التحليل الحالي.",
-        "value": "{value} من السكان في المرحلة 3+",
-        "populationInPhase": "{count, number} شخص في المرحلة 3+"
+        "value": "<b>{value}</b> من السكان في المرحلة 3+",
+        "populationInPhase": "السكان في المرحلة 3+"
+      },
+      "poverty": {
+        "title": "مؤشر الفقر متعدد الأبعاد (MPI)",
+        "inSentence": "مؤشر الفقر متعدد الأبعاد",
+        "description": "مؤشر الفقر متعدد الأبعاد من أحدث مسح للأسر: 0 يعني لا فقر، و1 هو الأشد.",
+        "value": "MPI <b>{value}</b>",
+        "headcountRatio": "فقراء",
+        "inSeverePoverty": "فقر شديد"
+      },
+      "presence": {
+        "title": "الحضور العملياتي (3W)",
+        "inSentence": "الحضور العملياتي",
+        "description": "عدد المنظمات الإنسانية العاملة في كل منطقة، من بيانات 3W لمكتب أوتشا (من يفعل ماذا وأين).",
+        "value": "{count, plural, zero {لا منظمات} one {منظمة واحدة} two {منظمتان} few {<b>#</b> منظمات} many {<b>#</b> منظمة} other {<b>#</b> منظمة}}"
       }
     },
     "errors": {
@@ -4894,7 +4908,8 @@
         "expand": "إظهار الطبقات السياقية",
         "show": "إظهار {name}",
         "groups": {
-          "food-security-poverty": "الأمن الغذائي والفقر"
+          "food-security-poverty": "الأمن الغذائي والفقر",
+          "operational": "العمليات"
         }
       }
     },
@@ -4997,14 +5012,19 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "لا توجد بيانات",
       "source": "المصدر: {source}",
       "sources": {
-        "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI"
-      }
+        "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
+        "mpi": "MPI من OPHI عبر HDX HAPI",
+        "ocha3w": "3W من أوتشا"
+      },
+      "survey": "مسح {years}",
+      "asOf": "حتى {date}"
     },
     "contextualTooltip": {
-      "period": "بيانات {period}"
+      "period": "البيانات: {period}"
     }
   },
   "whatsNew": {

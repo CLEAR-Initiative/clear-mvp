@@ -22,5 +22,18 @@
       "/Users/james/code/clear-mvp",
       "/Users/james/code/clear-api/src/resolvers"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/correction-check.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }

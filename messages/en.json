@@ -4724,8 +4724,22 @@
         "title": "Food insecurity (IPC phase 3+)",
         "inSentence": "food insecurity",
         "description": "Share of people in IPC phase 3 (crisis) or worse, from the current analysis.",
-        "value": "{value} of people in phase 3+",
-        "populationInPhase": "{count, number} people in phase 3+"
+        "value": "<b>{value}</b> of people in phase 3+",
+        "populationInPhase": "People in phase 3+"
+      },
+      "poverty": {
+        "title": "Multidimensional Poverty Index (MPI)",
+        "inSentence": "Multidimensional Poverty Index",
+        "description": "Multidimensional Poverty Index from the latest household survey: 0 is no poverty, 1 is the most severe.",
+        "value": "MPI <b>{value}</b>",
+        "headcountRatio": "Poor",
+        "inSeverePoverty": "Severe poverty"
+      },
+      "presence": {
+        "title": "Operational presence (3W)",
+        "inSentence": "operational presence",
+        "description": "Number of humanitarian organisations working in each area, from OCHA's 3W (who does what, where).",
+        "value": "{count, plural, one {<b>#</b> organisation} other {<b>#</b> organisations}}"
       }
     },
     "errors": {
@@ -4894,7 +4908,8 @@
         "expand": "Show contextual layers",
         "show": "Show {name}",
         "groups": {
-          "food-security-poverty": "Food security & poverty"
+          "food-security-poverty": "Food security & poverty",
+          "operational": "Operational"
         }
       }
     },
@@ -4997,14 +5012,19 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "No data",
       "source": "Source: {source}",
       "sources": {
-        "ipc": "IPC via HDX HAPI"
-      }
+        "ipc": "IPC via HDX HAPI",
+        "mpi": "OPHI MPI via HDX HAPI",
+        "ocha3w": "OCHA 3W"
+      },
+      "survey": "{years} survey",
+      "asOf": "as of {date}"
     },
     "contextualTooltip": {
-      "period": "Data for {period}"
+      "period": "Data: {period}"
     }
   },
   "whatsNew": {

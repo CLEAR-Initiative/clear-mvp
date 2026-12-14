@@ -37,3 +37,70 @@ describe("food-security reducer", () => {
     expect(reduce(null).value).toBeNull();
   });
 });
+
+describe("poverty reducer", () => {
+  const reduce = REDUCERS.poverty;
+  const blob = (records: unknown[]) => ({
+    records,
+    reference_period_start: "2022-01-01T00:00:00",
+    reference_period_end: "2023-12-31T23:59:59",
+    admin_level: 1,
+  });
+
+  it("takes mpi as the value and the headcount and severe poverty shares as extras", () => {
+    const result = reduce(
+      blob([{ mpi: 0.272, headcount_ratio: 55.9, intensity_of_deprivation: 48.6, in_severe_poverty: 24.9 }]),
+    );
+    expect(result).toEqual({
+      value: 0.272,
+      extras: { headcountRatio: 55.9, inSeverePoverty: 24.9 },
+      period: { kind: "range", start: "2022-01-01", end: "2023-12-31" },
+    });
+  });
+
+  it("is No data when the record has no mpi", () => {
+    expect(reduce(blob([{ headcount_ratio: 55.9 }])).value).toBeNull();
+    expect(reduce(blob([])).value).toBeNull();
+  });
+});
+
+describe("presence reducer", () => {
+  const reduce = REDUCERS.presence;
+  const sector = (name: string, org_count: number) => ({ code: name.toLowerCase(), name, org_count });
+
+  it("takes total_org_count as the value, sectors with organisations by count, and as_of as the period", () => {
+    const result = reduce({
+      as_of: "2026-07-31",
+      total_org_count: 30,
+      sectors: [
+        sector("Shelter", 3),
+        sector("Health", 12),
+        sector("WASH", 8),
+        sector("Education", 0),
+        sector("Protection", 5),
+        sector("Food Security", 10),
+        sector("Nutrition", 4),
+        sector("Logistics", 1),
+      ],
+    });
+    expect(result).toEqual({
+      value: 30,
+      extras: {
+        sectors: [
+          { name: "Health", orgCount: 12 },
+          { name: "Food Security", orgCount: 10 },
+          { name: "WASH", orgCount: 8 },
+          { name: "Protection", orgCount: 5 },
+          { name: "Nutrition", orgCount: 4 },
+          { name: "Shelter", orgCount: 3 },
+          { name: "Logistics", orgCount: 1 },
+        ],
+      },
+      period: { kind: "range", start: "2026-07-31", end: "2026-07-31" },
+    });
+  });
+
+  it("keeps an explicit 0 as the value, so it draws as Zero and not No data", () => {
+    expect(reduce({ as_of: "2026-07-31", total_org_count: 0, sectors: [] }).value).toBe(0);
+  });
+});

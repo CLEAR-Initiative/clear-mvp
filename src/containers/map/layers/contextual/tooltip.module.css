@@ -1,0 +1,30 @@
+.value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}

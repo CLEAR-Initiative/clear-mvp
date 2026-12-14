@@ -4,8 +4,41 @@ export type ClassKey = `${ContextualClass}`;
 
 export const RAMP_CLASSES = ["0", "1", "2", "3", "4"] as const satisfies readonly ClassKey[];
 
-export const CONTEXTUAL_STYLE: Record<ContextualLayerId, { ramp: string; format: { style: "percent" | "decimal"; maximumFractionDigits: number } }> = {
-  "food-security": { ramp: "--choropleth-food-security", format: { style: "percent", maximumFractionDigits: 0 } },
+export type PeriodStyle = "months" | "survey" | "asOf";
+
+export type LabelStyle = "threshold" | "count";
+
+type NumberStyle = { style: "percent" | "decimal"; minimumFractionDigits?: number; maximumFractionDigits: number };
+
+export const CONTEXTUAL_STYLE: Record<
+  ContextualLayerId,
+  {
+    ramp: string;
+    format: NumberStyle;
+    legendFormat?: NumberStyle;
+    period: PeriodStyle;
+    labels: LabelStyle;
+  }
+> = {
+  "food-security": {
+    ramp: "--choropleth-food-security",
+    format: { style: "percent", maximumFractionDigits: 0 },
+    period: "months",
+    labels: "threshold",
+  },
+  poverty: {
+    ramp: "--choropleth-poverty",
+    format: { style: "decimal", minimumFractionDigits: 3, maximumFractionDigits: 3 },
+    legendFormat: { style: "decimal", maximumFractionDigits: 2 },
+    period: "survey",
+    labels: "threshold",
+  },
+  presence: {
+    ramp: "--choropleth-presence",
+    format: { style: "decimal", maximumFractionDigits: 0 },
+    period: "asOf",
+    labels: "count",
+  },
 };
 
 function classTokens(ramp: string): Record<ClassKey, string> {

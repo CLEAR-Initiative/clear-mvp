@@ -4724,8 +4724,22 @@
         "title": "Insécurité alimentaire (IPC phase 3+)",
         "inSentence": "insécurité alimentaire",
         "description": "Part de la population en phase 3 de l'IPC (crise) ou pire, selon l'analyse actuelle.",
-        "value": "{value} de la population en phase 3+",
-        "populationInPhase": "{count, number} personnes en phase 3+"
+        "value": "<b>{value}</b> de la population en phase 3+",
+        "populationInPhase": "Personnes en phase 3+"
+      },
+      "poverty": {
+        "title": "Indice de pauvreté multidimensionnelle (IPM)",
+        "inSentence": "Indice de pauvreté multidimensionnelle",
+        "description": "Indice de pauvreté multidimensionnelle issu de la dernière enquête auprès des ménages : 0 signifie aucune pauvreté, 1 la plus grave.",
+        "value": "IPM <b>{value}</b>",
+        "headcountRatio": "Pauvres",
+        "inSeverePoverty": "Pauvreté sévère"
+      },
+      "presence": {
+        "title": "Présence opérationnelle (3W)",
+        "inSentence": "présence opérationnelle",
+        "description": "Nombre d'organisations humanitaires actives dans chaque zone, d'après le 3W d'OCHA (qui fait quoi, où).",
+        "value": "{count, plural, one {<b>#</b> organisation} other {<b>#</b> organisations}}"
       }
     },
     "errors": {
@@ -4894,7 +4908,8 @@
         "expand": "Afficher les couches contextuelles",
         "show": "Afficher {name}",
         "groups": {
-          "food-security-poverty": "Sécurité alimentaire et pauvreté"
+          "food-security-poverty": "Sécurité alimentaire et pauvreté",
+          "operational": "Opérationnel"
         }
       }
     },
@@ -4997,14 +5012,19 @@
       "below": "<{value}",
       "range": "{from}–{to}",
       "atLeast": "≥{value}",
+      "above": ">{value}",
       "noData": "Aucune donnée",
       "source": "Source : {source}",
       "sources": {
-        "ipc": "IPC via HDX HAPI"
-      }
+        "ipc": "IPC via HDX HAPI",
+        "mpi": "IPM de l'OPHI via HDX HAPI",
+        "ocha3w": "3W d'OCHA"
+      },
+      "survey": "enquête {years}",
+      "asOf": "au {date}"
     },
     "contextualTooltip": {
-      "period": "Données pour {period}"
+      "period": "Données : {period}"
     }
   },
   "whatsNew": {
