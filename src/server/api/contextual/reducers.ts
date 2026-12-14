@@ -13,7 +13,17 @@ export interface ReducedValue {
   period: ContextualPeriod | null;
 }
 
-type Reducer = (data: unknown) => ReducedValue;
+export interface ContextualRound {
+  round: number;
+  date: string;
+  value: number | null;
+}
+
+export interface Reduced extends ReducedValue {
+  rounds?: readonly ContextualRound[];
+}
+
+type Reducer = (data: unknown) => Reduced;
 
 const NO_VALUE: ReducedValue = { value: null, extras: {}, period: null };
 
@@ -75,8 +85,40 @@ function reducePresence(data: unknown): ReducedValue {
   };
 }
 
+export const roundKey = ({ round, date }: Pick<ContextualRound, "round" | "date">) => `${round}/${date}`;
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
+
+function dtmRound(data: unknown): ContextualRound | null {
+  const blob = asRecord(data);
+  const round = asNumber(blob?.round_number);
+  const date = typeof blob?.reporting_date === "string" ? ISO_DAY.exec(blob.reporting_date)?.[0] : null;
+  if (round == null || !date) return null;
+  return { round, date, value: asNumber(blob?.population_displaced) };
+}
+
+function reduceDisplacement(data: unknown): Reduced {
+  const blob = asRecord(data);
+  if (!blob) return NO_VALUE;
+  const byRound = new Map<string, ContextualRound>();
+  for (const candidate of [blob, ...(Array.isArray(blob.recent_rounds) ? blob.recent_rounds : [])]) {
+    const round = dtmRound(candidate);
+    const key = round && roundKey(round);
+    if (round && key && !byRound.has(key)) byRound.set(key, round);
+  }
+  const rounds = [...byRound.values()].sort((a, b) => b.date.localeCompare(a.date) || b.round - a.round);
+  const latest = rounds[0];
+  return {
+    value: latest?.value ?? null,
+    extras: {},
+    period: latest ? { kind: "round", round: latest.round, date: latest.date } : null,
+    rounds,
+  };
+}
+
 export const REDUCERS: Record<ContextualLayerId, Reducer> = {
   "food-security": reduceFoodSecurity,
   poverty: reducePoverty,
   presence: reducePresence,
+  displacement: reduceDisplacement,
 };

@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import type { ContextualLayerId, ContextualPeriod } from "~/lib/contextual-layers";
+import { periodKey, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
 import { CONTEXTUAL_STYLE } from "./config";
 
 const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -9,6 +9,12 @@ export function useFormatPeriod(layer: ContextualLayerId) {
   const t = useTranslations("mapV2.contextualLegend");
   const style = CONTEXTUAL_STYLE[layer].period;
   return (period: ContextualPeriod) => {
+    if (period.kind === "round") {
+      return t("round", {
+        round: period.round,
+        date: format.dateTime(utcDay(period.date), { month: "short", year: "numeric", timeZone: "UTC" }),
+      });
+    }
     const start = utcDay(period.start);
     const end = utcDay(period.end);
     if (style === "asOf") {
@@ -22,4 +28,4 @@ export function useFormatPeriod(layer: ContextualLayerId) {
 }
 
 export const samePeriod = (a: ContextualPeriod | null, b: ContextualPeriod | null) =>
-  a?.start === b?.start && a?.end === b?.end;
+  (a && periodKey(a)) === (b && periodKey(b));

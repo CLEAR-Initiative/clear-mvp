@@ -4740,6 +4740,12 @@
         "inSentence": "presencia operativa",
         "description": "Número de organizaciones humanitarias que trabajan en cada zona, según el 3W de OCHA (quién hace qué y dónde).",
         "value": "{count, plural, one {<b>#</b> organización} other {<b>#</b> organizaciones}}"
+      },
+      "displacement": {
+        "title": "Desplazamiento (DTM de la OIM)",
+        "inSentence": "desplazamiento",
+        "description": "Número de personas desplazadas internas (PDI) en cada zona, según una ronda de evaluación de la DTM de la OIM por país.",
+        "value": "{count, plural, one {<b>#</b> persona desplazada} other {<b>#</b> personas desplazadas}}"
       }
     },
     "errors": {
@@ -4909,7 +4915,8 @@
         "show": "Mostrar {name}",
         "groups": {
           "food-security-poverty": "Seguridad alimentaria y pobreza",
-          "operational": "Operativo"
+          "operational": "Operativo",
+          "displacement": "Desplazamiento"
         }
       }
     },
@@ -5018,10 +5025,12 @@
       "sources": {
         "ipc": "CIF vía HDX HAPI",
         "mpi": "IPM de OPHI vía HDX HAPI",
-        "ocha3w": "3W de OCHA"
+        "ocha3w": "3W de OCHA",
+        "dtm": "DTM de la OIM"
       },
       "survey": "encuesta {years}",
-      "asOf": "al {date}"
+      "asOf": "al {date}",
+      "round": "Ronda {round} de la DTM, {date}"
     },
     "contextualTooltip": {
       "period": "Datos: {period}"

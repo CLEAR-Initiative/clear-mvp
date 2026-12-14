@@ -4,11 +4,16 @@ export type ClassKey = `${ContextualClass}`;
 
 export const RAMP_CLASSES = ["0", "1", "2", "3", "4"] as const satisfies readonly ClassKey[];
 
-export type PeriodStyle = "months" | "survey" | "asOf";
+export type PeriodStyle = "months" | "survey" | "asOf" | "round";
 
 export type LabelStyle = "threshold" | "count";
 
-type NumberStyle = { style: "percent" | "decimal"; minimumFractionDigits?: number; maximumFractionDigits: number };
+type NumberStyle = {
+  style: "percent" | "decimal";
+  notation?: "compact";
+  minimumFractionDigits?: number;
+  maximumFractionDigits: number;
+};
 
 export const CONTEXTUAL_STYLE: Record<
   ContextualLayerId,
@@ -38,6 +43,13 @@ export const CONTEXTUAL_STYLE: Record<
     format: { style: "decimal", maximumFractionDigits: 0 },
     period: "asOf",
     labels: "count",
+  },
+  displacement: {
+    ramp: "--choropleth-displacement",
+    format: { style: "decimal", maximumFractionDigits: 0 },
+    legendFormat: { style: "decimal", notation: "compact", maximumFractionDigits: 0 },
+    period: "round",
+    labels: "threshold",
   },
 };
 

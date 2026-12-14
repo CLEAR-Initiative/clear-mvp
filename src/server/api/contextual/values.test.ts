@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContextualPeriod } from "~/lib/contextual-layers";
-import { valuesForPlace, type ReducedRow } from "./values";
+import { summarizePeriod, valuesForPlace, type ReducedRow } from "./values";
 
 const current: ContextualPeriod = { kind: "range", start: "2026-02-01", end: "2026-05-31" };
 const older: ContextualPeriod = { kind: "range", start: "2024-04-01", end: "2025-05-31" };
@@ -38,5 +38,13 @@ describe("valuesForPlace legend period", () => {
       period: null,
       periodMostAreas: false,
     });
+  });
+});
+
+describe("summarizePeriod with DTM rounds", () => {
+  it("tells rounds apart, so mixed rounds read as most areas", () => {
+    const r46: ContextualPeriod = { kind: "round", round: 46, date: "2024-04-15" };
+    const r47: ContextualPeriod = { kind: "round", round: 47, date: "2024-06-30" };
+    expect(summarizePeriod([r46, r46, r47])).toEqual({ period: r46, periodMostAreas: true });
   });
 });

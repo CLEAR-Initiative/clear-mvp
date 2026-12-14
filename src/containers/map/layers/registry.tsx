@@ -39,6 +39,12 @@ export const LAYERS = {
     Component: (props: LayerProps) => <ContextualLayer layer="presence" {...props} />,
     Legend: (props: LegendProps) => <ContextualLegend layer="presence" {...props} />,
   },
+  displacement: {
+    kind: "contextual",
+    group: CONTEXTUAL_LAYERS.displacement.group,
+    Component: (props: LayerProps) => <ContextualLayer layer="displacement" {...props} />,
+    Legend: (props: LegendProps) => <ContextualLegend layer="displacement" {...props} />,
+  },
 } satisfies Record<string, LayerDefinition>;
 
 export type LayerId = keyof typeof LAYERS;

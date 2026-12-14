@@ -104,3 +104,54 @@ describe("presence reducer", () => {
     expect(reduce({ as_of: "2026-07-31", total_org_count: 0, sectors: [] }).value).toBe(0);
   });
 });
+
+describe("displacement reducer", () => {
+  const reduce = REDUCERS.displacement;
+
+  it("lists every round, newest first, and takes the newest as value and period", () => {
+    const result = reduce({
+      round_number: 47,
+      reporting_date: "2024-06-30T00:00:00Z",
+      population_displaced: 9000,
+      recent_rounds: [
+        { round_number: 47, reporting_date: "2024-06-30T00:00:00Z", population_displaced: 9000 },
+        { round_number: 46, reporting_date: "2024-04-15T00:00:00Z", population_displaced: 0 },
+      ],
+    });
+    expect(result).toEqual({
+      value: 9000,
+      extras: {},
+      period: { kind: "round", round: 47, date: "2024-06-30" },
+      rounds: [
+        { round: 47, date: "2024-06-30", value: 9000 },
+        { round: 46, date: "2024-04-15", value: 0 },
+      ],
+    });
+  });
+
+  it("drops a round whose reporting date is not an ISO date", () => {
+    const result = reduce({
+      round_number: 47,
+      reporting_date: "30/06/2024",
+      population_displaced: 9000,
+      recent_rounds: [{ round_number: 46, reporting_date: "2024-04-15T00:00:00Z", population_displaced: 700 }],
+    });
+    expect(result.rounds).toEqual([{ round: 46, date: "2024-04-15", value: 700 }]);
+  });
+
+  it("keeps two surveys that share a round number, newest date first", () => {
+    const result = reduce({
+      round_number: 3,
+      reporting_date: "2017-12-31T00:00:00Z",
+      population_displaced: 500,
+      recent_rounds: [
+        { round_number: 3, reporting_date: "2017-12-31T00:00:00Z", population_displaced: 500 },
+        { round_number: 3, reporting_date: "2026-01-31T00:00:00Z", population_displaced: 800 },
+      ],
+    });
+    expect(result.rounds).toEqual([
+      { round: 3, date: "2026-01-31", value: 800 },
+      { round: 3, date: "2017-12-31", value: 500 },
+    ]);
+  });
+});

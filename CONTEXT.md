@@ -819,6 +819,14 @@ An admin unit with no current value for the active **Area figure**. It is never 
 **Zero** is a reported value of 0.
 _Avoid_: grey for zero, white for no data.
 
+**Round**:
+One numbered IOM DTM data-collection pass over a country, named by its round number and its
+reporting date together: IOM reuses round numbers, so round 3 of 2017 and round 3 of 2026 are
+two different **Rounds**. The displacement **Area figure**
+shows one **Round** per country and admin level: the one that covers the most units. A unit
+not assessed in that **Round** is **No data**, even when another **Round** has a value for it.
+_Avoid_: mixing rounds on one map; "survey" or "wave" for a **Round**.
+
 ### Situation Analysis
 
 **Situation Analysis**:

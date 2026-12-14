@@ -4740,6 +4740,12 @@
         "inSentence": "الحضور العملياتي",
         "description": "عدد المنظمات الإنسانية العاملة في كل منطقة، من بيانات 3W لمكتب أوتشا (من يفعل ماذا وأين).",
         "value": "{count, plural, zero {لا منظمات} one {منظمة واحدة} two {منظمتان} few {<b>#</b> منظمات} many {<b>#</b> منظمة} other {<b>#</b> منظمة}}"
+      },
+      "displacement": {
+        "title": "النزوح (مصفوفة تتبع النزوح)",
+        "inSentence": "النزوح",
+        "description": "عدد النازحين داخليًا في كل منطقة، من جولة تقييم واحدة لكل بلد من مصفوفة تتبع النزوح التابعة للمنظمة الدولية للهجرة.",
+        "value": "{count, plural, zero {لا نازحين} one {نازح واحد} two {نازحان} few {<b>#</b> نازحين} many {<b>#</b> نازحًا} other {<b>#</b> نازح}}"
       }
     },
     "errors": {
@@ -4909,7 +4915,8 @@
         "show": "إظهار {name}",
         "groups": {
           "food-security-poverty": "الأمن الغذائي والفقر",
-          "operational": "العمليات"
+          "operational": "العمليات",
+          "displacement": "النزوح"
         }
       }
     },
@@ -5018,10 +5025,12 @@
       "sources": {
         "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
         "mpi": "MPI من OPHI عبر HDX HAPI",
-        "ocha3w": "3W من أوتشا"
+        "ocha3w": "3W من أوتشا",
+        "dtm": "مصفوفة تتبع النزوح (IOM DTM)"
       },
       "survey": "مسح {years}",
-      "asOf": "حتى {date}"
+      "asOf": "حتى {date}",
+      "round": "الجولة {round} من مصفوفة تتبع النزوح، {date}"
     },
     "contextualTooltip": {
       "period": "البيانات: {period}"
