@@ -134,11 +134,17 @@ you make a decision that a future reader would otherwise reverse, add an ADR.
   `myOrganisations` query, with no `useHydrated()` call. The safe pattern: call `useHydrated()`
   in the same component and render the loading view until it is true. For flags, use
   `useFeatureFlags` or `useFeatureEnabled`, which do this for you; never query
-  `featureFlags.getAll` directly. ESLint (`no-restricted-syntax` in `eslint.config.mjs`) fails on
-  the unsafe pattern. Existing cases are held in `eslint-suppressions.json`; when you fix one, run
-  `bunx eslint . --prune-suppressions`. A component that only uses the state in an effect, an
-  event handler or a query input still matches the rule: gate it, or say why it is safe in an
-  `eslint-disable-next-line` comment.
+  `featureFlags.getAll` directly. The ESLint rule `clear/no-ungated-shell-state` fails on the
+  unsafe pattern. A component that uses the state only in an effect, an event handler or a query
+  input also fails: check `hydrated` there too. Existing cases are in `eslint-suppressions.json`.
+- Lint bans React misuse and suppression comments in `src` (CLEAR ADR 0003): the React
+  Compiler rules of `eslint-plugin-react-hooks` 7, `eslint-plugin-react-you-might-not-need-an-effect`,
+  `setTimeout` / `setInterval` / `requestAnimationFrame`, `eslint-disable` comments, and
+  `@ts-ignore` / `@ts-expect-error`. Use derived state, an event handler or a query hook
+  instead (react.dev, "You Might Not Need an Effect"). Fix the code; do not add a comment
+  that turns the rule off. The old violations are frozen in `eslint-suppressions.json`. Never
+  raise a count there. When you remove a violation, run `bunx eslint . --prune-suppressions`
+  in the same PR, or lint fails on the stale entry.
 
 ## Related repositories
 
