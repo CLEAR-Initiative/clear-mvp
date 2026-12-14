@@ -4,6 +4,7 @@ import { FlatCompat } from "@eslint/eslintrc";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import reactHooks from "eslint-plugin-react-hooks";
 import noUselessEffect from "eslint-plugin-react-you-might-not-need-an-effect";
+import { noUngatedShellState } from "./eslint-rules/no-ungated-shell-state.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -39,41 +40,6 @@ const ratchetRules = {
     { "ts-ignore": true, "ts-expect-error": true, "ts-nocheck": true, "ts-check": false },
   ],
   "no-restricted-syntax": ["error", ...timerSelectors],
-};
-
-// Hydration race (React #418). The app shell starts teams.myTeams,
-// teams.myOrganisations and featureFlags.getAll in the browser, so the server
-// renders their results as "loading". If a result lands before a page's
-// Suspense boundary hydrates, a component that branches on it hydrates with
-// markup the server never sent, and React throws #418. A component that reads
-// one of these sources must call useHydrated() and render the server view
-// until it is true. Feature flags are safe through useFeatureFlags and
-// useFeatureEnabled, which do this for you.
-// This is its own rule, not more no-restricted-syntax selectors: suppressions are
-// counted per rule, so a removed timer would make room for a new ungated read.
-const ungated = ":function:not(:has(CallExpression[callee.name='useHydrated']))";
-const ungatedShellStateSelectors = [
-  `${ungated} CallExpression[callee.name=/^(useTeam|useOptionalTeam|useActiveTeam|useWorkingCountry|useTeamCountry|useScopedCountryOptions)$/]`,
-  `${ungated} CallExpression[callee.property.name=/^use(Suspense)?Query$/][callee.object.property.name=/^(myTeams|myOrganisations)$/]`,
-];
-const rawFlagsSelector =
-  "CallExpression[callee.object.property.name='getAll'][callee.object.object.property.name='featureFlags']";
-const noUngatedShellState = {
-  meta: {
-    type: "problem",
-    schema: [],
-    messages: {
-      ungated:
-        "This reads state the app shell fetches in the browser. Call useHydrated() from ~/hooks/use-hydrated in this component and render the loading view until it is true, or React can throw #418 (see eslint.config.mjs).",
-      rawFlags:
-        "Use useFeatureFlags or useFeatureEnabled from ~/components/feature-flags-provider. They hold the defaults until hydration ends, so React cannot throw #418.",
-    },
-  },
-  create: (context) => ({
-    [ungatedShellStateSelectors.join(", ")]: (node) =>
-      context.report({ node, messageId: "ungated" }),
-    [rawFlagsSelector]: (node) => context.report({ node, messageId: "rawFlags" }),
-  }),
 };
 
 const eslintConfig = [
