@@ -1,0 +1,142 @@
+{
+  "src/app/(app)/admin/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/analysis/analysis-detail.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/analysis/_components/situation/situation-tab.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/dashboard/_components/create-alert-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/dashboard/_components/world-country-panel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/detection/_hooks/use-detection-filters.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(app)/event/[id]/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map-v2/_components/map-panel/event-detail-view.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/onboarding/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/profile/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/welcome/profile/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/welcome/settings/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/agent/agent-context-row.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/agent/agent-provider.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/analytics/usage-tracker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/create-signal-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/crisis-detail/add-events-to-crisis-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/crisis-detail/crisis-detail-content.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/crisis/create-crisis-modal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/event-detail/event-detail-content.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/event-detail/event-detail-drawer.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/event-detail/request-enrichment-button.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/location-challenge/use-location-challenge-filing.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/signal-detail/signal-detail-content.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/containers/map/boundaries/layer.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/containers/map/hooks/use-map-place.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/contextual/use-contextual-data.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-event-navigation.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  }
+}

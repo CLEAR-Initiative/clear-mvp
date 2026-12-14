@@ -125,6 +125,20 @@ you make a decision that a future reader would otherwise reverse, add an ADR.
   `src/lib/report-handled-error.ts`, with a `feature` and `stage`. Sentry only sees errors that
   throw past us, so a handled error that isn't reported never reaches GlitchTip or Matrix.
 - Keep tRPC procedures thin. Business rules belong in clear-api; this app shapes data for the UI.
+- Gate shell-fetched state on `useHydrated` (React #418). The app shell fetches
+  `teams.myTeams`, `teams.myOrganisations` and `featureFlags.getAll` in the browser only, so the
+  server renders them as loading. If one lands before a page's Suspense boundary hydrates, a
+  component that branches on it renders markup the server never sent, and React throws #418.
+  The unsafe pattern: a component that calls `useTeam`, `useOptionalTeam`, `useActiveTeam`,
+  `useWorkingCountry`, `useTeamCountry`, `useScopedCountryOptions`, or the `myTeams` /
+  `myOrganisations` query, with no `useHydrated()` call. The safe pattern: call `useHydrated()`
+  in the same component and render the loading view until it is true. For flags, use
+  `useFeatureFlags` or `useFeatureEnabled`, which do this for you; never query
+  `featureFlags.getAll` directly. ESLint (`no-restricted-syntax` in `eslint.config.mjs`) fails on
+  the unsafe pattern. Existing cases are held in `eslint-suppressions.json`; when you fix one, run
+  `bunx eslint . --prune-suppressions`. A component that only uses the state in an effect, an
+  event handler or a query input still matches the rule: gate it, or say why it is safe in an
+  `eslint-disable-next-line` comment.
 
 ## Related repositories
 
