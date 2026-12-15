@@ -1,4 +1,4 @@
-import type { ContextualClass, ContextualLayerId } from "~/lib/contextual-layers";
+import type { ContextualClass, AreaFigureId } from "~/lib/contextual-layers";
 
 export type ClassKey = `${ContextualClass}`;
 
@@ -16,7 +16,7 @@ type NumberStyle = {
 };
 
 export const CONTEXTUAL_STYLE: Record<
-  ContextualLayerId,
+  AreaFigureId,
   {
     ramp: string;
     format: NumberStyle;
@@ -67,6 +67,6 @@ function classTokens(ramp: string): Record<ClassKey, string> {
 
 export const CLASS_TOKENS = Object.fromEntries(
   Object.entries(CONTEXTUAL_STYLE).map(([id, { ramp }]) => [id, classTokens(ramp)]),
-) as Record<ContextualLayerId, Record<ClassKey, string>>;
+) as Record<AreaFigureId, Record<ClassKey, string>>;
 
 export const HOVER_TOKENS = { outline: "--map-selection" } as const;

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { skipToken } from "@tanstack/react-query";
-import type { ContextualLayerId } from "~/lib/contextual-layers";
+import type { AreaFigureId } from "~/lib/contextual-layers";
 import { useWorkingCountry } from "~/providers/working-country-provider";
 import { api } from "~/trpc/react";
 import { boundaryRequest, type BoundaryLevel } from "../../boundaries/model";
@@ -13,7 +13,7 @@ const BOUNDARY_LEVEL: Record<1 | 2, BoundaryLevel> = { 1: "state", 2: "districts
 
 export type ContextualStatus = "global" | "loading" | "error" | "no-data" | "ready";
 
-export function useContextualData(id: ContextualLayerId) {
+export function useContextualData(id: AreaFigureId) {
   const scope = useWorkingCountry();
   const { status: placeStatus, place } = useMapPlace();
   const placeInput = placeStatus === "loading" || place.kind === "global" ? null : { kind: place.kind, id: place.id };

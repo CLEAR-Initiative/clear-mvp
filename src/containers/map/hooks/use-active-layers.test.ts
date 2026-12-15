@@ -36,6 +36,20 @@ describe("layers param", () => {
     expect(parseLayers(value)?.map((layer) => layer.id)).toEqual(["alerts", "food-security"]);
   });
 
+  it("keeps facility layers next to the one Area figure", () => {
+    const value = JSON.stringify([
+      { id: "health-facilities", visibility: true, opacity: 1 },
+      { id: "food-security", visibility: true, opacity: 0.5 },
+      { id: "education-facilities", visibility: true, opacity: 1 },
+      { id: "poverty", visibility: true, opacity: 1 },
+    ]);
+    expect(parseLayers(value)?.map((layer) => layer.id)).toEqual([
+      "health-facilities",
+      "education-facilities",
+      "food-security",
+    ]);
+  });
+
   it("drops an item with an out-of-range opacity", () => {
     expect(parseLayers(JSON.stringify([{ id: "signals", visibility: true, opacity: 2 }]))).toEqual([]);
   });

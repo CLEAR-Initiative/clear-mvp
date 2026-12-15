@@ -3,7 +3,7 @@
 import { Divider, Paper, Stack, Text } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
 import { Popup } from "react-map-gl/mapbox";
-import { CONTEXTUAL_LAYERS, classify, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, classify, type AreaFigureId, type ContextualPeriod } from "~/lib/contextual-layers";
 import type { RouterOutputs } from "~/trpc/react";
 import { CONTEXTUAL_STYLE } from "./config";
 import type { InspectedUnit } from "./use-inspected-unit";
@@ -13,8 +13,8 @@ import { samePeriod, useFormatPeriod } from "./use-format-period";
 
 type ContextualUnit = RouterOutputs["contextual"]["values"]["units"][number];
 
-const TOOLTIP_OFFSET_PX = 12;
-const TOOLTIP_WIDTH_PX = 222;
+export const TOOLTIP_OFFSET_PX = 12;
+export const TOOLTIP_WIDTH_PX = 222;
 
 type Translate = ReturnType<typeof useTranslations<"mapV2">>;
 type Format = ReturnType<typeof useFormatter>;
@@ -22,7 +22,7 @@ type ExtraRowData = { label: string; value: string };
 
 const PERCENT = { style: "percent", maximumFractionDigits: 0 } as const;
 
-const EXTRA_ROWS: Record<ContextualLayerId, (extras: ContextualUnit["extras"], t: Translate, format: Format) => ExtraRowData[]> = {
+const EXTRA_ROWS: Record<AreaFigureId, (extras: ContextualUnit["extras"], t: Translate, format: Format) => ExtraRowData[]> = {
   "food-security": (extras, t, format) =>
     typeof extras.populationInPhase === "number"
       ? [{ label: t("layers.food-security.populationInPhase"), value: format.number(extras.populationInPhase) }]
@@ -49,7 +49,7 @@ function ExtraRow({ label, value }: ExtraRowData) {
 }
 
 type ContextualTooltipProps = {
-  layer: ContextualLayerId;
+  layer: AreaFigureId;
   inspected: InspectedUnit;
   unit: ContextualUnit | undefined;
   summaryPeriod: ContextualPeriod | null;

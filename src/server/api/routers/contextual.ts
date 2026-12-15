@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONTEXTUAL_LAYER_IDS } from "~/lib/contextual-layers";
+import { AREA_FIGURE_IDS } from "~/lib/contextual-layers";
 import { cookieHeaders } from "~/server/api/graphql";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { fetchReduced, fetchUnitIndex } from "~/server/api/contextual/fetch";
@@ -13,7 +13,7 @@ const placeInput = z.discriminatedUnion("kind", [
 
 export const contextualRouter = createTRPCRouter({
   values: protectedProcedure
-    .input(z.object({ id: z.enum(CONTEXTUAL_LAYER_IDS), place: placeInput }))
+    .input(z.object({ id: z.enum(AREA_FIGURE_IDS), place: placeInput }))
     .query(async ({ ctx, input }): Promise<ContextualValues> => {
       if (input.place.kind === "global") return EMPTY_VALUES;
       const headers = cookieHeaders(ctx);

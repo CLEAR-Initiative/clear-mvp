@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import { useMap } from "react-map-gl/mapbox";
 import { useMapInteractions } from "../../interactions";
 import { DETECTION_LAYER_IDS } from "../detection-layers";
+import { FACILITY_CIRCLE_IDS } from "../facilities/ids";
 
-const DETECTION_IDS: string[] = Object.values(DETECTION_LAYER_IDS);
+const ABOVE_AREAS: string[] = [...Object.values(DETECTION_LAYER_IDS), ...FACILITY_CIRCLE_IDS];
 
 export type InspectedUnit = { locationId: string; name: string; lngLat: [number, number] };
 
-function isOverMarker(event: MapMouseEvent): boolean {
+export function isOverMarker(event: MapMouseEvent): boolean {
   const target = event.originalEvent.target;
   return target instanceof Element && target.closest(".mapboxgl-marker") !== null;
 }
@@ -33,8 +34,8 @@ export function useInspectedUnit(fillLayerId: string, enabled: boolean): Inspect
 
     const unitAt = (event: MapMouseEvent): InspectedUnit | null => {
       if (isOverMarker(event) || !map.getLayer(fillLayerId)) return null;
-      const detections = DETECTION_IDS.filter((id) => map.getLayer(id));
-      if (detections.length > 0 && map.queryRenderedFeatures(event.point, { layers: detections }).length > 0) return null;
+      const above = ABOVE_AREAS.filter((id) => map.getLayer(id));
+      if (above.length > 0 && map.queryRenderedFeatures(event.point, { layers: above }).length > 0) return null;
       const properties = map.queryRenderedFeatures(event.point, { layers: [fillLayerId] })[0]?.properties;
       const locationId: unknown = properties?.locationId;
       const name: unknown = properties?.name;

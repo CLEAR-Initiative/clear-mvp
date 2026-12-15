@@ -4746,6 +4746,18 @@
         "inSentence": "desplazamiento",
         "description": "Número de personas desplazadas internas (PDI) en cada zona, según la ronda de evaluación más reciente de la DTM de la OIM que lo informa.",
         "value": "{count, plural, one {<b>#</b> persona desplazada} other {<b>#</b> personas desplazadas}}"
+      },
+      "health-facilities": {
+        "title": "Centros de salud",
+        "inSentence": "centros de salud",
+        "description": "Hospitales, clínicas, farmacias y otros centros de salud cartografiados en OpenStreetMap.",
+        "feature": "Centro de salud"
+      },
+      "education-facilities": {
+        "title": "Centros educativos",
+        "inSentence": "centros educativos",
+        "description": "Escuelas, jardines de infancia, institutos de educación superior y universidades cartografiados en OpenStreetMap.",
+        "feature": "Centro educativo"
       }
     },
     "errors": {
@@ -4916,7 +4928,8 @@
         "groups": {
           "food-security-poverty": "Seguridad alimentaria y pobreza",
           "operational": "Operativo",
-          "displacement": "Desplazamiento"
+          "displacement": "Desplazamiento",
+          "facilities": "Instalaciones"
         }
       }
     },
@@ -5026,7 +5039,8 @@
         "ipc": "CIF vía HDX HAPI",
         "mpi": "IPM de OPHI vía HDX HAPI",
         "ocha3w": "3W de OCHA",
-        "dtm": "DTM de la OIM"
+        "dtm": "DTM de la OIM",
+        "osm": "OpenStreetMap"
       },
       "survey": "encuesta {years}",
       "asOf": "al {date}",
@@ -5034,6 +5048,19 @@
     },
     "contextualTooltip": {
       "period": "Datos: {period}"
+    },
+    "facilities": {
+      "amenities": {
+        "hospital": "Hospital",
+        "clinic": "Clínica",
+        "doctors": "Consultorio médico",
+        "pharmacy": "Farmacia",
+        "dentist": "Dentista",
+        "school": "Escuela",
+        "kindergarten": "Jardín de infancia",
+        "university": "Universidad",
+        "college": "Instituto de educación superior"
+      }
     }
   },
   "whatsNew": {

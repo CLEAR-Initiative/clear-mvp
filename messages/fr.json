@@ -4746,6 +4746,18 @@
         "inSentence": "déplacement",
         "description": "Nombre de personnes déplacées internes (PDI) dans chaque zone, d'après le cycle d'évaluation le plus récent de la DTM de l'OIM qui le renseigne.",
         "value": "{count, plural, one {<b>#</b> personne déplacée} other {<b>#</b> personnes déplacées}}"
+      },
+      "health-facilities": {
+        "title": "Établissements de santé",
+        "inSentence": "établissements de santé",
+        "description": "Hôpitaux, cliniques, pharmacies et autres établissements de santé cartographiés dans OpenStreetMap.",
+        "feature": "Établissement de santé"
+      },
+      "education-facilities": {
+        "title": "Établissements d'enseignement",
+        "inSentence": "établissements d'enseignement",
+        "description": "Écoles, jardins d'enfants, établissements supérieurs et universités cartographiés dans OpenStreetMap.",
+        "feature": "Établissement d'enseignement"
       }
     },
     "errors": {
@@ -4916,7 +4928,8 @@
         "groups": {
           "food-security-poverty": "Sécurité alimentaire et pauvreté",
           "operational": "Opérationnel",
-          "displacement": "Déplacement"
+          "displacement": "Déplacement",
+          "facilities": "Infrastructures"
         }
       }
     },
@@ -5026,7 +5039,8 @@
         "ipc": "IPC via HDX HAPI",
         "mpi": "IPM de l'OPHI via HDX HAPI",
         "ocha3w": "3W d'OCHA",
-        "dtm": "DTM de l'OIM"
+        "dtm": "DTM de l'OIM",
+        "osm": "OpenStreetMap"
       },
       "survey": "enquête {years}",
       "asOf": "au {date}",
@@ -5034,6 +5048,19 @@
     },
     "contextualTooltip": {
       "period": "Données : {period}"
+    },
+    "facilities": {
+      "amenities": {
+        "hospital": "Hôpital",
+        "clinic": "Clinique",
+        "doctors": "Cabinet médical",
+        "pharmacy": "Pharmacie",
+        "dentist": "Dentiste",
+        "school": "École",
+        "kindergarten": "Jardin d'enfants",
+        "university": "Université",
+        "college": "Établissement d'enseignement supérieur"
+      }
     }
   },
   "whatsNew": {

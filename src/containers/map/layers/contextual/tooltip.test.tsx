@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../../../../messages/en.json";
-import type { ContextualLayerId } from "~/lib/contextual-layers";
+import type { AreaFigureId } from "~/lib/contextual-layers";
 import type { RouterOutputs } from "~/trpc/react";
 import { ContextualTooltip } from "./tooltip";
 
@@ -18,7 +18,7 @@ type Unit = RouterOutputs["contextual"]["values"]["units"][number];
 
 const inspected = { locationId: "u1", name: "Khartoum", lngLat: [32.5, 15.6] as [number, number] };
 
-function renderTooltip(layer: ContextualLayerId, unit: Unit) {
+function renderTooltip(layer: AreaFigureId, unit: Unit) {
   return render(
     <MantineProvider>
       <NextIntlClientProvider locale="en" messages={enMessages} timeZone="UTC">

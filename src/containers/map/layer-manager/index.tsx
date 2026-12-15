@@ -10,7 +10,7 @@ import type { LayerId } from "../layers/registry";
 import type { LayerStatus } from "../layers/types";
 import { LayerManagerItem } from "./item";
 import { loadingLayerIds } from "./loading";
-import { BOUNDARIES_BOTTOM_ID, BOUNDARIES_TOP_ID, markerId, slotBeforeIds } from "./order";
+import { BOUNDARIES_BOTTOM_ID, BOUNDARIES_TOP_ID, POINTS_TOP_ID, markerId, slotBeforeIds } from "./order";
 
 type LayerManagerProps = {
   labelAnchorId: string | undefined;
@@ -48,6 +48,7 @@ export function LayerManager({ labelAnchorId, onLoadingChange }: LayerManagerPro
     <>
       <Layer id={BOUNDARIES_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={labelAnchorId} />
       <Layer id={BOUNDARIES_BOTTOM_ID} type="background" layout={{ visibility: "none" }} beforeId={BOUNDARIES_TOP_ID} />
+      <Layer id={POINTS_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={labelAnchorId} />
       {activeLayers.map((layer, i) => (
         <Layer
           key={layer.id}
