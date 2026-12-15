@@ -12,7 +12,7 @@
  * the ephemeral stack DB. Runs after `seed` (users + domain data).
  *
  * EVERYTHING here is synthetic: invented place names, invented sender
- * names, no phone numbers, no real chat content. It mirrors the SHAPES the
+ * refs, no phone numbers, no real chat content. It mirrors the SHAPES the
  * Ground Intel tab must render — a correction chain, a retraction, every
  * classification, an uncertainty marker, a caption-less media message —
  * without carrying any real-world data.
@@ -67,7 +67,6 @@ async function main() {
     sentAt: string,
     data: {
       senderRef: string;
-      senderName: string;
       text: string;
       classification?: string | null;
       uncertainty?: string | null;
@@ -81,7 +80,6 @@ async function main() {
     externalId: `whatsapp:${TRANSPORT_ID}:e2e-${String(n).padStart(4, "0")}`,
     sentAt: new Date(sentAt),
     senderRef: data.senderRef,
-    senderName: data.senderName,
     text: data.text,
     mediaKeys: [],
     mediaRefs: data.mediaRefs ?? [],
@@ -97,7 +95,6 @@ async function main() {
       // ── Thread A: correction chain ────────────────────────────────────
       msg(1, "2026-04-12T07:10:00Z", {
         senderRef: "s_e2e0001",
-        senderName: "Alpha Reporter",
         text: "Unconfirmed reports of a strike near Riverbend market this morning. Several stalls damaged.",
         classification: "field_report",
         uncertainty: "unconfirmed",
@@ -105,14 +102,12 @@ async function main() {
       }),
       msg(2, "2026-04-12T08:05:00Z", {
         senderRef: "s_e2e0001",
-        senderName: "Alpha Reporter",
         text: "Update: two vehicles burned at the market entrance. Access road closed.",
         classification: "field_report",
         threadId: corrected.id,
       }),
       msg(3, "2026-04-12T08:20:00Z", {
         senderRef: "s_e2e0002",
-        senderName: "Bravo Observer",
         text: "",
         classification: "field_report",
         omittedMediaCount: 1,
@@ -121,7 +116,6 @@ async function main() {
       }),
       msg(4, "2026-04-12T11:45:00Z", {
         senderRef: "s_e2e0002",
-        senderName: "Bravo Observer",
         text: "Correction: the strike hit the old depot north of Riverbend, not the market itself.",
         classification: "field_report",
         isEdited: true,
@@ -130,7 +124,6 @@ async function main() {
       // ── Thread B: retraction ──────────────────────────────────────────
       msg(5, "2026-04-13T19:00:00Z", {
         senderRef: "s_e2e0003",
-        senderName: "Charlie Contact",
         text: "Rumour of a convoy moving towards Northgate bridge tonight.",
         classification: "field_report",
         uncertainty: "rumour",
@@ -138,7 +131,6 @@ async function main() {
       }),
       msg(6, "2026-04-14T06:30:00Z", {
         senderRef: "s_e2e0003",
-        senderName: "Charlie Contact",
         text: "This turned out to be misreporting - no convoy movement at Northgate.",
         classification: "field_report",
         threadId: retracted.id,
@@ -146,25 +138,21 @@ async function main() {
       // ── Unthreaded classification variety for the filter chips ────────
       msg(7, "2026-04-14T09:00:00Z", {
         senderRef: "s_e2e0004",
-        senderName: "Delta Curator",
         text: "Daily digest: three items on the regional situation (synthetic).",
         classification: "news_digest",
       }),
       msg(8, "2026-04-14T09:05:00Z", {
         senderRef: "s_e2e0005",
-        senderName: "Echo Coordinator",
         text: "Team check-in at 09:00 confirmed.",
         classification: "operational",
       }),
       msg(9, "2026-04-14T09:10:00Z", {
         senderRef: "s_e2e0006",
-        senderName: "Foxtrot Member",
         text: "Thanks everyone, noted.",
         classification: "chatter",
       }),
       msg(10, "2026-04-14T09:15:00Z", {
         senderRef: "s_e2e0007",
-        senderName: "Golf Member",
         text: "New message awaiting classification (synthetic).",
         classification: null,
       }),
