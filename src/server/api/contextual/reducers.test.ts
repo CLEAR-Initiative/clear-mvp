@@ -108,25 +108,28 @@ describe("presence reducer", () => {
 describe("displacement reducer", () => {
   const reduce = REDUCERS.displacement;
 
-  it("lists every round, newest first, and takes the newest as value and period", () => {
+  it("takes the newest round as value and period", () => {
     const result = reduce({
-      round_number: 47,
-      reporting_date: "2024-06-30T00:00:00Z",
-      population_displaced: 9000,
+      round_number: 46,
+      reporting_date: "2024-04-15T00:00:00Z",
+      population_displaced: 0,
       recent_rounds: [
         { round_number: 47, reporting_date: "2024-06-30T00:00:00Z", population_displaced: 9000 },
         { round_number: 46, reporting_date: "2024-04-15T00:00:00Z", population_displaced: 0 },
       ],
     });
-    expect(result).toEqual({
-      value: 9000,
-      extras: {},
-      period: { kind: "round", round: 47, date: "2024-06-30" },
-      rounds: [
-        { round: 47, date: "2024-06-30", value: 9000 },
-        { round: 46, date: "2024-04-15", value: 0 },
-      ],
+    expect(result).toEqual({ value: 9000, extras: {}, period: { kind: "round", round: 47, date: "2024-06-30" } });
+  });
+
+  it("falls back past a newest round with no figure", () => {
+    const result = reduce({
+      round_number: 48,
+      reporting_date: "2024-09-30T00:00:00Z",
+      population_displaced: null,
+      recent_rounds: [{ round_number: 47, reporting_date: "2024-06-30T00:00:00Z", population_displaced: 9000 }],
     });
+    expect(result.value).toBe(9000);
+    expect(result.period).toEqual({ kind: "round", round: 47, date: "2024-06-30" });
   });
 
   it("drops a round whose reporting date is not an ISO date", () => {
@@ -136,22 +139,16 @@ describe("displacement reducer", () => {
       population_displaced: 9000,
       recent_rounds: [{ round_number: 46, reporting_date: "2024-04-15T00:00:00Z", population_displaced: 700 }],
     });
-    expect(result.rounds).toEqual([{ round: 46, date: "2024-04-15", value: 700 }]);
+    expect(result.value).toBe(700);
   });
 
-  it("keeps two surveys that share a round number, newest date first", () => {
+  it("orders two surveys that share a round number by date", () => {
     const result = reduce({
       round_number: 3,
       reporting_date: "2017-12-31T00:00:00Z",
       population_displaced: 500,
-      recent_rounds: [
-        { round_number: 3, reporting_date: "2017-12-31T00:00:00Z", population_displaced: 500 },
-        { round_number: 3, reporting_date: "2026-01-31T00:00:00Z", population_displaced: 800 },
-      ],
+      recent_rounds: [{ round_number: 3, reporting_date: "2026-01-31T00:00:00Z", population_displaced: 800 }],
     });
-    expect(result.rounds).toEqual([
-      { round: 3, date: "2026-01-31", value: 800 },
-      { round: 3, date: "2017-12-31", value: 500 },
-    ]);
+    expect(result.period).toEqual({ kind: "round", round: 3, date: "2026-01-31" });
   });
 });

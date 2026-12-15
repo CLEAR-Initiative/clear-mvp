@@ -4744,7 +4744,7 @@
       "displacement": {
         "title": "Displacement (IOM DTM)",
         "inSentence": "displacement",
-        "description": "Number of internally displaced people (IDPs) in each area, from one IOM DTM assessment round per country.",
+        "description": "Number of internally displaced people (IDPs) in each area, from the latest IOM DTM assessment round that reports it.",
         "value": "{count, plural, one {<b>#</b> displaced person} other {<b>#</b> displaced people}}"
       }
     },

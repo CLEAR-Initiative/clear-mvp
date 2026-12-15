@@ -823,9 +823,10 @@ _Avoid_: grey for zero, white for no data.
 One numbered IOM DTM data-collection pass over a country, named by its round number and its
 reporting date together: IOM reuses round numbers, so round 3 of 2017 and round 3 of 2026 are
 two different **Rounds**. The displacement **Area figure**
-shows one **Round** per country and admin level: the one that covers the most units. A unit
-not assessed in that **Round** is **No data**, even when another **Round** has a value for it.
-_Avoid_: mixing rounds on one map; "survey" or "wave" for a **Round**.
+shows each unit at its own latest **Round** with a value, so neighbouring units can come from
+different **Rounds**. A unit's tooltip names its **Round** when it differs from the one most
+units show.
+_Avoid_: "survey" or "wave" for a **Round**.
 
 ### Situation Analysis
 
