@@ -1,8 +1,8 @@
-import type { ContextualLevel, ContextualPeriod } from "~/lib/contextual-layers";
+import { periodEnd, periodKey, type ContextualLevel, type ContextualPeriod } from "~/lib/contextual-layers";
 import { pickLevel, type UnitCounts } from "./level-rule";
-import type { ReducedValue } from "./reducers";
+import type { Reduced, ReducedValue } from "./reducers";
 
-export interface ReducedRow extends ReducedValue {
+export interface ReducedRow extends Reduced {
   locationId: string;
   level: number;
   ancestorIds: readonly string[];
@@ -36,14 +36,14 @@ export function summarizePeriod(
   for (const period of periods) {
     if (!period) continue;
     total++;
-    const key = `${period.start}/${period.end}`;
+    const key = periodKey(period);
     const entry = tally.get(key);
     if (entry) entry.count++;
     else tally.set(key, { period, count: 1 });
   }
   let best: { period: ContextualPeriod; count: number } | undefined;
   for (const entry of tally.values()) {
-    if (!best || entry.count > best.count || (entry.count === best.count && entry.period.end > best.period.end)) {
+    if (!best || entry.count > best.count || (entry.count === best.count && periodEnd(entry.period) > periodEnd(best.period))) {
       best = entry;
     }
   }

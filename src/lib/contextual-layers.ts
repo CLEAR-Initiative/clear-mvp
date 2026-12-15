@@ -6,11 +6,13 @@ export type ContextualClass = 0 | 1 | 2 | 3 | 4 | "zero" | "no-data";
 
 export type ContextualLevel = 1 | 2;
 
-export interface ContextualPeriod {
-  kind: "range";
-  start: string;
-  end: string;
-}
+export type ContextualPeriod =
+  | { kind: "range"; start: string; end: string }
+  | { kind: "round"; round: number; date: string };
+
+export const periodKey = (p: ContextualPeriod) => (p.kind === "round" ? `round:${p.round}/${p.date}` : `${p.start}/${p.end}`);
+
+export const periodEnd = (p: ContextualPeriod) => (p.kind === "round" ? p.date : p.end);
 
 export interface ContextualLayerDefinition {
   type: string;
@@ -41,6 +43,13 @@ export const CONTEXTUAL_LAYERS = {
     breaks: [6, 11, 21, 41],
     hasZero: true,
     sourceKey: "ocha3w",
+  },
+  displacement: {
+    type: "iom_dtm_displacement",
+    group: "displacement",
+    breaks: [1000, 10000, 50000, 100000],
+    hasZero: true,
+    sourceKey: "dtm",
   },
 } as const satisfies Record<string, ContextualLayerDefinition>;
 

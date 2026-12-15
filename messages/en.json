@@ -4740,6 +4740,12 @@
         "inSentence": "operational presence",
         "description": "Number of humanitarian organisations working in each area, from OCHA's 3W (who does what, where).",
         "value": "{count, plural, one {<b>#</b> organisation} other {<b>#</b> organisations}}"
+      },
+      "displacement": {
+        "title": "Displacement (IOM DTM)",
+        "inSentence": "displacement",
+        "description": "Number of internally displaced people (IDPs) in each area, from one IOM DTM assessment round per country.",
+        "value": "{count, plural, one {<b>#</b> displaced person} other {<b>#</b> displaced people}}"
       }
     },
     "errors": {
@@ -4909,7 +4915,8 @@
         "show": "Show {name}",
         "groups": {
           "food-security-poverty": "Food security & poverty",
-          "operational": "Operational"
+          "operational": "Operational",
+          "displacement": "Displacement"
         }
       }
     },
@@ -5018,10 +5025,12 @@
       "sources": {
         "ipc": "IPC via HDX HAPI",
         "mpi": "OPHI MPI via HDX HAPI",
-        "ocha3w": "OCHA 3W"
+        "ocha3w": "OCHA 3W",
+        "dtm": "IOM DTM"
       },
       "survey": "{years} survey",
-      "asOf": "as of {date}"
+      "asOf": "as of {date}",
+      "round": "DTM round {round}, {date}"
     },
     "contextualTooltip": {
       "period": "Data: {period}"

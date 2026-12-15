@@ -36,6 +36,7 @@ const EXTRA_ROWS: Record<ContextualLayerId, (extras: ContextualUnit["extras"], t
     Array.isArray(extras.sectors)
       ? extras.sectors.map((sector) => ({ label: sector.name, value: format.number(sector.orgCount) }))
       : [],
+  displacement: () => [],
 };
 
 function ExtraRow({ label, value }: ExtraRowData) {

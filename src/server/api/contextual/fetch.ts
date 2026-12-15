@@ -2,6 +2,7 @@ import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-laye
 import { graphqlFetch } from "~/server/api/graphql";
 import { cached } from "./cache";
 import { REDUCERS } from "./reducers";
+import { keepCountryRound } from "./rounds";
 import type { UnitCounts } from "./level-rule";
 import type { ReducedRow, UnitIndex } from "./values";
 
@@ -13,6 +14,12 @@ const METADATA_QUERY = `
     }
   }
 `;
+
+type RowStep = (rows: readonly ReducedRow[], index: UnitIndex) => ReducedRow[];
+
+const ROW_STEPS: Partial<Record<ContextualLayerId, RowStep>> = {
+  displacement: (rows, index) => keepCountryRound(rows, index.countryOf),
+};
 
 const UNIT_IDS_QUERY = `
   query ContextualUnitIds($level: Int) {
@@ -33,9 +40,9 @@ interface GqlUnitId {
   ancestorIds: string[];
 }
 
-export function fetchReduced(id: ContextualLayerId, headers: Record<string, string>): Promise<ReducedRow[]> {
+export async function fetchReduced(id: ContextualLayerId, headers: Record<string, string>): Promise<ReducedRow[]> {
   const { type } = CONTEXTUAL_LAYERS[id];
-  return cached(`values:${type}`, async () => {
+  const rows = cached(`values:${type}`, async () => {
     const data = await graphqlFetch<{ allLocationMetadata: GqlMetadataRow[] }>(METADATA_QUERY, { type }, headers);
     const reduce = REDUCERS[id];
     return data.allLocationMetadata.map(({ data: blob, location }) => ({
@@ -45,6 +52,10 @@ export function fetchReduced(id: ContextualLayerId, headers: Record<string, stri
       ...reduce(blob),
     }));
   });
+  const step = ROW_STEPS[id];
+  if (!step) return rows;
+  const [reduced, index] = await Promise.all([rows, fetchUnitIndex(headers)]);
+  return step(reduced, index);
 }
 
 export function fetchUnitIndex(headers: Record<string, string>): Promise<UnitIndex> {
