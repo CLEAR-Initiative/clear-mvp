@@ -1,10 +1,16 @@
-import { featureComponent, type StyleLayer } from "./feature-component";
+import { featureComponent, streetsSourceLayer, type StyleLayer } from "./feature-component";
 
 const BASE_COMPONENT = "land-and-water";
 
+const BASE_SOURCE_LAYERS: ReadonlySet<string> = new Set(["landuse", "landuse_overlay", "water", "waterway", "depth"]);
+
+function isAboveBase(layer: StyleLayer): boolean {
+  const component = featureComponent(layer);
+  if (component !== undefined) return component !== BASE_COMPONENT;
+  const sourceLayer = streetsSourceLayer(layer);
+  return sourceLayer !== undefined && !BASE_SOURCE_LAYERS.has(sourceLayer);
+}
+
 export function findReliefAnchorId(layers: ReadonlyArray<StyleLayer> | undefined): string | undefined {
-  return layers?.find((layer) => {
-    const component = featureComponent(layer);
-    return component !== undefined && component !== BASE_COMPONENT;
-  })?.id;
+  return layers?.find(isAboveBase)?.id;
 }

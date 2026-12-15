@@ -29,8 +29,8 @@ Three exclusive modes, one design language. Product language:
 [ADR-0004](adr/0004-topography-uses-mapbox-setterrain-not-cesium.md).
 Layers labels the basemap **Topography** (not Terrain).
 
-- **Simple** - Mapbox light-v11 / dark-v11 following the app theme. The
-  clean canvas for data overlays. Flat camera; no DEM mesh.
+- **Simple** - NRC `CLEAR-light` (`nrc-syntrofi/cmxnqf8jr001v01r3cd02at3x`)
+  in light mode, Mapbox dark-v11 in dark mode. The clean canvas for data overlays. Flat camera; no DEM mesh.
 - **Topography** - **Hybrid Topography**: **same light/dark cartography as
   Simple** (no custom fog / void palette), plus subtle hillshade **and** a
   Mapbox `setTerrain` mesh on `mapbox-terrain-dem-v1`. NOT a separate Mapbox
