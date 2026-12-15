@@ -13,17 +13,13 @@ export interface ReducedValue {
   period: ContextualPeriod | null;
 }
 
-export interface ContextualRound {
+interface DtmRound {
   round: number;
   date: string;
   value: number | null;
 }
 
-export interface Reduced extends ReducedValue {
-  rounds?: readonly ContextualRound[];
-}
-
-type Reducer = (data: unknown) => Reduced;
+type Reducer = (data: unknown) => ReducedValue;
 
 const NO_VALUE: ReducedValue = { value: null, extras: {}, period: null };
 
@@ -85,11 +81,9 @@ function reducePresence(data: unknown): ReducedValue {
   };
 }
 
-export const roundKey = ({ round, date }: Pick<ContextualRound, "round" | "date">) => `${round}/${date}`;
-
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 
-function dtmRound(data: unknown): ContextualRound | null {
+function dtmRound(data: unknown): DtmRound | null {
   const blob = asRecord(data);
   const round = asNumber(blob?.round_number);
   const date = typeof blob?.reporting_date === "string" ? ISO_DAY.exec(blob.reporting_date)?.[0] : null;
@@ -97,23 +91,17 @@ function dtmRound(data: unknown): ContextualRound | null {
   return { round, date, value: asNumber(blob?.population_displaced) };
 }
 
-function reduceDisplacement(data: unknown): Reduced {
+function reduceDisplacement(data: unknown): ReducedValue {
   const blob = asRecord(data);
   if (!blob) return NO_VALUE;
-  const byRound = new Map<string, ContextualRound>();
+  let latest: DtmRound | null = null;
   for (const candidate of [blob, ...(Array.isArray(blob.recent_rounds) ? blob.recent_rounds : [])]) {
     const round = dtmRound(candidate);
-    const key = round && roundKey(round);
-    if (round && key && !byRound.has(key)) byRound.set(key, round);
+    if (round?.value == null) continue;
+    if (!latest || round.date > latest.date || (round.date === latest.date && round.round > latest.round)) latest = round;
   }
-  const rounds = [...byRound.values()].sort((a, b) => b.date.localeCompare(a.date) || b.round - a.round);
-  const latest = rounds[0];
-  return {
-    value: latest?.value ?? null,
-    extras: {},
-    period: latest ? { kind: "round", round: latest.round, date: latest.date } : null,
-    rounds,
-  };
+  if (!latest) return NO_VALUE;
+  return { value: latest.value, extras: {}, period: { kind: "round", round: latest.round, date: latest.date } };
 }
 
 export const REDUCERS: Record<ContextualLayerId, Reducer> = {

@@ -1,8 +1,8 @@
 import { periodEnd, periodKey, type ContextualLevel, type ContextualPeriod } from "~/lib/contextual-layers";
 import { pickLevel, type UnitCounts } from "./level-rule";
-import type { Reduced, ReducedValue } from "./reducers";
+import type { ReducedValue } from "./reducers";
 
-export interface ReducedRow extends Reduced {
+export interface ReducedRow extends ReducedValue {
   locationId: string;
   level: number;
   ancestorIds: readonly string[];

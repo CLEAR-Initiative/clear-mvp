@@ -4744,7 +4744,7 @@
       "displacement": {
         "title": "Desplazamiento (DTM de la OIM)",
         "inSentence": "desplazamiento",
-        "description": "Número de personas desplazadas internas (PDI) en cada zona, según una ronda de evaluación de la DTM de la OIM por país.",
+        "description": "Número de personas desplazadas internas (PDI) en cada zona, según la ronda de evaluación más reciente de la DTM de la OIM que lo informa.",
         "value": "{count, plural, one {<b>#</b> persona desplazada} other {<b>#</b> personas desplazadas}}"
       }
     },
