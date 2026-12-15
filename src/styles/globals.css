@@ -777,6 +777,7 @@ nextjs-portal {
   border: 0;
   border-radius: 50%;
   background: var(--color-bg-white);
+  box-shadow: 0 0 0 1px var(--color-bg-white);
   cursor: pointer;
 }
 .map-v2-cluster::before {
