@@ -10,11 +10,11 @@ export const DEFAULT_BASEMAP: BasemapId = "simple";
 
 export const BASEMAP_STYLES: Record<BasemapId, { light: string; dark: string }> = {
   simple: {
-    light: "mapbox://styles/mapbox/light-v11",
+    light: "mapbox://styles/nrc-syntrofi/cmxnqf8jr001v01r3cd02at3x",
     dark: "mapbox://styles/mapbox/dark-v11",
   },
   topography: {
-    light: "mapbox://styles/mapbox/light-v11",
+    light: "mapbox://styles/nrc-syntrofi/cmxnqf8jr001v01r3cd02at3x",
     dark: "mapbox://styles/mapbox/dark-v11",
   },
   satellite: {
