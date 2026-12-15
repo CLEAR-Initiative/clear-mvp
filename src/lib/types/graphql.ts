@@ -520,9 +520,8 @@ export interface GqlGroundThreadDetail extends GqlGroundThread {
 }
 
 /**
- * A staged ground message. PRIVATE TIER: `senderName` is not rendered
- * anywhere (the Inbox shows only the pseudonymous intake ref), and never
- * goes into anything promoted to the signals graph. Text is phone-number-redacted
+ * A staged ground message. PRIVATE TIER: `senderRef` never goes into
+ * anything promoted to the signals graph. Text is phone-number-redacted
  * at persistence by clear-api.
  */
 export interface GqlGroundMessage {
@@ -530,10 +529,9 @@ export interface GqlGroundMessage {
   groundSourceId: string;
   externalId: string;
   sentAt: string;
-  /** Pseudonymous per-(source, sender) ref, e.g. "s_ab12cd34". */
+  /** Keyed pseudonymous per-(source, sender) ref, e.g. "g_ab12cd34" for a
+   * group source and "h_ab12cd34" for the hotline. */
   senderRef: string;
-  /** Raw sender display name. Private tier only. */
-  senderName: string | null;
   text: string;
   mediaKeys: string[];
   mediaRefs: string[];
@@ -545,10 +543,8 @@ export interface GqlGroundMessage {
 }
 
 /** Ground message as the hotline inbox receives it: presigned media URLs
- * (1 h expiry, generated at read time) and NO senderName. Hotline sources
- * store no name, and the private-tier field must not travel to the inbox
- * client even as null. */
-export type GqlGroundInboxMessage = Omit<GqlGroundMessage, "senderName"> & {
+ * (1 h expiry, generated at read time). */
+export type GqlGroundInboxMessage = GqlGroundMessage & {
   mediaUrls: string[];
   /** True when any attachment is a voice note. Set at ingest, so it is
    * true even while the voice media is still being stored. */

@@ -31,9 +31,9 @@ import type {
  * authorization lives in clear-api; the UI mirrors it only to avoid showing
  * controls that would always fail.
  *
- * Privacy: `senderName` is private-tier data and is not rendered anywhere
- * (the Inbox shows only the pseudonymous intake ref). Phone numbers are
- * redacted at persistence by clear-api and must never surface anywhere.
+ * Privacy: the sender's display name is not stored at all (clear #1995) and
+ * `senderRef` is a keyed pseudonym. Phone numbers are redacted at
+ * persistence by clear-api and must never surface anywhere.
  */
 
 const GROUND_SOURCE_FIELDS = `id name kind reviewerRoles privacyDefault isActive`;
@@ -44,7 +44,6 @@ const GROUND_MESSAGE_FIELDS = `
   externalId
   sentAt
   senderRef
-  senderName
   text
   mediaKeys
   mediaRefs
@@ -121,8 +120,7 @@ const GROUND_MESSAGES_QUERY = `
   }
 `;
 
-/** Inbox message fields: GROUND_MESSAGE_FIELDS minus senderName (private
- * tier, must not reach the inbox client) plus presigned mediaUrls (cost:
+/** Inbox message fields: GROUND_MESSAGE_FIELDS plus presigned mediaUrls (cost:
  * one presign per stored attachment per fetch, so kept off the generic
  * messages query), the voice-note fields hasVoice / transcript
  * (clear-api#661) and the pipeline failure markers, which tell a message
