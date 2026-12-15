@@ -5,7 +5,6 @@ import { Layer, Source, useMap } from "react-map-gl/mapbox";
 import { CONTEXTUAL_LAYERS, POINT_LAYER_IDS, type PointLayerId } from "~/lib/contextual-layers";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { useThemeColors } from "../../hooks/use-theme-color";
-import { markerId } from "../../layer-manager/order";
 import type { LayerProps } from "../types";
 import { facilityCircleId, facilitySourceId } from "./ids";
 import { isSourceFailure, type SourceErrorEvent } from "./source-error";
@@ -17,7 +16,7 @@ const TOKENS = Object.fromEntries(
   POINT_LAYER_IDS.map((id) => [id, { fill: CONTEXTUAL_LAYERS[id].colorToken, stroke: "--map-facility-stroke" }]),
 ) as Record<PointLayerId, { fill: string; stroke: string }>;
 
-export function FacilityLayer({ layer, opacity, visible, onStatusChange }: LayerProps & { layer: PointLayerId }) {
+export function FacilityLayer({ layer, beforeId, opacity, visible, onStatusChange }: LayerProps & { layer: PointLayerId }) {
   const { current: mapRef } = useMap();
   const { tileset, sourceLayer } = CONTEXTUAL_LAYERS[layer];
   const colors = useThemeColors(TOKENS[layer]);
@@ -62,7 +61,7 @@ export function FacilityLayer({ layer, opacity, visible, onStatusChange }: Layer
         id={circleId}
         type="circle"
         source-layer={sourceLayer}
-        beforeId={markerId(layer)}
+        beforeId={beforeId}
         layout={{ visibility: shown ? "visible" : "none" }}
         paint={{
           "circle-color": colors.fill,
