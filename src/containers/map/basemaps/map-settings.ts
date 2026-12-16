@@ -27,6 +27,13 @@ export function settingOf(layer: StyleLayer, roadsFolder?: string): MapSetting |
   return undefined;
 }
 
+export function findRoadsAnchorId(
+  style: { metadata?: unknown; layers?: ReadonlyArray<StyleLayer> } | undefined,
+): string | undefined {
+  const roadsFolder = roadsFolderId(style);
+  return style?.layers?.find((layer) => settingOf(layer, roadsFolder) === "roads")?.id;
+}
+
 function folderSettingOf(layer: StyleLayer, roadsFolder: string): MapSetting | undefined {
   if (metadataOf(layer.metadata)?.["mapbox:group"] === roadsFolder) return "roads";
   if (streetsSourceLayer(layer) !== undefined && layer.type === "symbol") return "labels";
