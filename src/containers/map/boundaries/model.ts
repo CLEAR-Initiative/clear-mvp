@@ -8,7 +8,13 @@ export const DEFAULT_BOUNDARY_LEVEL: BoundaryLevel = "state";
 
 export const ADMIN_LEVEL: Record<BoundaryLevel, 0 | 1 | 2> = { country: 0, state: 1, districts: 2 };
 
-export const BOUNDARY_WIDTH: Record<BoundaryLevel, number> = { country: 2, state: 1.5, districts: 1 };
+export type BoundaryLine = { widthAtZoom0: number; widthAtZoom16: number; opacity: number };
+
+export const BOUNDARY_LINE: Record<BoundaryLevel, BoundaryLine> = {
+  country: { widthAtZoom0: 2.5, widthAtZoom16: 2.5, opacity: 0.8 },
+  state: { widthAtZoom0: 1, widthAtZoom16: 8, opacity: 1 },
+  districts: { widthAtZoom0: 1, widthAtZoom16: 6, opacity: 1 },
+};
 
 export type BoundaryRequest =
   | { level: 0 | 1 | 2; countryId: string }

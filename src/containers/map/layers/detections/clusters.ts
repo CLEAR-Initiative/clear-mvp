@@ -96,8 +96,8 @@ export function clusterLeafIds(index: SignalIndex, clusterId: number): string[] 
 }
 
 export function clusterSize(count: number): { outer: number; inner: number } {
-  if (count < 10) return { outer: 23, inner: 15 };
-  if (count < 25) return { outer: 31, inner: 17 };
+  if (count < 10) return { outer: 23, inner: 11 };
+  if (count < 25) return { outer: 31, inner: 15 };
   if (count < 100) return { outer: 53, inner: 21 };
   return { outer: 60, inner: 22 };
 }

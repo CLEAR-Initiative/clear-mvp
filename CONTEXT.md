@@ -433,18 +433,24 @@ _Avoid_: calling them a layer (they are a setting, not in the legend); "subdued"
 as Admin boundaries.
 
 **Roads** (overlay):
-The basemap's ground network: road lines, footpaths and steps, their names, and route
-shields, shown or hidden together on every basemap. Rail lines are not part of Roads. On
-**Simple** and **Topography** it is drawn with the corridor-first emphasis (trunk
-corridors stand out from minor roads).
-_Avoid_: confusing it with **Access** or **Blockages**; leaving road names visible when
-Roads is off.
+The basemap's ground network, shown or hidden together. What it covers depends on the style:
+- On **Simple** and **Topography** in map v2: the layers in the NRC style's own **Roads**
+  folder, drawn as the designer styled them. That is road lines and rail. Road names follow
+  **Labels**, and bridges and tunnels always show.
+- On **Satellite** in map v2, and on the old map: road lines, footpaths and steps, their
+  names and route shields. Rail lines are not part of Roads. The old map draws them with the
+  corridor-first emphasis (trunk corridors stand out from minor roads).
+_Avoid_: confusing it with **Access** or **Blockages**; moving layers in or out of the
+NRC Roads folder in code.
 
 **Labels**:
 Every basemap text and icon that is not part of **Roads**: country, state and place
-names, points of interest, stations and airports, water and natural features. Turning
-off both **Roads** and Labels leaves a clean basemap; rail lines, water and land stay.
-_Avoid_: treating road or path names as Labels; hiding rail lines with Labels.
+names, points of interest, stations and airports, water and natural features. On
+**Simple** and **Topography** in map v2 road names are Labels too, because the NRC style
+keeps them in its Labels folder. Turning off both **Roads** and Labels leaves a clean
+basemap; water and land stay, and rail stays everywhere except Simple and Topography in
+map v2.
+_Avoid_: hiding rail lines with Labels.
 
 **Detection level**:
 Which **Detections** the map shows: Alerts, Events or Signals, one at a time, or none. It is

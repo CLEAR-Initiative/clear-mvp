@@ -101,13 +101,13 @@
   --map-accent: #D1381D;
   --map-on-accent: #FFFFFF;
   --map-accent-ring: #FB531F;
-  --map-road-corridor: #976E49;
-  --map-road-minor: #AEB1B7;
   --map-selection: #3A6FDC;
   --map-facility-health: #0E9384;
   --map-facility-education: #9A6B1F;
   --map-facility-stroke: #FFFFFF;
-  --map-boundary: #3A6FDC;
+  --map-boundary-country: #124DD9;
+  --map-boundary-state: #3862CC;
+  --map-boundary-districts: #B1BDD8;
   --map-boundary-halo: rgba(0, 0, 0, 0.6);
   --map-slider: #3F59E0;
   --map-slider-track: #F0F2FD;
@@ -213,13 +213,13 @@
   --map-accent: #D1381D;
   --map-on-accent: #FFFFFF;
   --map-accent-ring: #FB531F;
-  --map-road-corridor: #B0926D;
-  --map-road-minor: #757575;
   --map-selection: #6B93E8;
   --map-facility-health: #0E9384;
   --map-facility-education: #9A6B1F;
   --map-facility-stroke: #FFFFFF;
-  --map-boundary: #6B93E8;
+  --map-boundary-country: #124DD9;
+  --map-boundary-state: #3862CC;
+  --map-boundary-districts: #5C76B2;
   --map-boundary-halo: rgba(0, 0, 0, 0.6);
   --map-slider: #6B93E8;
   --map-slider-track: #2D2D2D;
@@ -782,8 +782,7 @@ nextjs-portal {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--color-bg-white);
-  box-shadow: 0 0 0 1px var(--color-bg-white);
+  background: transparent;
   cursor: pointer;
 }
 .map-v2-cluster::before {
@@ -842,7 +841,7 @@ nextjs-portal {
   background: var(--color-bg-white);
   color: var(--color-text-primary);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
