@@ -17,8 +17,11 @@ vi.mock("../layers/registry", async () => {
       alerts: { Legend: () => null },
       "food-security": { Legend: () => null },
       displacement: { Legend: () => null },
+      "health-facilities": { Legend: () => null },
+      "education-facilities": { Legend: () => null },
     },
-    isLayerId: (id: string) => ["signals", "alerts", "food-security", "displacement"].includes(id),
+    isLayerId: (id: string) =>
+      ["signals", "alerts", "food-security", "displacement", "health-facilities", "education-facilities"].includes(id),
   };
 });
 
@@ -196,13 +199,15 @@ describe("Legend", () => {
     expect(screen.getByRole("region", { name: "controls.legend", hidden: true })).toHaveAttribute("inert");
   });
 
-  it("shows a reorder handle only on rows whose band has two or more rows", () => {
+  it("shows a reorder handle only on rows of a non-point band with two or more rows", () => {
     render(
       <MantineProvider>
         <NuqsTestingAdapter
           searchParams={{
             layers: JSON.stringify([
               { id: "alerts", visibility: true, opacity: 1 },
+              { id: "health-facilities", visibility: true, opacity: 1 },
+              { id: "education-facilities", visibility: true, opacity: 1 },
               { id: "food-security", visibility: true, opacity: 1 },
               { id: "displacement", visibility: true, opacity: 1 },
             ]),

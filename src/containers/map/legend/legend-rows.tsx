@@ -69,7 +69,7 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
                 const { id } = layer;
                 const { Legend: LayerLegend } = LAYERS[id];
                 const title = t(`layers.${id}.title`);
-                const reorderable = rows.length > 1;
+                const reorderable = rows.length > 1 && band !== "point";
                 return (
                   <Draggable key={id} draggableId={id} index={index} isDragDisabled={!reorderable}>
                     {(drag, snapshot) => (
