@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRestyledRoad, settingOf } from "./map-settings";
+import { roadsFolderId, settingOf } from "./map-settings";
 
 const layer = (id: string, type: string, featureComponent?: string) => ({
   id,
@@ -75,16 +75,43 @@ describe("settingOf on a style without feature metadata", () => {
   });
 });
 
-describe("isRestyledRoad", () => {
-  it("restyles road lines only, not footpaths or road names", () => {
-    expect(isRestyledRoad(layer("road-simple", "line", "road-network"))).toBe(true);
-    expect(isRestyledRoad(layer("road-path", "line", "walking-cycling"))).toBe(false);
-    expect(isRestyledRoad(layer("road-label-simple", "symbol", "road-network"))).toBe(false);
+describe("settingOf on a style with a Roads folder", () => {
+  const ROADS = "6d6f23adac200ef12c1884a767332ec3";
+  const BASEMAP = "3f1da72ca81d3243d5e9f768b88f75eb";
+  const inFolder = (id: string, type: string, sourceLayer: string, folder: string) => ({
+    ...streets(id, type, sourceLayer),
+    metadata: { "mapbox:group": folder },
   });
 
-  it("restyles road lines on a style without feature metadata, not rail or road names", () => {
-    expect(isRestyledRoad(streets("road-primary", "line", "road"))).toBe(true);
-    expect(isRestyledRoad(streets("road-rail", "line", "road"))).toBe(false);
-    expect(isRestyledRoad(streets("road-label", "symbol", "road"))).toBe(false);
+  it("puts every layer in the folder under Roads, rail included", () => {
+    expect(settingOf(inFolder("road-primary", "line", "road", ROADS), ROADS)).toBe("roads");
+    expect(settingOf(inFolder("road-rail", "line", "road", ROADS), ROADS)).toBe("roads");
+  });
+
+  it("never toggles road-source layers outside the folder, such as bridges and tunnels", () => {
+    expect(settingOf(inFolder("bridge-motorway-trunk", "line", "road", BASEMAP), ROADS)).toBeUndefined();
+    expect(settingOf(inFolder("tunnel-street-minor", "line", "road", BASEMAP), ROADS)).toBeUndefined();
+  });
+
+  it("puts road names under Labels", () => {
+    expect(settingOf(inFolder("road-label", "symbol", "road", "labels"), ROADS)).toBe("labels");
+  });
+});
+
+describe("roadsFolderId", () => {
+  it("finds the folder by its name, since each style gives it its own id", () => {
+    const style = {
+      metadata: {
+        "mapbox:groups": {
+          "3f1da72ca81d3243d5e9f768b88f75eb": { name: "Basemap", collapsed: true },
+          "6d6f23adac200ef12c1884a767332ec3": { name: "Roads", collapsed: true },
+        },
+      },
+    };
+    expect(roadsFolderId(style)).toBe("6d6f23adac200ef12c1884a767332ec3");
+  });
+
+  it("finds nothing on a style without folders", () => {
+    expect(roadsFolderId({})).toBeUndefined();
   });
 });

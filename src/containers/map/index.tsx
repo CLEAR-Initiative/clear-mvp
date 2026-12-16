@@ -120,7 +120,7 @@ export default function MapV2({
         >
           <AttributionControl position="bottom-right" compact />
           {loaded && basemap === "topography" && <Topography beforeId={reliefAnchorId} />}
-          {loaded && <MapSettingsLayers basemap={basemap} />}
+          {loaded && <MapSettingsLayers />}
           {loaded && (
             <MapInteractionsProvider selection={selection} onSelect={onSelect}>
               <LayerManager labelAnchorId={labelAnchorId} onLoadingChange={onLoadingChange} />

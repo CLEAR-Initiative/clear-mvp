@@ -30,7 +30,7 @@ Three exclusive modes, one design language. Product language:
 Layers labels the basemap **Topography** (not Terrain).
 
 - **Simple** - NRC `CLEAR-light` (`nrc-syntrofi/cmxnqf8jr001v01r3cd02at3x`)
-  in light mode, Mapbox dark-v11 in dark mode. The clean canvas for data overlays. Flat camera; no DEM mesh.
+  in light mode, NRC `CLEAR-dark` (`nrc-syntrofi/cmxnqvchl001m01sgcyjrffn2`) in dark mode. The clean canvas for data overlays. Flat camera; no DEM mesh.
 - **Topography** - **Hybrid Topography**: **same light/dark cartography as
   Simple** (no custom fog / void palette), plus subtle hillshade **and** a
   Mapbox `setTerrain` mesh on `mapbox-terrain-dem-v1`. NOT a separate Mapbox
@@ -97,6 +97,14 @@ override paint on the style's road layers.
 - Satellite: no paint override (satellite-streets styles its own roads);
   the toggle switches between satellite-v9 and satellite-streets-v12.
 
+Map v2 does not override road paint. The NRC `CLEAR-light` and `CLEAR-dark`
+styles draw the roads, in a Studio folder named **Roads** that is hidden by
+default. The Roads switch shows and hides the layers in that folder, found by
+name because each style gives it its own id. The folder holds road lines and
+rail; bridges and tunnels sit in the style's Basemap folder and always show;
+road names sit in its Labels folder and follow Labels. The corridor colours
+and widths above apply to the old map (`crisis-map.tsx`) only.
+
 ## Blockages = access constraints
 
 LogIE road/bridge constraints are **not** a restyle of the Roads overlay.
@@ -151,8 +159,8 @@ one-off numbers in `crisis-map.tsx`.
 
 | Role | On light basemap | On dark basemap (incl. satellite) |
 |------|-----------------|-----------------------------------|
-| Road corridor | hsl(28, 35%, 44%) | hsl(33, 30%, 56%) |
-| Road minor | hsl(220, 6%, 70%) | hsl(0, 0%, 46%) |
+| Road corridor (old map) | hsl(28, 35%, 44%) | hsl(33, 30%, 56%) |
+| Road minor (old map) | hsl(220, 6%, 70%) | hsl(0, 0%, 46%) |
 | A1/A2 boundaries | #1D4ED8 | #60A5FA |
 | A1 fallback (Mapbox tiles) | #475569 | #94A3B8 |
 | Focus border | #1D4ED8 | #60A5FA |

@@ -435,8 +435,10 @@ as Admin boundaries.
 **Roads** (overlay):
 The basemap's ground network: road lines, footpaths and steps, their names, and route
 shields, shown or hidden together on every basemap. Rail lines are not part of Roads. On
-**Simple** and **Topography** it is drawn with the corridor-first emphasis (trunk
-corridors stand out from minor roads).
+**Simple** and **Topography** in map v2 it is the NRC style's own **Roads** folder, drawn
+as the designer styled it: road lines and rail, while road names follow **Labels** and
+bridges and tunnels always show. The old map draws it with the corridor-first emphasis
+(trunk corridors stand out from minor roads).
 _Avoid_: confusing it with **Access** or **Blockages**; leaving road names visible when
 Roads is off.
 
