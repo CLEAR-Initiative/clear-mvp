@@ -4750,13 +4750,13 @@
       "health-facilities": {
         "title": "Centros de salud",
         "inSentence": "centros de salud",
-        "description": "Hospitales, clínicas, farmacias y otros centros de salud cartografiados en OpenStreetMap.",
+        "description": "Hospitales, clínicas, farmacias y otros centros de salud cartografiados en OpenStreetMap. Solo Sudán.",
         "feature": "Centro de salud"
       },
       "education-facilities": {
         "title": "Centros educativos",
         "inSentence": "centros educativos",
-        "description": "Escuelas, jardines de infancia, institutos de educación superior y universidades cartografiados en OpenStreetMap.",
+        "description": "Escuelas, jardines de infancia, institutos de educación superior y universidades cartografiados en OpenStreetMap. Solo Sudán.",
         "feature": "Centro educativo"
       }
     },
@@ -5035,6 +5035,7 @@
       "above": ">{value}",
       "noData": "Sin datos",
       "source": "Fuente: {source}",
+      "sudanOnly": "Solo Sudán",
       "sources": {
         "ipc": "CIF vía HDX HAPI",
         "mpi": "IPM de OPHI vía HDX HAPI",

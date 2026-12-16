@@ -4750,13 +4750,13 @@
       "health-facilities": {
         "title": "المرافق الصحية",
         "inSentence": "المرافق الصحية",
-        "description": "المستشفيات والعيادات والصيدليات وغيرها من المرافق الصحية المسجلة في OpenStreetMap.",
+        "description": "المستشفيات والعيادات والصيدليات وغيرها من المرافق الصحية المسجلة في OpenStreetMap. السودان فقط.",
         "feature": "مرفق صحي"
       },
       "education-facilities": {
         "title": "المرافق التعليمية",
         "inSentence": "المرافق التعليمية",
-        "description": "المدارس ورياض الأطفال والكليات والجامعات المسجلة في OpenStreetMap.",
+        "description": "المدارس ورياض الأطفال والكليات والجامعات المسجلة في OpenStreetMap. السودان فقط.",
         "feature": "مرفق تعليمي"
       }
     },
@@ -5035,6 +5035,7 @@
       "above": ">{value}",
       "noData": "لا توجد بيانات",
       "source": "المصدر: {source}",
+      "sudanOnly": "السودان فقط",
       "sources": {
         "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
         "mpi": "MPI من OPHI عبر HDX HAPI",

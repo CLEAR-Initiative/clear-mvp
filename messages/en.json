@@ -4750,13 +4750,13 @@
       "health-facilities": {
         "title": "Health facilities",
         "inSentence": "health facilities",
-        "description": "Hospitals, clinics, pharmacies and other health facilities mapped in OpenStreetMap.",
+        "description": "Hospitals, clinics, pharmacies and other health facilities mapped in OpenStreetMap. Sudan only.",
         "feature": "Health facility"
       },
       "education-facilities": {
         "title": "Education facilities",
         "inSentence": "education facilities",
-        "description": "Schools, kindergartens, colleges and universities mapped in OpenStreetMap.",
+        "description": "Schools, kindergartens, colleges and universities mapped in OpenStreetMap. Sudan only.",
         "feature": "Education facility"
       }
     },
@@ -5035,6 +5035,7 @@
       "above": ">{value}",
       "noData": "No data",
       "source": "Source: {source}",
+      "sudanOnly": "Sudan only",
       "sources": {
         "ipc": "IPC via HDX HAPI",
         "mpi": "OPHI MPI via HDX HAPI",

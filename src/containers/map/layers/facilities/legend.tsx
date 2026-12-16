@@ -30,7 +30,7 @@ export function FacilityLegend({ layer }: LegendProps & { layer: PointLayerId })
         {t(`layers.${layer}.title`)}
       </p>
       <p className={contextualClasses.source}>
-        {t("contextualLegend.source", { source: t("contextualLegend.sources.osm") })}
+        {t("contextualLegend.source", { source: t("contextualLegend.sources.osm") })} · {t("contextualLegend.sudanOnly")}
       </p>
     </div>
   );

@@ -4750,13 +4750,13 @@
       "health-facilities": {
         "title": "Établissements de santé",
         "inSentence": "établissements de santé",
-        "description": "Hôpitaux, cliniques, pharmacies et autres établissements de santé cartographiés dans OpenStreetMap.",
+        "description": "Hôpitaux, cliniques, pharmacies et autres établissements de santé cartographiés dans OpenStreetMap. Soudan uniquement.",
         "feature": "Établissement de santé"
       },
       "education-facilities": {
         "title": "Établissements d'enseignement",
         "inSentence": "établissements d'enseignement",
-        "description": "Écoles, jardins d'enfants, établissements supérieurs et universités cartographiés dans OpenStreetMap.",
+        "description": "Écoles, jardins d'enfants, établissements supérieurs et universités cartographiés dans OpenStreetMap. Soudan uniquement.",
         "feature": "Établissement d'enseignement"
       }
     },
@@ -5035,6 +5035,7 @@
       "above": ">{value}",
       "noData": "Aucune donnée",
       "source": "Source : {source}",
+      "sudanOnly": "Soudan uniquement",
       "sources": {
         "ipc": "IPC via HDX HAPI",
         "mpi": "IPM de l'OPHI via HDX HAPI",
