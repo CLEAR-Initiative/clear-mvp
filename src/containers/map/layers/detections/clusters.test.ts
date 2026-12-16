@@ -85,10 +85,10 @@ describe("cluster severity counts", () => {
 
 describe("clusterSize", () => {
   it.each([
-    [2, { outer: 23, inner: 15 }],
-    [9, { outer: 23, inner: 15 }],
-    [10, { outer: 31, inner: 17 }],
-    [24, { outer: 31, inner: 17 }],
+    [2, { outer: 23, inner: 11 }],
+    [9, { outer: 23, inner: 11 }],
+    [10, { outer: 31, inner: 15 }],
+    [24, { outer: 31, inner: 15 }],
     [25, { outer: 53, inner: 21 }],
     [99, { outer: 53, inner: 21 }],
     [100, { outer: 60, inner: 22 }],

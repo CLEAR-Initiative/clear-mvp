@@ -778,8 +778,7 @@ nextjs-portal {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--color-bg-white);
-  box-shadow: 0 0 0 1px var(--color-bg-white);
+  background: transparent;
   cursor: pointer;
 }
 .map-v2-cluster::before {
@@ -838,7 +837,7 @@ nextjs-portal {
   background: var(--color-bg-white);
   color: var(--color-text-primary);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
