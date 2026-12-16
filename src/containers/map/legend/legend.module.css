@@ -27,6 +27,9 @@
   gap: 16px;
   width: 320px;
   max-width: calc(100vw - 90px);
+  max-height: calc(100dvh - max(40px, calc(var(--map-timeline-h, 0px) + 24px)) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px 16px 16px;
   border-radius: 4px;
   background: var(--color-bg-white);
