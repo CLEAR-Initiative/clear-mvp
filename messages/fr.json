@@ -4792,6 +4792,7 @@
       "askAi": "Demander à l'IA",
       "legend": "Légende",
       "removeLayer": "Retirer {layer}",
+      "reorderLayer": "Réordonner {layer}",
       "closeLegend": "Fermer la légende",
       "hideLayer": "Masquer la couche",
       "showLayer": "Afficher la couche",

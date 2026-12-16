@@ -5,22 +5,27 @@ import { Layer, Source } from "react-map-gl/mapbox";
 import type { AreaFigureId } from "~/lib/contextual-layers";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { useThemeColors } from "../../hooks/use-theme-color";
-import { markerId } from "../../layer-manager/order";
 import type { LayerProps } from "../types";
 import { CLASS_TOKENS, HOVER_TOKENS, RAMP_CLASSES } from "./config";
+import { useMapInteractions } from "../../interactions";
+import { fillLayerId, useAreaInspection } from "./inspection";
 import { useContextualData } from "./use-contextual-data";
-import { ContextualTooltip } from "./tooltip";
-import { useInspectedUnit } from "./use-inspected-unit";
 
-export function ContextualLayer({ layer, opacity, visible, onStatusChange }: LayerProps & { layer: AreaFigureId }) {
+export function ContextualLayer({ layer, beforeId, opacity, visible, onStatusChange }: LayerProps & { layer: AreaFigureId }) {
   const shown = visible && opacity > 0;
-  const { status, values, unitsById, features, valuesError, boundariesError } = useContextualData(layer);
+  const { status, features, valuesError, boundariesError } = useContextualData(layer);
   const colors = useThemeColors(CLASS_TOKENS[layer]);
   const hover = useThemeColors(HOVER_TOKENS);
-  const fillId = `${layer}-fill`;
+  const fillId = fillLayerId(layer);
   const drawn = features !== undefined && status === "ready";
-  const inspected = useInspectedUnit(fillId, shown && drawn);
-  const hovered = inspected?.locationId ?? null;
+  const inspectable = shown && drawn;
+  const { registerInspectLayer } = useMapInteractions();
+  const { inspection, registerFill } = useAreaInspection();
+  const hovered = inspection?.units[layer]?.locationId ?? null;
+
+  useEffect(() => (inspectable ? registerInspectLayer(fillId) : undefined), [inspectable, fillId, registerInspectLayer]);
+
+  useEffect(() => (inspectable ? registerFill(layer) : undefined), [inspectable, layer, registerFill]);
 
   const loading = shown && status === "loading";
 
@@ -38,14 +43,12 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
 
   if (!drawn) return null;
 
-  const below = markerId(layer);
-
   return (
     <Source id={layer} type="geojson" data={features}>
       <Layer
         id={fillId}
         type="fill"
-        beforeId={below}
+        beforeId={beforeId}
         layout={{ visibility: shown ? "visible" : "none" }}
         paint={{
           "fill-color": [
@@ -61,19 +64,11 @@ export function ContextualLayer({ layer, opacity, visible, onStatusChange }: Lay
       <Layer
         id={`${layer}-hover`}
         type="line"
-        beforeId={below}
+        beforeId={beforeId}
         filter={["==", ["get", "locationId"], hovered ?? ""]}
         layout={{ visibility: shown && hovered ? "visible" : "none", "line-join": "round" }}
         paint={{ "line-color": hover.outline, "line-width": 2, "line-opacity": opacity }}
       />
-      {inspected && shown && (
-        <ContextualTooltip
-          layer={layer}
-          inspected={inspected}
-          unit={unitsById.get(inspected.locationId)}
-          summaryPeriod={values?.period ?? null}
-        />
-      )}
     </Source>
   );
 }

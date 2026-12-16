@@ -8,12 +8,40 @@ export function markerId(id: string): string {
   return `map-v2-marker-${id}`;
 }
 
-type Band = "detection" | "point" | "area";
+export type Band = "detection" | "point" | "area";
 
-function bandOf(id: string): Band {
+export const BAND_ORDER: readonly Band[] = ["detection", "point", "area"];
+
+export function bandOf(id: string): Band {
   if (isAreaFigureId(id)) return "area";
   if (isPointLayerId(id)) return "point";
   return "detection";
+}
+
+export function bandRank(id: string): number {
+  return BAND_ORDER.indexOf(bandOf(id));
+}
+
+export function sortByBand<T extends { id: string }>(layers: readonly T[]): T[] {
+  return [...layers].sort((a, b) => bandRank(a.id) - bandRank(b.id));
+}
+
+export function moveWithinBand<T extends { id: string }>(
+  layers: T[],
+  band: Band,
+  from: number,
+  to: number,
+): T[] {
+  const slots = layers.flatMap((layer, index) => (bandOf(layer.id) === band ? [index] : []));
+  if (from === to || !(from in slots) || !(to in slots)) return layers;
+  const members = slots.map((index) => layers[index]);
+  const [moved] = members.splice(from, 1);
+  members.splice(to, 0, moved);
+  const next = [...layers];
+  slots.forEach((index, i) => {
+    next[index] = members[i];
+  });
+  return next;
 }
 
 export function slotBeforeIds(ids: readonly string[], labelAnchorId: string | undefined): (string | undefined)[] {

@@ -69,7 +69,7 @@ export function MapSheet({
     className: classes.sheet,
     style: { "--map-sheet-max-height": maxHeight } as CSSProperties,
     onKeyDown: (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !event.defaultPrevented) onClose();
     },
   };
 

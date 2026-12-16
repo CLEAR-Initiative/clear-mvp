@@ -58,7 +58,7 @@ export function Legend({ opened: openedProp, onOpenedChange }: LegendProps) {
             aria-label={t("controls.legend")}
             className={classes.card}
             onKeyDown={(event) => {
-              if (event.key === "Escape") close();
+              if (event.key === "Escape" && !event.defaultPrevented) close();
             }}
           >
             <LegendRows onRemoved={focusButton} />

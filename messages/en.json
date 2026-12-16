@@ -4792,6 +4792,7 @@
       "askAi": "Ask AI",
       "legend": "Legend",
       "removeLayer": "Remove {layer}",
+      "reorderLayer": "Reorder {layer}",
       "closeLegend": "Close legend",
       "hideLayer": "Hide layer",
       "showLayer": "Show layer",
