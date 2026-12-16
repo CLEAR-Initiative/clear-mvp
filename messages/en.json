@@ -4746,6 +4746,18 @@
         "inSentence": "displacement",
         "description": "Number of internally displaced people (IDPs) in each area, from the latest IOM DTM assessment round that reports it.",
         "value": "{count, plural, one {<b>#</b> displaced person} other {<b>#</b> displaced people}}"
+      },
+      "health-facilities": {
+        "title": "Health facilities",
+        "inSentence": "health facilities",
+        "description": "Hospitals, clinics, pharmacies and other health facilities mapped in OpenStreetMap. Sudan only.",
+        "feature": "Health facility"
+      },
+      "education-facilities": {
+        "title": "Education facilities",
+        "inSentence": "education facilities",
+        "description": "Schools, kindergartens, colleges and universities mapped in OpenStreetMap. Sudan only.",
+        "feature": "Education facility"
       }
     },
     "errors": {
@@ -4916,7 +4928,8 @@
         "groups": {
           "food-security-poverty": "Food security & poverty",
           "operational": "Operational",
-          "displacement": "Displacement"
+          "displacement": "Displacement",
+          "facilities": "Facilities"
         }
       }
     },
@@ -5022,11 +5035,13 @@
       "above": ">{value}",
       "noData": "No data",
       "source": "Source: {source}",
+      "sudanOnly": "Sudan only",
       "sources": {
         "ipc": "IPC via HDX HAPI",
         "mpi": "OPHI MPI via HDX HAPI",
         "ocha3w": "OCHA 3W",
-        "dtm": "IOM DTM"
+        "dtm": "IOM DTM",
+        "osm": "OpenStreetMap"
       },
       "survey": "{years} survey",
       "asOf": "as of {date}",
@@ -5034,6 +5049,19 @@
     },
     "contextualTooltip": {
       "period": "Data: {period}"
+    },
+    "facilities": {
+      "amenities": {
+        "hospital": "Hospital",
+        "clinic": "Clinic",
+        "doctors": "Doctors",
+        "pharmacy": "Pharmacy",
+        "dentist": "Dentist",
+        "school": "School",
+        "kindergarten": "Kindergarten",
+        "university": "University",
+        "college": "College"
+      }
     }
   },
   "whatsNew": {

@@ -8,13 +8,14 @@ import { useContextualLayer } from "~/containers/map/hooks/use-contextual-layer"
 import {
   CONTEXTUAL_LAYER_IDS,
   CONTEXTUAL_LAYERS,
+  isPointLayerId,
   type ContextualGroup,
   type ContextualLayerId,
 } from "~/lib/contextual-layers";
 import crisisClasses from "./crisis-layer.module.css";
 import classes from "./contextual-layers.module.css";
 
-const GROUP_ORDER: ContextualGroup[] = ["food-security-poverty", "displacement", "operational"];
+const GROUP_ORDER: ContextualGroup[] = ["food-security-poverty", "displacement", "operational", "facilities"];
 
 type UsedGroup = (typeof CONTEXTUAL_LAYERS)[ContextualLayerId]["group"];
 
@@ -24,10 +25,10 @@ const GROUPS = GROUP_ORDER.filter((group): group is UsedGroup =>
 
 export function ContextualLayers() {
   const t = useTranslations("mapV2.panel.contextualLayers");
-  const { layer, setLayer } = useContextualLayer();
-  const [open, setOpen] = useState(() => layer !== null);
+  const { layer, pointLayers, setLayer, setPointLayer } = useContextualLayer();
+  const activeCount = (layer ? 1 : 0) + pointLayers.size;
+  const [open, setOpen] = useState(() => activeCount > 0);
   const bodyId = useId();
-  const activeCount = layer ? 1 : 0;
 
   return (
     <section className={crisisClasses.root} aria-labelledby={`${bodyId}-title`}>
@@ -62,8 +63,11 @@ export function ContextualLayers() {
               <ContextualRow
                 key={id}
                 id={id}
-                checked={layer === id}
-                onChange={(checked) => setLayer(checked ? id : null)}
+                checked={isPointLayerId(id) ? pointLayers.has(id) : layer === id}
+                onChange={(checked) => {
+                  if (isPointLayerId(id)) setPointLayer(id, checked);
+                  else setLayer(checked ? id : null);
+                }}
               />
             ))}
           </div>

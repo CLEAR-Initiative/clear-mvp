@@ -3,6 +3,8 @@ import { ContextualLayer } from "./contextual/layer";
 import { ContextualLegend } from "./contextual/legend";
 import { DetectionsLayer } from "./detections/layer";
 import { DetectionsLegend } from "./detections/legend";
+import { FacilityLayer } from "./facilities/layer";
+import { FacilityLegend } from "./facilities/legend";
 import type { LayerDefinition, LayerProps, LegendProps } from "./types";
 
 export const LAYERS = {
@@ -44,6 +46,18 @@ export const LAYERS = {
     group: CONTEXTUAL_LAYERS.displacement.group,
     Component: (props: LayerProps) => <ContextualLayer layer="displacement" {...props} />,
     Legend: (props: LegendProps) => <ContextualLegend layer="displacement" {...props} />,
+  },
+  "health-facilities": {
+    kind: "contextual",
+    group: CONTEXTUAL_LAYERS["health-facilities"].group,
+    Component: (props: LayerProps) => <FacilityLayer layer="health-facilities" {...props} />,
+    Legend: (props: LegendProps) => <FacilityLegend layer="health-facilities" {...props} />,
+  },
+  "education-facilities": {
+    kind: "contextual",
+    group: CONTEXTUAL_LAYERS["education-facilities"].group,
+    Component: (props: LayerProps) => <FacilityLayer layer="education-facilities" {...props} />,
+    Legend: (props: LegendProps) => <FacilityLegend layer="education-facilities" {...props} />,
   },
 } satisfies Record<string, LayerDefinition>;
 

@@ -2,7 +2,7 @@
 
 import { Button } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
-import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, type AreaFigureId } from "~/lib/contextual-layers";
 import type { LegendProps } from "../types";
 import { CLASS_TOKENS, CONTEXTUAL_STYLE, RAMP_CLASSES } from "./config";
 import { useContextualData } from "./use-contextual-data";
@@ -10,7 +10,7 @@ import { Swatch } from "./swatch";
 import { useFormatPeriod } from "./use-format-period";
 import classes from "./legend.module.css";
 
-export function ContextualLegend({ layer }: LegendProps & { layer: ContextualLayerId }) {
+export function ContextualLegend({ layer }: LegendProps & { layer: AreaFigureId }) {
   const t = useTranslations("mapV2.contextualLegend");
   const format = useFormatter();
   const formatPeriod = useFormatPeriod(layer);

@@ -1,4 +1,4 @@
-import { CONTEXTUAL_LAYERS, type ContextualLayerId } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, type AreaFigureId } from "~/lib/contextual-layers";
 import { graphqlFetch } from "~/server/api/graphql";
 import { cached } from "./cache";
 import { REDUCERS } from "./reducers";
@@ -33,7 +33,7 @@ interface GqlUnitId {
   ancestorIds: string[];
 }
 
-export async function fetchReduced(id: ContextualLayerId, headers: Record<string, string>): Promise<ReducedRow[]> {
+export async function fetchReduced(id: AreaFigureId, headers: Record<string, string>): Promise<ReducedRow[]> {
   const { type } = CONTEXTUAL_LAYERS[id];
   return cached(`values:${type}`, async () => {
     const data = await graphqlFetch<{ allLocationMetadata: GqlMetadataRow[] }>(METADATA_QUERY, { type }, headers);

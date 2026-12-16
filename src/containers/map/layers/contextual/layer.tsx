@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Layer, Source } from "react-map-gl/mapbox";
-import type { ContextualLayerId } from "~/lib/contextual-layers";
+import type { AreaFigureId } from "~/lib/contextual-layers";
 import { reportHandledError } from "~/lib/report-handled-error";
 import { useThemeColors } from "../../hooks/use-theme-color";
 import { markerId } from "../../layer-manager/order";
@@ -12,7 +12,7 @@ import { useContextualData } from "./use-contextual-data";
 import { ContextualTooltip } from "./tooltip";
 import { useInspectedUnit } from "./use-inspected-unit";
 
-export function ContextualLayer({ layer, opacity, visible, onStatusChange }: LayerProps & { layer: ContextualLayerId }) {
+export function ContextualLayer({ layer, opacity, visible, onStatusChange }: LayerProps & { layer: AreaFigureId }) {
   const shown = visible && opacity > 0;
   const { status, values, unitsById, features, valuesError, boundariesError } = useContextualData(layer);
   const colors = useThemeColors(CLASS_TOKENS[layer]);

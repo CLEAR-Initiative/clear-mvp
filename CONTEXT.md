@@ -807,6 +807,14 @@ later OSM facilities, hazards, population), as opposed to Detection data. Listed
 **Contextual layers** section of the Map panel and drawn under the detection layer.
 _Avoid_: "data layer", "overlay", "choropleth" as the product name.
 
+**Facilities**:
+In map v2, a group inside **Contextual layers** for points that mark a place where a service
+is given: **Health facilities** and **Education facilities** first, airports and financial
+services later. Each facility layer can be on together with the others and with an
+**Area figure**.
+_Avoid_: putting facilities under **Operational** (that group is field presence and movement
+constraints); "POIs" or "amenities" as the product name.
+
 **Area figure**:
 A **Contextual layer** that colours each admin unit by one value for one period. At most one
 **Area figure** is on at a time. Point and line **Contextual layers** are not limited this way.

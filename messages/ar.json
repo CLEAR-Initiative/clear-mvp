@@ -4746,6 +4746,18 @@
         "inSentence": "النزوح",
         "description": "عدد النازحين داخليًا في كل منطقة، من أحدث جولة تقييم لمصفوفة تتبع النزوح التابعة للمنظمة الدولية للهجرة تُبلغ عنه.",
         "value": "{count, plural, zero {لا نازحين} one {نازح واحد} two {نازحان} few {<b>#</b> نازحين} many {<b>#</b> نازحًا} other {<b>#</b> نازح}}"
+      },
+      "health-facilities": {
+        "title": "المرافق الصحية",
+        "inSentence": "المرافق الصحية",
+        "description": "المستشفيات والعيادات والصيدليات وغيرها من المرافق الصحية المسجلة في OpenStreetMap. السودان فقط.",
+        "feature": "مرفق صحي"
+      },
+      "education-facilities": {
+        "title": "المرافق التعليمية",
+        "inSentence": "المرافق التعليمية",
+        "description": "المدارس ورياض الأطفال والكليات والجامعات المسجلة في OpenStreetMap. السودان فقط.",
+        "feature": "مرفق تعليمي"
       }
     },
     "errors": {
@@ -4916,7 +4928,8 @@
         "groups": {
           "food-security-poverty": "الأمن الغذائي والفقر",
           "operational": "العمليات",
-          "displacement": "النزوح"
+          "displacement": "النزوح",
+          "facilities": "المرافق"
         }
       }
     },
@@ -5022,11 +5035,13 @@
       "above": ">{value}",
       "noData": "لا توجد بيانات",
       "source": "المصدر: {source}",
+      "sudanOnly": "السودان فقط",
       "sources": {
         "ipc": "التصنيف المرحلي المتكامل عبر HDX HAPI",
         "mpi": "MPI من OPHI عبر HDX HAPI",
         "ocha3w": "3W من أوتشا",
-        "dtm": "مصفوفة تتبع النزوح (IOM DTM)"
+        "dtm": "مصفوفة تتبع النزوح (IOM DTM)",
+        "osm": "OpenStreetMap"
       },
       "survey": "مسح {years}",
       "asOf": "حتى {date}",
@@ -5034,6 +5049,19 @@
     },
     "contextualTooltip": {
       "period": "البيانات: {period}"
+    },
+    "facilities": {
+      "amenities": {
+        "hospital": "مستشفى",
+        "clinic": "عيادة",
+        "doctors": "عيادة أطباء",
+        "pharmacy": "صيدلية",
+        "dentist": "طبيب أسنان",
+        "school": "مدرسة",
+        "kindergarten": "روضة أطفال",
+        "university": "جامعة",
+        "college": "كلية"
+      }
     }
   },
   "whatsNew": {

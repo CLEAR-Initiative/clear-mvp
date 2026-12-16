@@ -1,12 +1,12 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import { CONTEXTUAL_LAYERS, classify, type ContextualLayerId } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, classify, type AreaFigureId } from "~/lib/contextual-layers";
 import { isPaintableBoundaryGeometry } from "~/lib/geo/country-mask";
 import type { ClassKey } from "./config";
 
 export type UnitProperties = { locationId: string; name: string; cls: ClassKey };
 
 export function toUnitFeatures(
-  id: ContextualLayerId,
+  id: AreaFigureId,
   polygons: ReadonlyArray<{ id: string; name: string; geometry: unknown }>,
   units: ReadonlyArray<{ locationId: string; value: number | null }>,
 ): FeatureCollection<Polygon | MultiPolygon, UnitProperties> {

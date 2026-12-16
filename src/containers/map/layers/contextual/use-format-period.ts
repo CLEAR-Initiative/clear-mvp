@@ -1,10 +1,10 @@
 import { useFormatter, useTranslations } from "next-intl";
-import { periodKey, type ContextualLayerId, type ContextualPeriod } from "~/lib/contextual-layers";
+import { periodKey, type AreaFigureId, type ContextualPeriod } from "~/lib/contextual-layers";
 import { CONTEXTUAL_STYLE } from "./config";
 
 const utcDay = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
-export function useFormatPeriod(layer: ContextualLayerId) {
+export function useFormatPeriod(layer: AreaFigureId) {
   const format = useFormatter();
   const t = useTranslations("mapV2.contextualLegend");
   const style = CONTEXTUAL_STYLE[layer].period;

@@ -1,4 +1,4 @@
-import type { ContextualLayerId, ContextualPeriod } from "~/lib/contextual-layers";
+import type { AreaFigureId, ContextualPeriod } from "~/lib/contextual-layers";
 
 export interface ContextualSector {
   name: string;
@@ -104,7 +104,7 @@ function reduceDisplacement(data: unknown): ReducedValue {
   return { value: latest.value, extras: {}, period: { kind: "round", round: latest.round, date: latest.date } };
 }
 
-export const REDUCERS: Record<ContextualLayerId, Reducer> = {
+export const REDUCERS: Record<AreaFigureId, Reducer> = {
   "food-security": reduceFoodSecurity,
   poverty: reducePoverty,
   presence: reducePresence,
