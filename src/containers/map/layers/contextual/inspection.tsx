@@ -35,11 +35,10 @@ export function inspectedRows(activeIds: readonly string[], units: AreaInspectio
   return activeIds.filter(isAreaFigureId).filter((id) => units[id] !== undefined);
 }
 
-function onlyRegistered(inspection: AreaInspection | null, registered: ReadonlySet<AreaFigureId>): AreaInspection | null {
+function withoutLayer(inspection: AreaInspection | null, layer: AreaFigureId): AreaInspection | null {
   if (!inspection) return null;
-  const units = Object.fromEntries(
-    Object.entries(inspection.units).filter(([layer]) => registered.has(layer as AreaFigureId)),
-  );
+  const units = { ...inspection.units };
+  delete units[layer];
   return Object.keys(units).length > 0 ? { ...inspection, units } : null;
 }
 
@@ -47,16 +46,18 @@ export function AreaInspectionProvider({ children }: { children: React.ReactNode
   const { current: mapRef } = useMap();
   const [activeLayers] = useActiveLayers();
   const [registered, setRegistered] = useState<ReadonlySet<AreaFigureId>>(() => new Set());
-  const [raw, setRaw] = useState<AreaInspection | null>(null);
+  const [inspection, setInspection] = useState<AreaInspection | null>(null);
 
   const registerFill = useCallback((layer: AreaFigureId) => {
     setRegistered((current) => new Set(current).add(layer));
-    return () =>
+    return () => {
       setRegistered((current) => {
         const next = new Set(current);
         next.delete(layer);
         return next;
       });
+      setInspection((current) => withoutLayer(current, layer));
+    };
   }, []);
 
   useEffect(() => {
@@ -88,15 +89,15 @@ export function AreaInspectionProvider({ children }: { children: React.ReactNode
       pointerType = event.pointerType;
     };
     const onMouseMove = (event: MapMouseEvent) => {
-      if (pointerType !== "touch") setRaw(inspectionAt(event));
+      if (pointerType !== "touch") setInspection(inspectionAt(event));
     };
     const onMouseOut = () => {
-      if (pointerType !== "touch") setRaw(null);
+      if (pointerType !== "touch") setInspection(null);
     };
     const onClick = (event: MapMouseEvent) => {
-      if (pointerType === "touch") setRaw(inspectionAt(event));
+      if (pointerType === "touch") setInspection(inspectionAt(event));
     };
-    const onMoveStart = () => setRaw(null);
+    const onMoveStart = () => setInspection(null);
 
     container.addEventListener("pointerdown", onPointer, true);
     container.addEventListener("pointermove", onPointer, true);
@@ -114,7 +115,6 @@ export function AreaInspectionProvider({ children }: { children: React.ReactNode
     };
   }, [mapRef, registered]);
 
-  const inspection = useMemo(() => onlyRegistered(raw, registered), [raw, registered]);
   const value = useMemo(() => ({ inspection, registerFill }), [inspection, registerFill]);
   const rows = inspection ? inspectedRows(activeLayers.map((layer) => layer.id), inspection.units) : [];
 
