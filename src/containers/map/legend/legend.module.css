@@ -80,19 +80,20 @@
   color: var(--color-text-primary);
 }
 
-.handle {
+.move {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 2px;
-  color: var(--color-text-muted);
-  cursor: grab;
+  flex-shrink: 0;
+  gap: 4px;
+  width: 44px;
 }
 
-.icon:hover {
+.icon:hover:enabled {
   background: var(--color-bg-muted);
+}
+
+.icon:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .divider {
