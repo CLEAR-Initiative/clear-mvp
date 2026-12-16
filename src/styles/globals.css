@@ -105,7 +105,9 @@
   --map-facility-health: #0E9384;
   --map-facility-education: #9A6B1F;
   --map-facility-stroke: #FFFFFF;
-  --map-boundary: #3A6FDC;
+  --map-boundary-country: #124DD9;
+  --map-boundary-state: #3862CC;
+  --map-boundary-districts: #B1BDD8;
   --map-boundary-halo: rgba(0, 0, 0, 0.6);
   --map-slider: #3F59E0;
   --map-slider-track: #F0F2FD;
@@ -215,7 +217,9 @@
   --map-facility-health: #0E9384;
   --map-facility-education: #9A6B1F;
   --map-facility-stroke: #FFFFFF;
-  --map-boundary: #6B93E8;
+  --map-boundary-country: #124DD9;
+  --map-boundary-state: #3862CC;
+  --map-boundary-districts: #5C76B2;
   --map-boundary-halo: rgba(0, 0, 0, 0.6);
   --map-slider: #6B93E8;
   --map-slider-track: #2D2D2D;

@@ -162,6 +162,9 @@ one-off numbers in `crisis-map.tsx`.
 | Road corridor (old map) | hsl(28, 35%, 44%) | hsl(33, 30%, 56%) |
 | Road minor (old map) | hsl(220, 6%, 70%) | hsl(0, 0%, 46%) |
 | A1/A2 boundaries | #1D4ED8 | #60A5FA |
+| Admin boundaries, Country (map v2) | #124DD9 @ .8, 2.5 px | same |
+| Admin boundaries, States (map v2) | #3862CC, 1 px at z0 to 8 px at z16 | same |
+| Admin boundaries, Districts (map v2) | #B1BDD8, 1 px at z0 to 6 px at z16 | #5C76B2 |
 | A1 fallback (Mapbox tiles) | #475569 | #94A3B8 |
 | Focus border | #1D4ED8 | #60A5FA |
 | Focus tint (Simple only) | #1E40AF @ .35 | #1E3A5F @ .45 |
@@ -181,6 +184,8 @@ point density band, severity stays the disc color and type is a white
 SVG glyph (`resolveMarkerIconSlug` → `/images/ui-kit/signals/icons/`).
 Heatmap and donut bands stay severity-only so glyphs do not fight
 aggregation.
+
+Map v2 admin boundary colours and widths come from the "Sudan" folder in the CLEAR-light and CLEAR-dark Studio styles. The folder itself stays hidden: the app draws the boundaries from clear-api, so they work for every country and on Satellite. The folder's country fill (it fades out by z4), the light halo around the country and the zoom-based level switch are not copied.
 
 ## Known limits / roadmap
 
