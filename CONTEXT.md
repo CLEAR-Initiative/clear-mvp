@@ -816,9 +816,10 @@ _Avoid_: putting facilities under **Operational** (that group is field presence 
 constraints); "POIs" or "amenities" as the product name.
 
 **Area figure**:
-A **Contextual layer** that colours each admin unit by one value for one period. At most one
-**Area figure** is on at a time. Point and line **Contextual layers** are not limited this way.
-A hover or tap on a unit shows its value in a tooltip. A click on a unit never changes the
+A **Contextual layer** that colours each admin unit by one value for one period. Any number of
+**Area figures** can be on at once; the one higher in the legend covers the ones below it.
+A hover or tap on a unit shows one tooltip with the unit's value in every shown **Area
+figure**, in legend order. A click on a unit never changes the
 place and never opens or closes a panel.
 _Avoid_: calling the value an "indicator" or a "score".
 

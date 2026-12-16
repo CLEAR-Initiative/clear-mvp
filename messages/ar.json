@@ -4792,6 +4792,7 @@
       "askAi": "اسأل الذكاء الاصطناعي",
       "legend": "مفتاح الخريطة",
       "removeLayer": "إزالة {layer}",
+      "reorderLayer": "إعادة ترتيب {layer}",
       "closeLegend": "إغلاق وسيلة الإيضاح",
       "hideLayer": "إخفاء الطبقة",
       "showLayer": "إظهار الطبقة",

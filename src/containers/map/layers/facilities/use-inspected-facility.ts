@@ -4,7 +4,7 @@ import type { MapMouseEvent } from "mapbox-gl";
 import { useEffect, useState } from "react";
 import { useMap } from "react-map-gl/mapbox";
 import { useMapInteractions } from "../../interactions";
-import { isOverMarker } from "../contextual/use-inspected-unit";
+import { isOverMarker } from "../contextual/inspection";
 import { DETECTION_LAYER_IDS } from "../detection-layers";
 import { FACILITY_CIRCLE_IDS } from "./ids";
 

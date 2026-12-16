@@ -19,6 +19,7 @@ import { useLoadingLayerIds } from "./hooks/use-loading-layer-ids";
 import { MapLoader } from "./loader";
 import { TimeframeQueryProvider } from "./hooks/use-timeframe";
 import { MapInteractionsProvider } from "./interactions";
+import { AreaInspectionProvider } from "./layers/contextual/inspection";
 import type { MapSelection, MapSelectTarget } from "./selection";
 
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -123,7 +124,9 @@ export default function MapV2({
           {loaded && <MapSettingsLayers basemap={basemap} />}
           {loaded && (
             <MapInteractionsProvider selection={selection} onSelect={onSelect}>
-              <LayerManager labelAnchorId={labelAnchorId} onLoadingChange={onLoadingChange} />
+              <AreaInspectionProvider>
+                <LayerManager labelAnchorId={labelAnchorId} onLoadingChange={onLoadingChange} />
+              </AreaInspectionProvider>
             </MapInteractionsProvider>
           )}
           {loaded && <AdminBoundaries basemap={basemap} />}

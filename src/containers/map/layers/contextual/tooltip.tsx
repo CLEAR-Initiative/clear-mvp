@@ -3,12 +3,13 @@
 import { Divider, Paper, Stack, Text } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
 import { Popup } from "react-map-gl/mapbox";
-import { CONTEXTUAL_LAYERS, classify, type AreaFigureId, type ContextualPeriod } from "~/lib/contextual-layers";
+import { CONTEXTUAL_LAYERS, classify, type AreaFigureId } from "~/lib/contextual-layers";
 import type { RouterOutputs } from "~/trpc/react";
 import { CONTEXTUAL_STYLE } from "./config";
-import type { InspectedUnit } from "./use-inspected-unit";
+import type { AreaInspection, InspectedUnit } from "./inspection";
 import { Swatch } from "./swatch";
 import classes from "./tooltip.module.css";
+import { useContextualData } from "./use-contextual-data";
 import { samePeriod, useFormatPeriod } from "./use-format-period";
 
 type ContextualUnit = RouterOutputs["contextual"]["values"]["units"][number];
@@ -48,25 +49,13 @@ function ExtraRow({ label, value }: ExtraRowData) {
   );
 }
 
-type ContextualTooltipProps = {
-  layer: AreaFigureId;
-  inspected: InspectedUnit;
-  unit: ContextualUnit | undefined;
-  summaryPeriod: ContextualPeriod | null;
-};
-
-export function ContextualTooltip({ layer, inspected, unit, summaryPeriod }: ContextualTooltipProps) {
-  const t = useTranslations("mapV2");
-  const format = useFormatter();
-  const formatPeriod = useFormatPeriod(layer);
-  const value = unit?.value ?? null;
-  const extraRows = unit && value != null ? EXTRA_ROWS[layer](unit.extras, t, format) : [];
-  const ownPeriod = value != null && unit?.period && !samePeriod(unit.period, summaryPeriod) ? unit.period : null;
+export function ContextualTooltip({ inspection, rows }: { inspection: AreaInspection; rows: AreaFigureId[] }) {
+  const headingName = inspection.units[rows[0]]?.name ?? "";
 
   return (
     <Popup
-      longitude={inspected.lngLat[0]}
-      latitude={inspected.lngLat[1]}
+      longitude={inspection.lngLat[0]}
+      latitude={inspection.lngLat[1]}
       offset={TOOLTIP_OFFSET_PX}
       maxWidth="none"
       closeButton={false}
@@ -83,40 +72,80 @@ export function ContextualTooltip({ layer, inspected, unit, summaryPeriod }: Con
         withBorder
         style={{ background: "var(--color-bg-white)", borderColor: "var(--color-border)" }}
       >
-        <Stack gap={4}>
-          <Text size="xs" tt="uppercase" c="var(--color-text-secondary)">
-            {t(`layers.${layer}.title`)}
-          </Text>
+        <Stack gap={8}>
           <Text size="xs" fw={700} lineClamp={2} c="var(--color-text-primary)">
-            {inspected.name}
+            {headingName}
           </Text>
-          <div className={classes.value}>
-            <Swatch layer={layer} cls={`${classify(value, CONTEXTUAL_LAYERS[layer])}`} />
-            <Text size="sm" c="var(--color-text-primary)">
-              {value == null
-                ? t("contextualLegend.noData")
-                : t.rich(`layers.${layer}.value`, {
-                    value: format.number(value, CONTEXTUAL_STYLE[layer].format),
-                    count: value,
-                    b: (chunks) => <strong>{chunks}</strong>,
-                  })}
-            </Text>
-          </div>
-          {value != null && (extraRows.length > 0 || ownPeriod) && <Divider color="var(--color-border)" />}
-          {extraRows.length > 0 && (
-            <div className={classes.extras}>
-              {extraRows.map((row, i) => (
-                <ExtraRow key={`${i}-${row.label}`} label={row.label} value={row.value} />
-              ))}
-            </div>
-          )}
-          {ownPeriod && (
-            <Text size="xs" c="var(--color-text-secondary)">
-              {t("contextualTooltip.period", { period: formatPeriod(ownPeriod) })}
-            </Text>
-          )}
+          {rows.map((layer, i) => {
+            const unit = inspection.units[layer];
+            if (!unit) return null;
+            return (
+              <Stack key={layer} gap={8}>
+                {i > 0 && <Divider color="var(--color-border)" />}
+                <ContextualTooltipRow layer={layer} unit={unit} headingName={headingName} />
+              </Stack>
+            );
+          })}
         </Stack>
       </Paper>
     </Popup>
+  );
+}
+
+export function ContextualTooltipRow({
+  layer,
+  unit: inspected,
+  headingName,
+}: {
+  layer: AreaFigureId;
+  unit: InspectedUnit;
+  headingName: string;
+}) {
+  const t = useTranslations("mapV2");
+  const format = useFormatter();
+  const formatPeriod = useFormatPeriod(layer);
+  const { unitsById, values } = useContextualData(layer);
+  const unit = unitsById.get(inspected.locationId);
+  const summaryPeriod = values?.period ?? null;
+  const value = unit?.value ?? null;
+  const extraRows = unit && value != null ? EXTRA_ROWS[layer](unit.extras, t, format) : [];
+  const ownPeriod = value != null && unit?.period && !samePeriod(unit.period, summaryPeriod) ? unit.period : null;
+
+  return (
+    <Stack gap={4}>
+      <Text size="xs" tt="uppercase" c="var(--color-text-secondary)">
+        {t(`layers.${layer}.title`)}
+      </Text>
+      {inspected.name !== headingName && (
+        <Text size="xs" fw={700} lineClamp={2} c="var(--color-text-primary)">
+          {inspected.name}
+        </Text>
+      )}
+      <div className={classes.value}>
+        <Swatch layer={layer} cls={`${classify(value, CONTEXTUAL_LAYERS[layer])}`} />
+        <Text size="sm" c="var(--color-text-primary)">
+          {value == null
+            ? t("contextualLegend.noData")
+            : t.rich(`layers.${layer}.value`, {
+                value: format.number(value, CONTEXTUAL_STYLE[layer].format),
+                count: value,
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
+        </Text>
+      </div>
+      {value != null && (extraRows.length > 0 || ownPeriod) && <Divider color="var(--color-border)" />}
+      {extraRows.length > 0 && (
+        <div className={classes.extras}>
+          {extraRows.map((row, i) => (
+            <ExtraRow key={`${i}-${row.label}`} label={row.label} value={row.value} />
+          ))}
+        </div>
+      )}
+      {ownPeriod && (
+        <Text size="xs" c="var(--color-text-secondary)">
+          {t("contextualTooltip.period", { period: formatPeriod(ownPeriod) })}
+        </Text>
+      )}
+    </Stack>
   );
 }

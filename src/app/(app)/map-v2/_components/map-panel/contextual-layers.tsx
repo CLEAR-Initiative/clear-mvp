@@ -8,7 +8,6 @@ import { useContextualLayer } from "~/containers/map/hooks/use-contextual-layer"
 import {
   CONTEXTUAL_LAYER_IDS,
   CONTEXTUAL_LAYERS,
-  isPointLayerId,
   type ContextualGroup,
   type ContextualLayerId,
 } from "~/lib/contextual-layers";
@@ -25,8 +24,8 @@ const GROUPS = GROUP_ORDER.filter((group): group is UsedGroup =>
 
 export function ContextualLayers() {
   const t = useTranslations("mapV2.panel.contextualLayers");
-  const { layer, pointLayers, setLayer, setPointLayer } = useContextualLayer();
-  const activeCount = (layer ? 1 : 0) + pointLayers.size;
+  const { active, setLayer } = useContextualLayer();
+  const activeCount = active.size;
   const [open, setOpen] = useState(() => activeCount > 0);
   const bodyId = useId();
 
@@ -63,11 +62,8 @@ export function ContextualLayers() {
               <ContextualRow
                 key={id}
                 id={id}
-                checked={isPointLayerId(id) ? pointLayers.has(id) : layer === id}
-                onChange={(checked) => {
-                  if (isPointLayerId(id)) setPointLayer(id, checked);
-                  else setLayer(checked ? id : null);
-                }}
+                checked={active.has(id)}
+                onChange={(checked) => setLayer(id, checked)}
               />
             ))}
           </div>

@@ -33,15 +33,22 @@
   box-shadow: var(--map-element-shadow);
 }
 
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.band + .band,
+.layer + .layer {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-dark);
+}
+
 .layer {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.layer + .layer {
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border-dark);
 }
 
 .header {
@@ -68,6 +75,17 @@
   height: 20px;
   border-radius: 2px;
   color: var(--color-text-primary);
+}
+
+.handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  color: var(--color-text-muted);
+  cursor: grab;
 }
 
 .icon:hover {
