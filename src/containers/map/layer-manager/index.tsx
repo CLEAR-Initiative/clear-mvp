@@ -14,13 +14,13 @@ import { AREAS_TOP_ID, BOUNDARIES_BOTTOM_ID, BOUNDARIES_TOP_ID, POINTS_TOP_ID, m
 
 type LayerManagerProps = {
   labelAnchorId: string | undefined;
-  roadsAnchorId: string | undefined;
+  areasAnchorId: string | undefined;
   onLoadingChange: (layerIds: LayerId[]) => void;
 };
 
 type LayerStatuses = Readonly<Partial<Record<ActiveLayer["id"], LayerStatus>>>;
 
-export function LayerManager({ labelAnchorId, roadsAnchorId, onLoadingChange }: LayerManagerProps) {
+export function LayerManager({ labelAnchorId, areasAnchorId, onLoadingChange }: LayerManagerProps) {
   const t = useTranslations("mapV2.errors.layerUnavailable");
   const [activeLayers] = useActiveLayers();
   const [statuses, setStatuses] = useState<LayerStatuses>({});
@@ -49,7 +49,7 @@ export function LayerManager({ labelAnchorId, roadsAnchorId, onLoadingChange }: 
     <>
       <Layer id={BOUNDARIES_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={labelAnchorId} />
       <Layer id={BOUNDARIES_BOTTOM_ID} type="background" layout={{ visibility: "none" }} beforeId={BOUNDARIES_TOP_ID} />
-      <Layer id={AREAS_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={roadsAnchorId ?? BOUNDARIES_BOTTOM_ID} />
+      <Layer id={AREAS_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={areasAnchorId ?? BOUNDARIES_BOTTOM_ID} />
       <Layer id={POINTS_TOP_ID} type="background" layout={{ visibility: "none" }} beforeId={labelAnchorId} />
       {activeLayers.map((layer, i) => (
         <Layer

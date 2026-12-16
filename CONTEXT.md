@@ -824,7 +824,7 @@ constraints); "POIs" or "amenities" as the product name.
 **Area figure**:
 A **Contextual layer** that colours each admin unit by one value for one period. Any number of
 **Area figures** can be on at once; the one higher in the legend covers the ones below it.
-Every **Area figure** is drawn under **Roads**, so the road network stays readable on top.
+Every **Area figure** is drawn under **Roads**, so the road network stays readable on top, and always above the basemap land and water, whatever order the style keeps its folders in.
 A hover or tap on a unit shows one tooltip with the unit's value in every shown **Area
 figure**, in legend order. A click on a unit never changes the
 place and never opens or closes a panel.
