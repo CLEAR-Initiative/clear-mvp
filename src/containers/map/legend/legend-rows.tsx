@@ -1,6 +1,14 @@
 "use client";
 
-import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
+import { useState } from "react";
+import {
+  DragDropContext,
+  Draggable,
+  Droppable,
+  type DragStart,
+  type DraggableProvided,
+  type DropResult,
+} from "@hello-pangea/dnd";
 import { UnstyledButton } from "@mantine/core";
 import { IconGripVertical, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
@@ -10,16 +18,39 @@ import { LAYERS, type LayerId } from "../layers/registry";
 import { LayerControls } from "./layer-controls";
 import classes from "./legend.module.css";
 
+type DragBounds = { minY: number; maxY: number };
+
+function measureDragBounds(draggableId: string): DragBounds | null {
+  const item = document.querySelector(`[data-rfd-draggable-id="${CSS.escape(draggableId)}"]`);
+  const scrollBox = item?.parentElement?.parentElement;
+  if (!item || !scrollBox) return null;
+  const itemRect = item.getBoundingClientRect();
+  const boxRect = scrollBox.getBoundingClientRect();
+  const minY = boxRect.top - itemRect.top;
+  return { minY, maxY: Math.max(minY, boxRect.bottom - itemRect.bottom) };
+}
+
+function keepInsideLegend(style: DraggableProvided["draggableProps"]["style"], bounds: DragBounds | null) {
+  const offset = style?.transform?.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/);
+  if (!bounds || !offset) return style;
+  const y = Math.min(Math.max(Number(offset[2]), bounds.minY), bounds.maxY);
+  return { ...style, transform: `translate(0px, ${y}px)` };
+}
+
 export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
   const t = useTranslations("mapV2");
   const [activeLayers, { setLayers, updateLayer }] = useActiveLayers();
+  const [dragBounds, setDragBounds] = useState<DragBounds | null>(null);
 
   const removeLayer = (id: LayerId) => {
     void setLayers((layers) => layers.filter((layer) => layer.id !== id));
     onRemoved();
   };
 
+  const onBeforeDragStart = ({ draggableId }: DragStart) => setDragBounds(measureDragBounds(draggableId));
+
   const onDragEnd = ({ source, destination }: DropResult) => {
+    setDragBounds(null);
     if (!destination || destination.droppableId !== source.droppableId) return;
     const band = source.droppableId as Band;
     void setLayers((current) => moveWithinBand(current, band, source.index, destination.index));
@@ -29,7 +60,7 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
     .filter(({ rows }) => rows.length > 0);
 
   return (
-    <DragDropContext onDragEnd={onDragEnd}>
+    <DragDropContext onBeforeDragStart={onBeforeDragStart} onDragEnd={onDragEnd}>
       {bands.map(({ band, rows }) => (
         <Droppable key={band} droppableId={band}>
           {(drop) => (
@@ -41,8 +72,17 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
                 const reorderable = rows.length > 1;
                 return (
                   <Draggable key={id} draggableId={id} index={index} isDragDisabled={!reorderable}>
-                    {(drag) => (
-                      <div ref={drag.innerRef} {...drag.draggableProps} className={classes.layer}>
+                    {(drag, snapshot) => (
+                      <div
+                        ref={drag.innerRef}
+                        {...drag.draggableProps}
+                        style={
+                          snapshot.isDragging && !snapshot.isDropAnimating
+                            ? keepInsideLegend(drag.draggableProps.style, dragBounds)
+                            : drag.draggableProps.style
+                        }
+                        className={classes.layer}
+                      >
                         <div className={classes.header}>
                           {reorderable && (
                             <div
