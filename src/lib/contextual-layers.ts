@@ -70,14 +70,14 @@ export const CONTEXTUAL_LAYERS = {
     kind: "point",
     group: "facilities",
     tileset: "nrc-syntrofi.yodhhe",
-    sourceLayer: "health_facilities_points",
+    sourceLayer: "health_facilities",
     colorToken: "--map-facility-health",
   },
   "education-facilities": {
     kind: "point",
     group: "facilities",
     tileset: "nrc-syntrofi.uws66j",
-    sourceLayer: "education_facilities_points",
+    sourceLayer: "education_facilities",
     colorToken: "--map-facility-education",
   },
 } as const satisfies Record<string, ContextualLayerDefinition>;
