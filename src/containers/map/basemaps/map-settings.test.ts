@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roadsFolderId, settingOf } from "./map-settings";
+import { findRoadsAnchorId, roadsFolderId, settingOf } from "./map-settings";
 
 const layer = (id: string, type: string, featureComponent?: string) => ({
   id,
@@ -113,5 +113,21 @@ describe("roadsFolderId", () => {
 
   it("finds nothing on a style without folders", () => {
     expect(roadsFolderId({})).toBeUndefined();
+  });
+});
+
+describe("findRoadsAnchorId", () => {
+  it("returns the lowest layer of the style's Roads folder", () => {
+    const inFolder = (id: string, type: string, group: string) => ({ id, type, metadata: { "mapbox:group": group } });
+    const style = {
+      metadata: { "mapbox:groups": { a1: { name: "Basemap" }, r1: { name: "Roads" } } },
+      layers: [inFolder("land", "background", "a1"), inFolder("road-minor-low", "line", "r1"), inFolder("road-primary", "line", "r1")],
+    };
+    expect(findRoadsAnchorId(style)).toBe("road-minor-low");
+  });
+
+  it("falls back to the lowest Mapbox road line on a style without a Roads folder", () => {
+    const style = { layers: [layer("water", "fill", "land-and-water"), layer("road-path", "line", "walking-cycling")] };
+    expect(findRoadsAnchorId(style)).toBe("road-path");
   });
 });

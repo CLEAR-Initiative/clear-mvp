@@ -199,7 +199,7 @@ describe("Legend", () => {
     expect(screen.getByRole("region", { name: "controls.legend", hidden: true })).toHaveAttribute("inert");
   });
 
-  it("shows a reorder handle only on rows of a non-point band with two or more rows", () => {
+  it("shows move arrows only on rows of a non-point band with two or more rows, disabled at the band ends", () => {
     render(
       <MantineProvider>
         <NuqsTestingAdapter
@@ -218,10 +218,13 @@ describe("Legend", () => {
       </MantineProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "controls.legend" }));
-    expect(screen.getAllByRole("button", { name: "controls.reorderLayer" })).toHaveLength(2);
+    const up = screen.getAllByRole("button", { name: "controls.moveLayerUp" });
+    const down = screen.getAllByRole("button", { name: "controls.moveLayerDown" });
+    expect(up.map((button) => (button as HTMLButtonElement).disabled)).toEqual([true, false]);
+    expect(down.map((button) => (button as HTMLButtonElement).disabled)).toEqual([false, true]);
   });
 
-  it("moves an Area figure up with the keyboard and writes the new order to ?layers", async () => {
+  it("moves a row up within its band, announces it and keeps focus in the row", async () => {
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     render(
       <MantineProvider>
@@ -240,38 +243,12 @@ describe("Legend", () => {
       </MantineProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "controls.legend" }));
-    const handle = screen.getAllByRole("button", { name: "controls.reorderLayer" })[1];
-    handle.focus();
-    fireEvent.keyDown(handle, { key: " ", code: "Space", keyCode: 32 });
-    fireEvent.keyDown(handle, { key: "ArrowUp", code: "ArrowUp", keyCode: 38 });
-    fireEvent.keyDown(handle, { key: " ", code: "Space", keyCode: 32 });
+    fireEvent.click(screen.getAllByRole("button", { name: "controls.moveLayerUp" })[1]);
+
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
     const layers = JSON.parse(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("layers") ?? "null");
     expect(layers.map((layer: { id: string }) => layer.id)).toEqual(["alerts", "displacement", "food-security"]);
-  });
-
-  it("cancels a keyboard drag on Escape and keeps the legend open", () => {
-    render(
-      <MantineProvider>
-        <NuqsTestingAdapter
-          searchParams={{
-            layers: JSON.stringify([
-              { id: "food-security", visibility: true, opacity: 1 },
-              { id: "displacement", visibility: true, opacity: 1 },
-            ]),
-          }}
-        >
-          <Legend />
-        </NuqsTestingAdapter>
-      </MantineProvider>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "controls.legend" }));
-    const sheet = screen.getByRole("region", { name: "controls.legend" });
-    const handle = screen.getAllByRole("button", { name: "controls.reorderLayer" })[1];
-    handle.focus();
-    fireEvent.keyDown(handle, { key: " ", code: "Space", keyCode: 32 });
-    fireEvent.keyDown(handle, { key: "ArrowUp", code: "ArrowUp", keyCode: 38 });
-    fireEvent.keyDown(handle, { key: "Escape", code: "Escape", keyCode: 27 });
-    expect(sheet).not.toHaveAttribute("inert");
+    expect(screen.getAllByRole("button", { name: "controls.moveLayerDown" })[0]).toHaveFocus();
+    expect(screen.getByText("controls.layerMoved")).toHaveAttribute("aria-live", "polite");
   });
 });

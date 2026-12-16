@@ -11,6 +11,7 @@ import { findLabelAnchorId } from "./label-anchor";
 import { findReliefAnchorId } from "./basemaps/relief-anchor";
 import { Topography } from "./basemaps/topography";
 import { MapSettingsLayers } from "./basemaps/map-settings-layers";
+import { findRoadsAnchorId } from "./basemaps/map-settings";
 import { AdminBoundaries } from "./boundaries/layer";
 import { MapControls } from "./controls";
 import { useBasemap } from "./hooks/use-basemap";
@@ -55,6 +56,7 @@ export default function MapV2({
   const [basemap] = useBasemap();
   const [labelAnchorId, setLabelAnchorId] = useState<string | undefined>();
   const [reliefAnchorId, setReliefAnchorId] = useState<string | undefined>();
+  const [roadsAnchorId, setRoadsAnchorId] = useState<string | undefined>();
   const [loaded, setLoaded] = useState(false);
   const [loadingLayerIds, onLoadingChange] = useLoadingLayerIds();
 
@@ -69,9 +71,10 @@ export default function MapV2({
     const map = mapRef.current;
     if (!map) return;
     const updateAnchors = () => {
-      const layers = map.getStyle()?.layers;
-      setLabelAnchorId(findLabelAnchorId(layers));
-      setReliefAnchorId(findReliefAnchorId(layers));
+      const style = map.getStyle();
+      setLabelAnchorId(findLabelAnchorId(style?.layers));
+      setReliefAnchorId(findReliefAnchorId(style?.layers));
+      setRoadsAnchorId(findRoadsAnchorId(style));
     };
     updateAnchors();
     map.on("style.load", updateAnchors);
@@ -125,7 +128,7 @@ export default function MapV2({
           {loaded && (
             <MapInteractionsProvider selection={selection} onSelect={onSelect}>
               <AreaInspectionProvider>
-                <LayerManager labelAnchorId={labelAnchorId} onLoadingChange={onLoadingChange} />
+                <LayerManager labelAnchorId={labelAnchorId} roadsAnchorId={roadsAnchorId} onLoadingChange={onLoadingChange} />
               </AreaInspectionProvider>
             </MapInteractionsProvider>
           )}
