@@ -4,6 +4,7 @@ import { FlatCompat } from "@eslint/eslintrc";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import reactHooks from "eslint-plugin-react-hooks";
 import noUselessEffect from "eslint-plugin-react-you-might-not-need-an-effect";
+import { noUngatedShellState } from "./eslint-rules/no-ungated-shell-state.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -82,6 +83,22 @@ const eslintConfig = [
       "react-you-might-not-need-an-effect": noUselessEffect,
     },
     rules: ratchetRules,
+  },
+  {
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    // The providers and hooks that define this state, and tests.
+    ignores: [
+      "src/providers/team-provider.tsx",
+      "src/providers/working-country-provider.tsx",
+      "src/hooks/use-active-team.ts",
+      "src/hooks/use-team-country.ts",
+      "src/components/feature-flags-provider.tsx",
+      "src/components/onboarding-guard.tsx",
+      "**/*.test.ts",
+      "**/*.test.tsx",
+    ],
+    plugins: { clear: { rules: { "no-ungated-shell-state": noUngatedShellState } } },
+    rules: { "clear/no-ungated-shell-state": "error" },
   },
   {
     // A paint value that reads feature-state must keep reading it, or Mapbox

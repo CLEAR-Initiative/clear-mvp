@@ -125,6 +125,18 @@ you make a decision that a future reader would otherwise reverse, add an ADR.
   `src/lib/report-handled-error.ts`, with a `feature` and `stage`. Sentry only sees errors that
   throw past us, so a handled error that isn't reported never reaches GlitchTip or Matrix.
 - Keep tRPC procedures thin. Business rules belong in clear-api; this app shapes data for the UI.
+- Gate shell-fetched state on `useHydrated` (React #418). The app shell fetches
+  `teams.myTeams`, `teams.myOrganisations` and `featureFlags.getAll` in the browser only, so the
+  server renders them as loading. If one lands before a page's Suspense boundary hydrates, a
+  component that branches on it renders markup the server never sent, and React throws #418.
+  The unsafe pattern: a component that calls `useTeam`, `useOptionalTeam`, `useActiveTeam`,
+  `useWorkingCountry`, `useTeamCountry`, `useScopedCountryOptions`, or the `myTeams` /
+  `myOrganisations` query, with no `useHydrated()` call. The safe pattern: call `useHydrated()`
+  in the same component and render the loading view until it is true. For flags, use
+  `useFeatureFlags` or `useFeatureEnabled`, which do this for you; never query
+  `featureFlags.getAll` directly. The ESLint rule `clear/no-ungated-shell-state` fails on the
+  unsafe pattern. A component that uses the state only in an effect, an event handler or a query
+  input also fails: check `hydrated` there too. Existing cases are in `eslint-suppressions.json`.
 - Lint bans React misuse and suppression comments in `src` (CLEAR ADR 0003): the React
   Compiler rules of `eslint-plugin-react-hooks` 7, `eslint-plugin-react-you-might-not-need-an-effect`,
   `setTimeout` / `setInterval` / `requestAnimationFrame`, `eslint-disable` comments, and

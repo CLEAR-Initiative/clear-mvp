@@ -5,6 +5,9 @@
     }
   },
   "src/app/(app)/admin/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "no-restricted-syntax": {
       "count": 2
     },
@@ -36,6 +39,9 @@
     }
   },
   "src/app/(app)/analysis/_components/analysis/analysis-detail.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "no-restricted-syntax": {
       "count": 1
     },
@@ -127,6 +133,11 @@
       "count": 1
     }
   },
+  "src/app/(app)/analysis/_components/situation/situation-tab.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
   "src/app/(app)/app-shell.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -183,6 +194,9 @@
     }
   },
   "src/app/(app)/dashboard/_components/create-alert-modal.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 2
+    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -196,6 +210,11 @@
     },
     "react-you-might-not-need-an-effect/no-event-handler": {
       "count": 4
+    }
+  },
+  "src/app/(app)/dashboard/_components/world-country-panel.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 2
     }
   },
   "src/app/(app)/detection/_components/create-alert-modal.tsx": {
@@ -291,6 +310,9 @@
     "@eslint-community/eslint-comments/no-use": {
       "count": 1
     },
+    "clear/no-ungated-shell-state": {
+      "count": 2
+    },
     "react-hooks/preserve-manual-memoization": {
       "count": 1
     },
@@ -369,6 +391,11 @@
       "count": 2
     }
   },
+  "src/app/(app)/event/[id]/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
   "src/app/(app)/inbox/_components/add-to-clear-modal.tsx": {
     "@eslint-community/eslint-comments/no-use": {
       "count": 2
@@ -435,6 +462,11 @@
   },
   "src/app/(app)/map-v2/_components/map-panel/crisis-layer.tsx": {
     "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/app/(app)/map-v2/_components/map-panel/event-detail-view.tsx": {
+    "clear/no-ungated-shell-state": {
       "count": 1
     }
   },
@@ -520,6 +552,11 @@
       "count": 2
     }
   },
+  "src/app/(app)/onboarding/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
   "src/app/(app)/profile/_components/NotificationPreferencesSection.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -532,6 +569,9 @@
     }
   },
   "src/app/(app)/profile/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/set-state-in-effect": {
       "count": 3
     },
@@ -598,6 +638,9 @@
     }
   },
   "src/app/welcome/profile/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/set-state-in-effect": {
       "count": 3
     },
@@ -612,11 +655,19 @@
     }
   },
   "src/app/welcome/settings/page.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/set-state-in-effect": {
       "count": 2
     },
     "react-you-might-not-need-an-effect/no-derived-state": {
       "count": 2
+    }
+  },
+  "src/components/agent/agent-context-row.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
     }
   },
   "src/components/agent/agent-drawer.test.tsx": {
@@ -638,6 +689,9 @@
     }
   },
   "src/components/agent/agent-provider.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "no-restricted-syntax": {
       "count": 1
     },
@@ -674,6 +728,9 @@
     }
   },
   "src/components/analytics/usage-tracker.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "no-restricted-syntax": {
       "count": 2
     },
@@ -682,6 +739,9 @@
     }
   },
   "src/components/create-signal-modal.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     },
@@ -692,12 +752,23 @@
       "count": 1
     }
   },
+  "src/components/crisis-detail/add-events-to-crisis-modal.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
   "src/components/crisis-detail/crisis-detail-content.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
   "src/components/crisis/create-crisis-modal.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     },
@@ -712,13 +783,24 @@
     }
   },
   "src/components/event-detail/event-detail-content.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-hooks/purity": {
       "count": 1
     }
   },
   "src/components/event-detail/event-detail-drawer.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    },
     "react-you-might-not-need-an-effect/no-event-handler": {
       "count": 5
+    }
+  },
+  "src/components/event-detail/request-enrichment-button.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
     }
   },
   "src/components/location-challenge/location-challenge-map.tsx": {
@@ -749,6 +831,11 @@
     },
     "react-you-might-not-need-an-effect/no-external-store-subscription": {
       "count": 3
+    }
+  },
+  "src/components/location-challenge/use-location-challenge-filing.ts": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
     }
   },
   "src/components/map/crisis-map.tsx": {
@@ -824,6 +911,16 @@
       "count": 2
     }
   },
+  "src/components/signal-detail/signal-detail-content.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
+  "src/containers/map/boundaries/layer.tsx": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
+    }
+  },
   "src/containers/map/controls/index.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 2
@@ -852,6 +949,11 @@
   "src/containers/map/hooks/use-map-offset.ts": {
     "react-you-might-not-need-an-effect/no-event-handler": {
       "count": 2
+    }
+  },
+  "src/containers/map/hooks/use-map-place.ts": {
+    "clear/no-ungated-shell-state": {
+      "count": 1
     }
   },
   "src/containers/map/hooks/use-show-after-delay.ts": {
@@ -887,6 +989,11 @@
   },
   "src/containers/map/layers/contextual/layer.tsx": {
     "react-you-might-not-need-an-effect/no-pass-data-to-parent": {
+      "count": 1
+    }
+  },
+  "src/containers/map/layers/contextual/use-contextual-data.ts": {
+    "clear/no-ungated-shell-state": {
       "count": 1
     }
   },
@@ -979,6 +1086,9 @@
   },
   "src/hooks/use-event-navigation.ts": {
     "@eslint-community/eslint-comments/no-use": {
+      "count": 2
+    },
+    "clear/no-ungated-shell-state": {
       "count": 2
     }
   },
