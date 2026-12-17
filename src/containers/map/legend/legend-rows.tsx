@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useActiveLayers } from "../hooks/use-active-layers";
 import { BAND_ORDER, bandOf, moveWithinBand, type Band } from "../layer-manager/order";
 import { LAYERS, type LayerId } from "../layers/registry";
+import { animateReorder } from "./animate-reorder";
 import { LayerControls } from "./layer-controls";
 import classes from "./legend.module.css";
 
@@ -25,10 +26,12 @@ export function LegendRows({ onRemoved }: { onRemoved: () => void }) {
 
   const moveLayer = (event: MouseEvent<HTMLButtonElement>, { band, layer, from, to, total }: Move) => {
     const pressed = event.currentTarget;
-    flushSync(() => {
-      void setLayers((current) => moveWithinBand(current, band, from, to));
-      setAnnouncement(t("controls.layerMoved", { layer, position: to + 1, total }));
-    });
+    animateReorder(pressed.closest(`.${classes.band}`), () =>
+      flushSync(() => {
+        void setLayers((current) => moveWithinBand(current, band, from, to));
+        setAnnouncement(t("controls.layerMoved", { layer, position: to + 1, total }));
+      }),
+    );
     const target = pressed.disabled ? pressed.parentElement?.querySelector<HTMLButtonElement>("button:enabled") : pressed;
     target?.focus();
   };
