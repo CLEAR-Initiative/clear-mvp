@@ -342,7 +342,9 @@ const NEEDS_LOCATION_FIELDS = `
   ancestors { id level population metadata { type data } }
 `;
 
-/** The scope's locations, with the metadata the needs table reads. */
+/** Scope (input) locations, with their metadata and ancestors — a place finer
+ * than a district reads its admin-2 ancestor (see `resolveDistrict`). Usually a
+ * handful of ids, so a sequential batch loop is fine. */
 async function fetchNeedsLocations(ids: string[], headers: Record<string, string>): Promise<RawNeedsLocation[]> {
   if (ids.length === 0) return [];
   const out: RawNeedsLocation[] = [];
@@ -364,14 +366,25 @@ async function fetchNeedsLocations(ids: string[], headers: Record<string, string
   return out;
 }
 
-/** Admin-2 ids only. Metadata is loaded afterwards, and only for districts inside the scope. */
-async function fetchAdmin2Index(headers: Record<string, string>): Promise<RawNeedsLocation[]> {
-  const data = await graphqlFetch<{ locations: RawNeedsLocation[] | null }>(
-    `query NeedsDistrictIndex { locations(level: 2) { id level population ancestorIds } }`,
-    undefined,
+/** The scope's admin-2 districts with their Needs metadata, in ONE batched
+ * clear-api query (`admin2Needs`). clear-api returns only the `ocha_3w` and
+ * `msna_severity_082025` rows, with the large MSNA `raw` survey payload stripped
+ * — the data the needs table never reads. This replaces a per-district fan-out
+ * that transferred tens of MB and overran the request timeout. The districts are
+ * level-2, so `resolveDistrict` reads each district's own metadata. */
+async function fetchAdmin2Needs(
+  parentIds: string[],
+  headers: Record<string, string>,
+): Promise<RawNeedsLocation[]> {
+  if (parentIds.length === 0) return [];
+  const data = await graphqlFetch<{ admin2Needs: Omit<RawNeedsLocation, "level">[] | null }>(
+    `query NeedsDistricts($within: [String!]!) {
+      admin2Needs(within: $within) { id population ancestorIds metadata { type data } }
+    }`,
+    { within: parentIds },
     headers,
   );
-  return data.locations ?? [];
+  return (data.admin2Needs ?? []).map((district) => ({ ...district, level: 2 }));
 }
 
 type FrameInput = {
@@ -858,11 +871,7 @@ export const analysisRouter = createTRPCRouter({
       const parents = scope.filter((loc) => loc.level < 2).map((loc) => loc.id);
       let level2: RawNeedsLocation[] = [];
       if (parents.length > 0) {
-        const index = await fetchAdmin2Index(headers);
-        const childIds = index
-          .filter((loc) => (loc.ancestorIds ?? []).some((id) => parents.includes(id)))
-          .map((loc) => loc.id);
-        level2 = await fetchNeedsLocations(childIds, headers);
+        level2 = await fetchAdmin2Needs(parents, headers);
       }
       return aggregateScopeNeeds(districtsInScope(scope, level2));
     }),

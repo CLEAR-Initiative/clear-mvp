@@ -361,38 +361,57 @@ describe("analysis router", () => {
     expect(result.sectors.find((sector) => sector.key === "health")?.pin).toBeNull();
   });
 
-  it("expands a country scope to admin-2 districts inside that country", async () => {
-    graphqlFetch.mockImplementation(async (query: string, vars?: Record<string, string>) => {
-      if (query.includes("NeedsDistrictIndex")) {
-        return {
-          locations: [
-            { id: "sheikan", level: 2, population: "10000", ancestorIds: ["sdn", "nk"] },
-            { id: "kabul", level: 2, population: "10000", ancestorIds: ["afg"] },
-          ],
-        };
+  it("expands a country scope to admin-2 districts in one `within` query, with metadata", async () => {
+    graphqlFetch.mockImplementation(async (query: string, vars?: Record<string, unknown>) => {
+      if (query.includes("NeedsDistricts")) {
+        // clear-api's admin2Needs scopes level-2 by `within` and returns each
+        // district's trimmed metadata in one query — the mock honours `within`
+        // so the test asserts server-side scoping, not a client-side filter.
+        const within = (vars?.within as string[] | undefined) ?? [];
+        const all = [
+          {
+            id: "sheikan",
+            population: "10000",
+            ancestorIds: ["sdn", "nk"],
+            metadata: [{ type: "msna_severity_082025", data: { sectors: { Health: { label: "Extreme", score: 70 } } } }],
+          },
+          { id: "kabul", population: "10000", ancestorIds: ["afg"], metadata: [] },
+        ];
+        return { admin2Needs: all.filter((loc) => loc.ancestorIds.some((a) => within.includes(a))) };
       }
       if (vars?.l0 === "sdn") {
         return { l0: { id: "sdn", level: 0, population: null, ancestorIds: [], metadata: [], ancestors: [] } };
       }
-      if (vars?.l0 === "sheikan") {
-        return {
-          l0: {
-            id: "sheikan",
-            level: 2,
-            population: "10000",
-            ancestorIds: ["sdn", "nk"],
-            metadata: [{ type: "msna_severity_082025", data: { sectors: { Health: { label: "Extreme", score: 70 } } } }],
-            ancestors: [],
-          },
-        };
+      return {};
+    });
+    const result = await caller().analysis.needs({ locationIds: ["sdn"] });
+    const districtCalls = graphqlFetch.mock.calls.filter(([query]) => (query as string).includes("NeedsDistricts"));
+    // one list query for the districts — no per-district location(id) fan-out.
+    expect(districtCalls).toHaveLength(1);
+    expect(districtCalls[0]?.[1]).toEqual({ within: ["sdn"] });
+    // kabul (Afghanistan) is excluded server-side; only Sudan's district contributes.
+    expect(result.sectors.find((sector) => sector.key === "health")).toMatchObject({ saf: "Extreme", pin: 7_000 });
+  });
+
+  it("loads a large country's districts in a single query, not per-district calls", async () => {
+    const districts = Array.from({ length: 200 }, (_, i) => ({
+      id: `d${i}`,
+      population: "1000",
+      ancestorIds: ["sdn"],
+      metadata: i === 0 ? [{ type: "msna_severity_082025", data: { sectors: { WASH: { label: "Severe", score: 40 } } } }] : [],
+    }));
+    graphqlFetch.mockImplementation(async (query: string, vars?: Record<string, unknown>) => {
+      if (query.includes("NeedsDistricts")) return { admin2Needs: districts };
+      if (vars?.l0 === "sdn") {
+        return { l0: { id: "sdn", level: 0, population: null, ancestorIds: [], metadata: [], ancestors: [] } };
       }
       return {};
     });
     const result = await caller().analysis.needs({ locationIds: ["sdn"] });
-    const queries = graphqlFetch.mock.calls.map((call) => call[0] as string);
-    expect(queries.some((query) => query.includes("NeedsDistrictIndex"))).toBe(true);
-    expect(queries.filter((query) => query.includes("ScopeNeedsLocations"))).toHaveLength(2);
-    expect(result.sectors.find((sector) => sector.key === "health")).toMatchObject({ saf: "Extreme", pin: 7_000 });
+    const districtCalls = graphqlFetch.mock.calls.filter(([query]) => (query as string).includes("NeedsDistricts"));
+    // 200 districts fetched in ONE admin2Needs query — the old code fanned out to one location(id) per district.
+    expect(districtCalls).toHaveLength(1);
+    expect(result.sectors.find((sector) => sector.key === "wash")).toMatchObject({ saf: "Severe" });
   });
 
   it("reads funding from the analysis window and not from the all-time tier", async () => {
