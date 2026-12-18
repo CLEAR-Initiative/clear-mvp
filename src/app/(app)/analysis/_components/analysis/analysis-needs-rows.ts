@@ -9,6 +9,8 @@ const SECTOR_ID = {
   health: "health",
   food: "food_security",
   education: "education",
+  nutrition: "nutrition",
+  logistics: "logistics",
 } as const;
 
 export type AnalysisNeedsKey = keyof typeof SECTOR_ID;
@@ -30,6 +32,8 @@ const FIXED_LABEL: Record<AnalysisNeedsKey, string> = {
   health: "Health",
   food: "Food Security",
   education: "Education",
+  nutrition: "Nutrition",
+  logistics: "Logistics",
 };
 
 /** Pipeline sector ids that share one stock key. `food` and `food_security` are the same figure. */

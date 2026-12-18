@@ -122,4 +122,16 @@ describe("analysis needs rows", () => {
     expect(rows.map((row) => row.key)).toEqual(["health"]);
     expect(rows[0]).toMatchObject({ sectorId: "health", severity: null, pin: null });
   });
+
+  it("shows Nutrition and Logistics from partner coverage alone, with no analysis entry", () => {
+    // 3W (ocha) presence puts them in coveredKeys; they are fixed rows, so they
+    // appear even when the analysis payload graded no such sector.
+    const rows = analysisNeedsRows([], undefined, ["nutrition", "logistics"]);
+    expect(rows.map((row) => row.key).sort()).toEqual(["logistics", "nutrition"]);
+    expect(rows.find((row) => row.key === "nutrition")).toMatchObject({
+      sectorId: "nutrition",
+      severity: null,
+      pin: null,
+    });
+  });
 });
