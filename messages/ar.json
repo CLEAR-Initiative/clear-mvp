@@ -2901,6 +2901,9 @@
       "source": "المصدر",
       "published": "تم النشر",
       "collected": "تم الجمع",
+      "started": "البدء",
+      "ended": "الانتهاء",
+      "weekOf": "أسبوع {date}",
       "affectedAreas": "المناطق المتضررة"
     },
     "nav": {

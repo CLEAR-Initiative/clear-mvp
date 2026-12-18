@@ -2901,6 +2901,9 @@
       "source": "Source",
       "published": "Publié",
       "collected": "Collecté",
+      "started": "Début",
+      "ended": "Fin",
+      "weekOf": "Semaine du {date}",
       "affectedAreas": "Zones affectées"
     },
     "nav": {

@@ -2906,6 +2906,9 @@
       "source": "Fuente",
       "published": "Publicada",
       "collected": "Recopilada",
+      "started": "Inicio",
+      "ended": "Fin",
+      "weekOf": "Semana del {date}",
       "affectedAreas": "Áreas afectadas"
     }
   },

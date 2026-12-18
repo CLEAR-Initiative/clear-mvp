@@ -37,6 +37,7 @@ import {
 import { mapSeverity, severityColor } from "~/lib/types/graphql";
 import type { GqlSignalDetail, GqlLocation } from "~/lib/types/graphql";
 import { resolveLocationName } from "~/lib/location";
+import { signalDateFormat, type DateAccuracy } from "~/lib/signal-dates";
 import { CommentsSection } from "~/components/comments-section";
 import { FeedbackSection } from "~/components/feedback-section";
 import {
@@ -181,6 +182,10 @@ export function SignalDetailContent({
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
+  const signalDateLabel = (value: string, accuracy: DateAccuracy | null | undefined) => {
+    const date = format.dateTime(new Date(value), signalDateFormat(accuracy));
+    return accuracy === "WEEK" ? t("details.weekOf", { date }) : date;
+  };
   const isMobile = useMediaQuery("(max-width: 48em)") === true;
   const [challengeOpen, setChallengeOpen] = useState(false);
   /** Only the active team's analysts (and platform admins) file. */
@@ -942,6 +947,22 @@ export function SignalDetailContent({
                       <Text size="xs" c="var(--color-text-muted)">{t("details.collected")}</Text>
                       <Text size="xs" fw={500} c="var(--color-text-primary)">{format.dateTime(new Date(signal.collectedAt), "dateTime")}</Text>
                     </Group>
+                    {signal.startDate && (
+                      <Group justify="space-between">
+                        <Text size="xs" c="var(--color-text-muted)">{t("details.started")}</Text>
+                        <Text size="xs" fw={500} c="var(--color-text-primary)">
+                          {signalDateLabel(signal.startDate, signal.startDateAccuracy)}
+                        </Text>
+                      </Group>
+                    )}
+                    {signal.endDate && (
+                      <Group justify="space-between">
+                        <Text size="xs" c="var(--color-text-muted)">{t("details.ended")}</Text>
+                        <Text size="xs" fw={500} c="var(--color-text-primary)">
+                          {signalDateLabel(signal.endDate, signal.endDateAccuracy)}
+                        </Text>
+                      </Group>
+                    )}
                     {locations.some((l) => resolveLocationName(l)) && (
                       <Box style={{ borderTop: "1px solid var(--color-border)" }} pt={8} mt={2}>
                         <Text size="xs" c="var(--color-text-muted)" mb={6}>{t("details.affectedAreas")}</Text>

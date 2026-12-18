@@ -1,5 +1,7 @@
 /* ─── GraphQL entity types matching the Apollo Server schema ─── */
 
+import type { DateAccuracy } from "~/lib/signal-dates";
+
 /* ─── GeoJSON ─── */
 
 export interface GeoJSONPoint {
@@ -69,6 +71,10 @@ export interface GqlSignal {
 
 /** Signal detail - richer events list returned by the `signal(id)` query */
 export interface GqlSignalDetail extends Omit<GqlSignal, "events"> {
+  startDate?: string | null;
+  startDateAccuracy?: DateAccuracy | null;
+  endDate?: string | null;
+  endDateAccuracy?: DateAccuracy | null;
   events: Array<{
     id: string;
     title: string | null;

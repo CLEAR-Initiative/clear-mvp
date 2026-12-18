@@ -87,6 +87,10 @@ const SIGNAL_GET_QUERY = `
       url
       publishedAt
       collectedAt
+      startDate
+      startDateAccuracy
+      endDate
+      endDateAccuracy
       media
       generalLocation { ${LOCATION_FIELDS} }
       originLocation { ${LOCATION_FIELDS} }
