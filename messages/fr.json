@@ -1156,7 +1156,9 @@
         "protection": "Protection",
         "health": "Santé",
         "food": "Sécurité alimentaire",
-        "education": "Éducation"
+        "education": "Éducation",
+        "nutrition": "Nutrition",
+        "logistics": "Logistique"
       },
       "levels": {
         "baseline": "Référence",

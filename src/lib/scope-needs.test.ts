@@ -117,6 +117,38 @@ describe("aggregateScopeNeeds", () => {
     });
     expect(aggregateScopeNeeds([row, row]).sectors.find((sector) => sector.key === "health")?.pin).toBe(5_000);
   });
+
+  it("surfaces Op. presence for Nutrition and Logistics (3W clusters), without MSNA severity", () => {
+    const result = aggregateScopeNeeds([
+      district({
+        id: "barbar",
+        population: 100_000,
+        // MSNA carries no Nutrition/Logistics key, so those stay "Not assessed".
+        msna: { WASH: { label: "Severe", score: 40 } },
+        ocha: {
+          as_of: "2026-10-31",
+          sectors: [
+            { code: "NUT", name: "Nutrition", org_count: 3, by_type: {}, organizations: [{ acronym: "UNICEF", name: "UNICEF", type: "United Nations" }] },
+            { code: "LOG", name: "Logistics", org_count: 2, by_type: {}, organizations: [{ acronym: "WFP", name: "WFP", type: "United Nations" }] },
+          ],
+        },
+      }),
+    ]);
+
+    const nutrition = result.sectors.find((sector) => sector.key === "nutrition")!;
+    expect(nutrition.ocha?.code).toBe("NUT");
+    expect(nutrition.saf).toBeNull();
+    expect(nutrition.hasMsna).toBe(false);
+
+    const logistics = result.sectors.find((sector) => sector.key === "logistics")!;
+    expect(logistics.ocha?.code).toBe("LOG");
+    expect(logistics.saf).toBeNull();
+
+    // Agriculture and Livelihoods have no 3W cluster or MSNA key → no row at all.
+    const keys = result.sectors.map((sector) => sector.key as string);
+    expect(keys).not.toContain("agriculture");
+    expect(keys).not.toContain("livelihoods");
+  });
 });
 
 describe("districtsInScope", () => {

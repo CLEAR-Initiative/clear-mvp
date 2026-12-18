@@ -78,7 +78,8 @@ describe("AnalysisNeeds", () => {
     );
 
     expect(screen.getByText("25.5M", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("Nutrition", { exact: true })).toBeInTheDocument();
+    // Nutrition is now a known needs sector, so its label comes from i18n, not the payload name.
+    expect(screen.getByText("crisisDetail.needs.sectors.nutrition", { exact: true })).toBeInTheDocument();
     expect(screen.getByText("common.severities.critical")).toBeInTheDocument();
     expect(screen.getByText("common.severities.high")).toBeInTheDocument();
     expect(screen.getAllByText("analysis.needs.notAssessed").length).toBeGreaterThan(0);
