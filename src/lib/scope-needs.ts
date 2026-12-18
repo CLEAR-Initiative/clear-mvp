@@ -13,6 +13,10 @@ export const NEEDS_SECTOR_DEFS = [
   { key: "health", label: "Health", ochaCodes: ["HLT", "HEA", "HEALTH"], msnaKey: "Health" },
   { key: "food", label: "Food Security", ochaCodes: ["FSL", "FSC", "FOOD", "FSLA"], msnaKey: "FSL" },
   { key: "education", label: "Education", ochaCodes: ["EDU"], msnaKey: "Education" },
+  // Nutrition and Logistics have OCHA 3W clusters (Op. presence) but no MSNA
+  // key, so `msnaKey` never matches and SAF severity stays "Not assessed".
+  { key: "nutrition", label: "Nutrition", ochaCodes: ["NUT"], msnaKey: "Nutrition" },
+  { key: "logistics", label: "Logistics", ochaCodes: ["LOG"], msnaKey: "Logistics" },
 ] as const;
 
 export type NeedsSectorKey = (typeof NEEDS_SECTOR_DEFS)[number]["key"];

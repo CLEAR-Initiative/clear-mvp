@@ -1156,7 +1156,9 @@
         "protection": "الحماية",
         "health": "الصحة",
         "food": "الأمن الغذائي",
-        "education": "التعليم"
+        "education": "التعليم",
+        "nutrition": "التغذية",
+        "logistics": "الخدمات اللوجستية"
       },
       "levels": {
         "baseline": "الخط الأساسي",

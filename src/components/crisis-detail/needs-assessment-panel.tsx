@@ -10,6 +10,8 @@ import {
   IconHeart,
   IconToolsKitchen2,
   IconBook,
+  IconApple,
+  IconTruck,
   IconChevronRight,
   IconChevronDown,
   IconInfoCircle,
@@ -84,7 +86,15 @@ type SectorIcon = React.ComponentType<{ size?: number; color?: string }>;
 
 // key doubles as the i18n key under crisisDetail.needs.sectors.*;
 // label stays English because it is also the lookup key into the pipeline `needs.sector` payload.
-export type NeedsSectorKey = "shelter" | "wash" | "protection" | "health" | "food" | "education";
+export type NeedsSectorKey =
+  | "shelter"
+  | "wash"
+  | "protection"
+  | "health"
+  | "food"
+  | "education"
+  | "nutrition"
+  | "logistics";
 type SectorKey = NeedsSectorKey;
 
 /** Resolved severity pill: the adapter owns the scale, the table only renders it. */
@@ -107,6 +117,8 @@ export const NEEDS_SECTORS: {
   { key: "health",     label: "Health",        icon: IconHeart,         ochaCodes: ["HLT", "HEA", "HEALTH"],       msnaKey: "Health"     },
   { key: "food",       label: "Food Security", icon: IconToolsKitchen2, ochaCodes: ["FSL", "FSC", "FOOD", "FSLA"], msnaKey: "FSL"        },
   { key: "education",  label: "Education",     icon: IconBook,          ochaCodes: ["EDU"],                        msnaKey: "Education"  },
+  { key: "nutrition",  label: "Nutrition",     icon: IconApple,         ochaCodes: ["NUT"],                        msnaKey: "Nutrition"  },
+  { key: "logistics",  label: "Logistics",     icon: IconTruck,         ochaCodes: ["LOG"],                        msnaKey: "Logistics"  },
 ];
 
 const SECTORS = NEEDS_SECTORS;

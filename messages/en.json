@@ -1156,7 +1156,9 @@
         "protection": "Protection",
         "health": "Health",
         "food": "Food Security",
-        "education": "Education"
+        "education": "Education",
+        "nutrition": "Nutrition",
+        "logistics": "Logistics"
       },
       "levels": {
         "baseline": "Baseline",
