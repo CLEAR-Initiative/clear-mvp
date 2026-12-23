@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef, Suspense } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Box, Tabs, Button, Group } from "@mantine/core";
 import { DetectionTabContentSkeleton } from "~/components/ui/detection-page-skeleton";
@@ -617,7 +618,7 @@ function DetectionPageContent() {
   const { eventTypes: _eventTypes, ...sourceScope } = sharedFilter;
   const sourceStatsQuery = api.alerts.entityStats.useQuery(
     { entity: "signal", groupBy: "type", ...sourceScope },
-    { enabled: locationsReady && activeTab !== "history", staleTime: 60_000, refetchOnWindowFocus: false, retry: false },
+    { enabled: locationsReady && activeTab !== "history", staleTime: 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData },
   );
   const sourceBuckets = sourceStatsQuery.data?.buckets;
 

@@ -382,9 +382,14 @@ export function MapFirstView(props: MapFirstViewProps) {
           .map((b): [string, number] => [b.key, b.count])
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       : loadedSourceFacet;
-    return feedTab === "signals" ? facet : facet.map(([name]): [string, undefined] => [name, undefined]);
-  }, [feedTab, sourceBuckets, loadedSourceFacet]);
-  allSourceNames.current = sourceFacet.map(([n]) => n);
+    const listed = new Set(facet.map(([name]) => name));
+    const unlisted = [...(filters.sources ?? [])].filter((name) => !listed.has(name));
+    return [
+      ...facet.map(([name, count]): [string, number | undefined] => [name, feedTab === "signals" ? count : undefined]),
+      ...unlisted.map((name): [string, undefined] => [name, undefined]),
+    ];
+  }, [feedTab, sourceBuckets, loadedSourceFacet, filters.sources]);
+  allSourceNames.current = feedTab === "signals" ? sourceFacet.map(([n]) => n) : [];
 
   // Tab counts in the header: the active feed's own total, limit:1 queries for the others.
   const tabCountOpts = { staleTime: 60_000, refetchOnWindowFocus: false, enabled: filters.locationsReady };

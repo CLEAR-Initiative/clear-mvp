@@ -130,6 +130,7 @@ export function useEventNavigation(
       severityMin: navContext.severityMin,
       severityMax: navContext.severityMax,
       eventTypes: navContext.eventTypes,
+      sourceNames: navContext.sourceNames,
       orderBy: navContext.orderBy,
       limit: API_PAGE_MAX,
       offset: 0,

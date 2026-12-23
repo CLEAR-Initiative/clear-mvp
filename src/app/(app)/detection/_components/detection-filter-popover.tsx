@@ -115,7 +115,7 @@ export function DetectionFilterPopover({
                         const next = new Set(base);
                         if (next.has(src)) next.delete(src);
                         else next.add(src);
-                        return next.size === sourceOptions.length ? null : next;
+                        return next.size === 0 || next.size === sourceOptions.length ? null : next;
                       })}
                     >
                       {src}
