@@ -110,23 +110,6 @@ export function LiveAlertsTab({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    const container = scrollContainerRef.current;
-    if (!sentinel || !container) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting && hasMore && !isFetchingMore) {
-          onLoadMore();
-        }
-      },
-      { root: container, threshold: 0.1 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, isFetchingMore, onLoadMore]);
-
   // Client-side filtering only - sort is server-side.
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -142,6 +125,24 @@ export function LiveAlertsTab({
       return true;
     });
   }, [alerts, search, activeSeverities, expandedTypeCodesProp]);
+
+  const hasRows = filtered.length > 0;
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const container = scrollContainerRef.current;
+    if (!hasRows || !sentinel || !container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && hasMore && !isFetchingMore) {
+          onLoadMore();
+        }
+      },
+      { root: container, threshold: 0.1 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasRows, hasMore, isFetchingMore, onLoadMore]);
 
   const countLabel = search || activeSeverities.size < 4 || expandedTypeCodesProp
     ? `${filtered.length} / ${format.number(totalCount)}`

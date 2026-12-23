@@ -129,23 +129,6 @@ export function EventsTab({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    const container = scrollContainerRef.current;
-    if (!sentinel || !container) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting && hasMore && !isFetchingMore) {
-          onLoadMore();
-        }
-      },
-      { root: container, threshold: 0.1 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, isFetchingMore, onLoadMore]);
-
   // Client-side filtering only (search + severity + type).
   // Sort is handled server-side - no .sort() here.
   const filtered = useMemo(() => {
@@ -162,6 +145,24 @@ export function EventsTab({
       return true;
     });
   }, [events, search, activeSeverities, expandedTypeCodesProp]);
+
+  const hasRows = filtered.length > 0;
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const container = scrollContainerRef.current;
+    if (!hasRows || !sentinel || !container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && hasMore && !isFetchingMore) {
+          onLoadMore();
+        }
+      },
+      { root: container, threshold: 0.1 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasRows, hasMore, isFetchingMore, onLoadMore]);
 
   const filteredIds = useMemo(() => filtered.map((e) => e.id), [filtered]);
 
