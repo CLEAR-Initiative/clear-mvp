@@ -831,6 +831,7 @@ function DetectionPageContent() {
             onTypeFiltersChange={setSelectedTypeFilters}
             hierarchy={hierarchy}
             sourceOptions={allSources}
+            sourceOptionsComplete={activeTab === "signals"}
             sources={activeSources}
             onSourcesChange={setActiveSources}
           />

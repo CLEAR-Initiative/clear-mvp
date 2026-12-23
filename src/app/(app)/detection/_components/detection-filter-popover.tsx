@@ -18,6 +18,7 @@ export interface DetectionFilterPopoverProps {
   hierarchy: HierarchyLevel1[];
   /** Source names to offer. The section is hidden while empty. */
   sourceOptions: string[];
+  sourceOptionsComplete?: boolean;
   /** Selected sources; null = all sources. */
   sources: Set<string> | null;
   onSourcesChange: Dispatch<SetStateAction<Set<string> | null>>;
@@ -34,6 +35,7 @@ export function DetectionFilterPopover({
   onTypeFiltersChange,
   hierarchy,
   sourceOptions,
+  sourceOptionsComplete = false,
   sources,
   onSourcesChange,
 }: DetectionFilterPopoverProps) {
@@ -115,7 +117,8 @@ export function DetectionFilterPopover({
                         const next = new Set(base);
                         if (next.has(src)) next.delete(src);
                         else next.add(src);
-                        return next.size === 0 || next.size === sourceOptions.length ? null : next;
+                        const allPicked = sourceOptionsComplete && next.size === sourceOptions.length;
+                        return next.size === 0 || allPicked ? null : next;
                       })}
                     >
                       {src}

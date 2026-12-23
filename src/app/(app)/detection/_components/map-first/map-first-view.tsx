@@ -589,11 +589,11 @@ export function MapFirstView(props: MapFirstViewProps) {
     }
     if (active.sev) out.push({ key: "sev", scope: { ...base, severityMin: undefined, severityMax: undefined } });
     if (active.types) out.push({ key: "types", scope: { ...base, eventTypes: undefined } });
-    if (active.sources) out.push({ key: "sources", scope: { ...base, sourceNames: undefined } });
+    if (active.sources && !search.trim()) out.push({ key: "sources", scope: { ...base, sourceNames: undefined } });
     return out;
     // Recomputed when the result set empties; the window doesn't need to track the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empty, base, active.region, active.sev, active.types, active.sources, dateIsDefault, countryScope]);
+  }, [empty, base, active.region, active.sev, active.types, active.sources, search, dateIsDefault, countryScope]);
   const recoveryCounts = useFacetCounts(feedTab, recoveryVariants, empty);
   const recovery = useMemo(() => {
     if (!empty) return null;
