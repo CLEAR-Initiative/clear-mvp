@@ -41,7 +41,7 @@ import { combineGeometries } from "~/lib/analysis-view";
 import detectionTabsStyles from "./detection-tabs.module.css";
 import { detectionFiltersForAgent, useAgentCurrentView } from "~/lib/agent-current-view";
 import { MapFirstView } from "./_components/map-first/map-first-view";
-import { DEFAULT_DATE } from "./_lib/detection-model";
+import { DEFAULT_DATE, mergeNames } from "./_lib/detection-model";
 
 const PAGE_SIZE = DETECTION_PAGE_SIZE;
 
@@ -623,13 +623,18 @@ function DetectionPageContent() {
   const sourceBuckets = sourceStatsQuery.data?.buckets;
 
   const allSources = useMemo(() => {
-    if (sourceBuckets) return [...new Set([...sourceBuckets.map((b) => b.key), ...(activeSources ?? [])])].sort();
-    const s = new Set<string>();
-    alertsItems.forEach((a) => a.event.signals.forEach((sig) => s.add(sig.source.name)));
-    eventsItems.forEach((e) => e.signals.forEach((sig) => s.add(sig.source.name)));
-    signalsItems.forEach((sig) => s.add(sig.source.name));
-    return [...s].sort();
-  }, [sourceBuckets, activeSources, alertsItems, eventsItems, signalsItems]);
+    const loadedSignals =
+      activeTab === "alerts"
+        ? alertsItems.flatMap((a) => a.event.signals)
+        : activeTab === "events"
+          ? eventsItems.flatMap((e) => e.signals)
+          : signalsItems;
+    return mergeNames(
+      (sourceBuckets ?? []).map((b) => b.key),
+      loadedSignals.map((sig) => sig.source.name),
+      activeSources ?? [],
+    ).sort();
+  }, [sourceBuckets, activeSources, activeTab, alertsItems, eventsItems, signalsItems]);
 
   const focusCountryPCode = resolveCountryConfig(selectedCountry)?.pCode;
   const focusCountryName =

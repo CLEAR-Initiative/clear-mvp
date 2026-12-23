@@ -30,12 +30,14 @@ import {
   isDimActive,
   itemForMapPin,
   matchesSearch,
+  mergeNames,
   normalizeTypeKeys,
   parseQuery,
   passesSeverity,
   pickSeverity,
   placeName,
   placeState,
+  severityRangeIsExact,
   signalToItem,
   sourceCounts,
   toggleInSet,
@@ -382,12 +384,9 @@ export function MapFirstView(props: MapFirstViewProps) {
           .map((b): [string, number] => [b.key, b.count])
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       : loadedSourceFacet;
-    const listed = new Set(facet.map(([name]) => name));
-    const unlisted = [...(filters.sources ?? [])].filter((name) => !listed.has(name));
-    return [
-      ...facet.map(([name, count]): [string, number | undefined] => [name, feedTab === "signals" ? count : undefined]),
-      ...unlisted.map((name): [string, undefined] => [name, undefined]),
-    ];
+    const counts = new Map(feedTab === "signals" ? facet : []);
+    const names = mergeNames(facet.map(([name]) => name), loadedSourceFacet.map(([name]) => name), filters.sources ?? []);
+    return names.map((name): [string, number | undefined] => [name, counts.get(name)]);
   }, [feedTab, sourceBuckets, loadedSourceFacet, filters.sources]);
   allSourceNames.current = feedTab === "signals" ? sourceFacet.map(([n]) => n) : [];
 
@@ -589,11 +588,11 @@ export function MapFirstView(props: MapFirstViewProps) {
     }
     if (active.sev) out.push({ key: "sev", scope: { ...base, severityMin: undefined, severityMax: undefined } });
     if (active.types) out.push({ key: "types", scope: { ...base, eventTypes: undefined } });
-    if (active.sources && !search.trim()) out.push({ key: "sources", scope: { ...base, sourceNames: undefined } });
+    if (active.sources && !search.trim() && severityRangeIsExact(filters.severities)) out.push({ key: "sources", scope: { ...base, sourceNames: undefined } });
     return out;
     // Recomputed when the result set empties; the window doesn't need to track the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empty, base, active.region, active.sev, active.types, active.sources, search, dateIsDefault, countryScope]);
+  }, [empty, base, active.region, active.sev, active.types, active.sources, search, filters.severities, dateIsDefault, countryScope]);
   const recoveryCounts = useFacetCounts(feedTab, recoveryVariants, empty);
   const recovery = useMemo(() => {
     if (!empty) return null;

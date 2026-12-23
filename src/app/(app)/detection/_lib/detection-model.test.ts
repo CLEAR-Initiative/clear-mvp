@@ -18,6 +18,7 @@ import {
   isStatePartial,
   itemForMapPin,
   matchesText,
+  mergeNames,
   normalizeText,
   normalizeTypeKeys,
   parseQuery,
@@ -26,6 +27,7 @@ import {
   pickSeverity,
   placeName,
   placeState,
+  severityRangeIsExact,
   stateFor,
   toggleInSet,
   toggleLocation,
@@ -129,6 +131,24 @@ describe("dimension state", () => {
     expect(toggleInSet(new Set(["A"]), "B", ["A", "B"])).toBeNull();
     expect(toggleInSet(null, "A", ["A", "B"])).toEqual(new Set(["A"]));
     expect(toggleInSet(new Set(["A"]), "A", ["A", "B"])).toBeNull();
+  });
+});
+
+describe("severityRangeIsExact", () => {
+  it("is false only when a level between two picked ones is left out", () => {
+    expect(severityRangeIsExact(new Set(["low", "critical"]))).toBe(false);
+    expect(severityRangeIsExact(new Set(["critical", "high", "low"]))).toBe(false);
+    expect(severityRangeIsExact(new Set(["high", "medium"]))).toBe(true);
+    expect(severityRangeIsExact(new Set(["low"]))).toBe(true);
+    expect(severityRangeIsExact(new Set(SEVERITIES))).toBe(true);
+    expect(severityRangeIsExact(new Set())).toBe(true);
+  });
+});
+
+describe("mergeNames", () => {
+  it("keeps the first list's order and adds each missing name once", () => {
+    expect(mergeNames(["Dataminr", "ACLED"], ["INSO", "ACLED"], new Set(["INSO", "IDMC"]))).toEqual(["Dataminr", "ACLED", "INSO", "IDMC"]);
+    expect(mergeNames([], [])).toEqual([]);
   });
 });
 
