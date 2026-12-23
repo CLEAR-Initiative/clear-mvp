@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef, Suspense } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Box, Tabs, Button, Group } from "@mantine/core";
 import { DetectionTabContentSkeleton } from "~/components/ui/detection-page-skeleton";
@@ -40,7 +41,7 @@ import { combineGeometries } from "~/lib/analysis-view";
 import detectionTabsStyles from "./detection-tabs.module.css";
 import { detectionFiltersForAgent, useAgentCurrentView } from "~/lib/agent-current-view";
 import { MapFirstView } from "./_components/map-first/map-first-view";
-import { DEFAULT_DATE } from "./_lib/detection-model";
+import { DEFAULT_DATE, mergeNames } from "./_lib/detection-model";
 
 const PAGE_SIZE = DETECTION_PAGE_SIZE;
 
@@ -382,6 +383,11 @@ function DetectionPageContent() {
     }
   }, [activeTab, signalsItems]);
 
+  const feedFilter = {
+    ...sharedFilter,
+    sourceNames: activeSources ? [...activeSources] : undefined,
+  };
+
   // ── Main feed queries ──────────────────────────────────────────────────────
   // staleTime: Infinity prevents re-fetching on tab switch.
   // _v (version) is part of the React Query cache key, so incrementing it on
@@ -389,11 +395,11 @@ function DetectionPageContent() {
   // via a data reference change. The router schema declares it optional and
   // strips it before forwarding to GraphQL - see alerts.ts.
   const eventsQuery = api.alerts.eventsPage.useQuery(
-    { ...sharedFilter, orderBy: EVENT_ORDER_MAP[eventsSort], limit: PAGE_SIZE, offset: eventsOffset, _v: eventsVersion },
+    { ...feedFilter, orderBy: EVENT_ORDER_MAP[eventsSort], limit: PAGE_SIZE, offset: eventsOffset, _v: eventsVersion },
     { enabled: locationsReady && activeTab === "events", staleTime: Infinity },
   );
   const alertsQuery = api.alerts.alertsPage.useQuery(
-    { ...sharedFilter, status: "published", orderBy: ALERT_ORDER_MAP[alertsSort], limit: PAGE_SIZE, offset: alertsOffset, _v: alertsVersion },
+    { ...feedFilter, status: "published", orderBy: ALERT_ORDER_MAP[alertsSort], limit: PAGE_SIZE, offset: alertsOffset, _v: alertsVersion },
     { enabled: locationsReady && activeTab === "alerts", staleTime: Infinity },
   );
   const signalsQuery = api.signals.signalsPage.useQuery(
@@ -464,7 +470,7 @@ function DetectionPageContent() {
     setEventsOffset(0);
     setEventsItems([]);
     setEventsVersion((v) => v + 1);
-  }, [filterKey]);
+  }, [filterKey, activeSources]);
 
   useEffect(() => {
     eventsAppending.current = false;
@@ -478,7 +484,7 @@ function DetectionPageContent() {
     setAlertsOffset(0);
     setAlertsItems([]);
     setAlertsVersion((v) => v + 1);
-  }, [filterKey]);
+  }, [filterKey, activeSources]);
 
   useEffect(() => {
     alertsAppending.current = false;
@@ -557,7 +563,7 @@ function DetectionPageContent() {
   // "100 new events" while a Critical-only filter would load 0.
   const eventsNewQuery = api.alerts.eventsPage.useQuery(
     {
-      ...sharedFilter,
+      ...feedFilter,
       from: snapshotTime,
       limit: 1,
       orderBy: "LAST_SIGNAL_DESC",
@@ -566,7 +572,7 @@ function DetectionPageContent() {
   );
   const alertsNewQuery = api.alerts.alertsPage.useQuery(
     {
-      ...sharedFilter,
+      ...feedFilter,
       status: "published",
       from: snapshotTime,
       limit: 1,
@@ -609,13 +615,26 @@ function DetectionPageContent() {
   const alertsInitialLoading = alertsQuery.isLoading && alertsOffset === 0;
   const signalsInitialLoading = signalsQuery.isLoading && signalsOffset === 0;
 
+  const { eventTypes: _eventTypes, ...sourceScope } = sharedFilter;
+  const sourceStatsQuery = api.alerts.entityStats.useQuery(
+    { entity: "signal", groupBy: "type", ...sourceScope },
+    { enabled: locationsReady && activeTab !== "history", staleTime: 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData },
+  );
+  const sourceBuckets = sourceStatsQuery.data?.buckets;
+
   const allSources = useMemo(() => {
-    const s = new Set<string>();
-    alertsItems.forEach((a) => a.event.signals.forEach((sig) => s.add(sig.source.name)));
-    eventsItems.forEach((e) => e.signals.forEach((sig) => s.add(sig.source.name)));
-    signalsItems.forEach((sig) => s.add(sig.source.name));
-    return [...s].sort();
-  }, [alertsItems, eventsItems, signalsItems]);
+    const loadedSignals =
+      activeTab === "alerts"
+        ? alertsItems.flatMap((a) => a.event.signals)
+        : activeTab === "events"
+          ? eventsItems.flatMap((e) => e.signals)
+          : signalsItems;
+    return mergeNames(
+      (sourceBuckets ?? []).map((b) => b.key),
+      loadedSignals.map((sig) => sig.source.name),
+      activeSources ?? [],
+    ).sort();
+  }, [sourceBuckets, activeSources, activeTab, alertsItems, eventsItems, signalsItems]);
 
   const focusCountryPCode = resolveCountryConfig(selectedCountry)?.pCode;
   const focusCountryName =
@@ -719,6 +738,7 @@ function DetectionPageContent() {
       <>
         <MapFirstView
           filters={filters}
+          sourceBuckets={sourceBuckets}
           title={t("header.title")}
           tab={indicatorTab}
           onTabChange={handleTabChange}
@@ -816,6 +836,7 @@ function DetectionPageContent() {
             onTypeFiltersChange={setSelectedTypeFilters}
             hierarchy={hierarchy}
             sourceOptions={allSources}
+            sourceOptionsComplete={activeTab === "signals"}
             sources={activeSources}
             onSourcesChange={setActiveSources}
           />
@@ -891,7 +912,6 @@ function DetectionPageContent() {
                 focusCountryGeometry={focusCountryGeometry}
                 activeSeverities={activeSeverities}
                 expandedTypeCodes={expandedTypeCodes}
-                activeSources={activeSources}
               />
             )}
 
@@ -922,7 +942,6 @@ function DetectionPageContent() {
                 focusCountryGeometry={focusCountryGeometry}
                 activeSeverities={activeSeverities}
                 expandedTypeCodes={expandedTypeCodes}
-                activeSources={activeSources}
               />
             )}
 

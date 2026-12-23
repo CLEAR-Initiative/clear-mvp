@@ -69,7 +69,6 @@ interface LiveAlertsTabProps {
   focusCountryGeometry?: unknown;
   activeSeverities?: Set<string>;
   expandedTypeCodes?: string[] | null;
-  activeSources?: Set<string> | null;
 }
 
 export function LiveAlertsTab({
@@ -98,7 +97,6 @@ export function LiveAlertsTab({
   focusCountryGeometry,
   activeSeverities: activeSeveritiesProp,
   expandedTypeCodes: expandedTypeCodesProp,
-  activeSources: activeSourcesProp,
 }: LiveAlertsTabProps) {
   const t = useTranslations("detection");
   const format = useFormatter();
@@ -108,15 +106,31 @@ export function LiveAlertsTab({
   const [showPopulation, setShowPopulation] = useState(false);
 
   const activeSeverities = activeSeveritiesProp ?? new Set(["critical", "high", "medium", "low"]);
-  const activeSources = activeSourcesProp ?? null;
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
+  // Client-side filtering only - sort is server-side.
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return alerts.filter((a) => {
+      const sev = mapSeverity(a.event.severity);
+      if (!activeSeverities.has(sev)) return false;
+      if (expandedTypeCodesProp && !a.event.types.some((t) => expandedTypeCodesProp.includes(t))) return false;
+      if (q) {
+        const title = (a.event.title ?? a.event.description ?? a.event.types[0] ?? "").toLowerCase();
+        const loc = (a.event.generalLocation?.name ?? a.event.originLocation?.name ?? "").toLowerCase();
+        if (!title.includes(q) && !loc.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [alerts, search, activeSeverities, expandedTypeCodesProp]);
+
+  const hasRows = filtered.length > 0;
   useEffect(() => {
     const sentinel = sentinelRef.current;
     const container = scrollContainerRef.current;
-    if (!sentinel || !container) return;
+    if (!hasRows || !sentinel || !container) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -128,26 +142,9 @@ export function LiveAlertsTab({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, isFetchingMore, onLoadMore]);
+  }, [hasRows, hasMore, isFetchingMore, onLoadMore]);
 
-  // Client-side filtering only - sort is server-side.
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return alerts.filter((a) => {
-      const sev = mapSeverity(a.event.severity);
-      if (!activeSeverities.has(sev)) return false;
-      if (expandedTypeCodesProp && !a.event.types.some((t) => expandedTypeCodesProp.includes(t))) return false;
-      if (activeSources !== null && !a.event.signals.some((s) => activeSources.has(s.source.name))) return false;
-      if (q) {
-        const title = (a.event.title ?? a.event.description ?? a.event.types[0] ?? "").toLowerCase();
-        const loc = (a.event.generalLocation?.name ?? a.event.originLocation?.name ?? "").toLowerCase();
-        if (!title.includes(q) && !loc.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [alerts, search, activeSeverities, expandedTypeCodesProp, activeSources]);
-
-  const countLabel = search || activeSeverities.size < 4 || activeSources !== null || expandedTypeCodesProp
+  const countLabel = search || activeSeverities.size < 4 || expandedTypeCodesProp
     ? `${filtered.length} / ${format.number(totalCount)}`
     : format.number(totalCount);
 

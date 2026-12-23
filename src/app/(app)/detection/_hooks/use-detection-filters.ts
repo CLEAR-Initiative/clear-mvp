@@ -431,7 +431,6 @@ export function useDetectionFilters({
   }, [activeSeverities]);
 
   // Changes when the scope the feeds query changes: resets their paging.
-  // Sources are left out: only the signal feeds filter on them.
   const filterKey = JSON.stringify([selectedLocationId, multiLocIds?.join(","), fromIso, toIso, activeTeamId, severityMin, severityMax, expandedTypeCodes?.join(",")]);
 
   // A new scope means a new frozen window, so the user sees results from the

@@ -20,7 +20,7 @@ export interface FeedColumnHandle {
 interface FeedColumnProps {
   hidden: boolean;
   items: FeedItem[];
-  /** Server total for the scope (before client-side search and source filters). */
+  /** Server total for the scope (before the client-side search and severity filters). */
   totalCount: number;
   narrowed: boolean;
   /** "event" | "alert" | "signal" for the count noun. */
@@ -84,10 +84,11 @@ export const FeedColumn = forwardRef<FeedColumnHandle, FeedColumnProps>(function
     },
   }));
 
+  const hasRows = items.length > 0;
   useEffect(() => {
     const sentinel = sentinelRef.current;
     const feed = feedRef.current;
-    if (!sentinel || !feed) return;
+    if (!hasRows || !sentinel || !feed) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting && hasMore && !isFetchingMore) onLoadMore();
@@ -97,7 +98,7 @@ export const FeedColumn = forwardRef<FeedColumnHandle, FeedColumnProps>(function
     observer.observe(sentinel);
     return () => observer.disconnect();
     // The feed remounts when `refreshKey` changes; watch its new sentinel.
-  }, [hasMore, isFetchingMore, onLoadMore, refreshKey]);
+  }, [hasRows, hasMore, isFetchingMore, onLoadMore, refreshKey]);
 
   const nounLabel = t(`noun.${noun}`, { count: narrowed ? totalCount : items.length });
   const countText = narrowed

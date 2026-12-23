@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Box, Button, Group, Popover, Text, Badge, ActionIcon, Divider } from "@mantine/core";
 import { IconFilter } from "@tabler/icons-react";
 import { DisasterTypePicker, type HierarchyLevel1 } from "~/components/disaster-type-picker";
+import { toggleInSet } from "../_lib/detection-model";
 
 const ALL_SEVERITIES = ["critical", "high", "medium", "low"] as const;
 
@@ -18,6 +19,7 @@ export interface DetectionFilterPopoverProps {
   hierarchy: HierarchyLevel1[];
   /** Source names to offer. The section is hidden while empty. */
   sourceOptions: string[];
+  sourceOptionsComplete?: boolean;
   /** Selected sources; null = all sources. */
   sources: Set<string> | null;
   onSourcesChange: Dispatch<SetStateAction<Set<string> | null>>;
@@ -34,6 +36,7 @@ export function DetectionFilterPopover({
   onTypeFiltersChange,
   hierarchy,
   sourceOptions,
+  sourceOptionsComplete = false,
   sources,
   onSourcesChange,
 }: DetectionFilterPopoverProps) {
@@ -110,13 +113,7 @@ export function DetectionFilterPopover({
                       variant={active ? "filled" : "light"}
                       color={active ? "dark" : "gray"}
                       style={{ cursor: "pointer", textTransform: "none" }}
-                      onClick={() => onSourcesChange((prev) => {
-                        const base = prev ?? new Set(sourceOptions);
-                        const next = new Set(base);
-                        if (next.has(src)) next.delete(src);
-                        else next.add(src);
-                        return next.size === sourceOptions.length ? null : next;
-                      })}
+                      onClick={() => onSourcesChange((prev) => toggleInSet(prev, src, sourceOptionsComplete ? sourceOptions : []))}
                     >
                       {src}
                     </Badge>

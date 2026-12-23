@@ -100,4 +100,12 @@ describe("detection list payloads", () => {
 
     expect(result.items[0]!.event.generalLocation?.geometry).toEqual(centroid);
   });
+
+  it.each(["eventsPage", "alertsPage"] as const)("%s sends the picked sources to clear-api", async (route) => {
+    graphqlFetch.mockResolvedValueOnce({ [route]: page([]) });
+
+    await caller().alerts[route]({ limit: 25, sourceNames: ["INSO"] });
+
+    expect(graphqlFetch.mock.calls[0]![1]).toEqual({ input: { limit: 25, sourceNames: ["INSO"] } });
+  });
 });

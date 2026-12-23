@@ -424,6 +424,11 @@ export function passesSeverity(severities: ReadonlySet<string>, severity: FeedIt
   return !filtered || severities.has(severity);
 }
 
+export function severityRangeIsExact(severities: ReadonlySet<string>): boolean {
+  const picked = SEVERITIES.flatMap((s, i) => (severities.has(s) ? [i] : []));
+  return picked.length === 0 || picked[picked.length - 1]! - picked[0]! + 1 === picked.length;
+}
+
 export function matchesSearch(item: FeedItem, q: string): boolean {
   const s = q.trim().toLowerCase();
   if (!s) return true;
@@ -463,6 +468,10 @@ export function sourceCounts(items: readonly FeedItem[], f: FilterState, hierarc
   const base = items.filter((it) => passes(it, f, hierarchy, "sources"));
   const counts = countBy(base, (it) => it.sources);
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export function mergeNames(...lists: Iterable<string>[]): string[] {
+  return [...new Set(lists.flatMap((list) => [...list]))];
 }
 
 /** Toggle one value in a checkbox set where "all" or "none" both mean no filter. */

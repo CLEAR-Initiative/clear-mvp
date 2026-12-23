@@ -78,7 +78,6 @@ interface EventsTabProps {
   focusCountryGeometry?: unknown;
   activeSeverities?: Set<string>;
   expandedTypeCodes?: string[] | null;
-  activeSources?: Set<string> | null;
 }
 
 export function EventsTab({
@@ -107,7 +106,6 @@ export function EventsTab({
   focusCountryGeometry,
   activeSeverities: activeSeveritiesProp,
   expandedTypeCodes: expandedTypeCodesProp,
-  activeSources: activeSourcesProp,
 }: EventsTabProps) {
   const t = useTranslations("detection");
   const format = useFormatter();
@@ -126,16 +124,33 @@ export function EventsTab({
   const [showPopulation, setShowPopulation] = useState(false);
 
   const activeSeverities = activeSeveritiesProp ?? new Set(["critical", "high", "medium", "low"]);
-  const activeSources = activeSourcesProp ?? null;
 
   // Lazy-load sentinel inside the scroll container
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
+  // Client-side filtering only (search + severity + type).
+  // Sort is handled server-side - no .sort() here.
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return events.filter((e) => {
+      const sev = mapSeverity(e.severity);
+      if (!activeSeverities.has(sev)) return false;
+      if (expandedTypeCodesProp && !e.types.some((t) => expandedTypeCodesProp.includes(t))) return false;
+      if (q) {
+        const title = (e.title ?? e.description ?? e.types[0] ?? "").toLowerCase();
+        const loc = (e.generalLocation?.name ?? e.originLocation?.name ?? "").toLowerCase();
+        if (!title.includes(q) && !loc.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [events, search, activeSeverities, expandedTypeCodesProp]);
+
+  const hasRows = filtered.length > 0;
   useEffect(() => {
     const sentinel = sentinelRef.current;
     const container = scrollContainerRef.current;
-    if (!sentinel || !container) return;
+    if (!hasRows || !sentinel || !container) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -147,25 +162,7 @@ export function EventsTab({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, isFetchingMore, onLoadMore]);
-
-  // Client-side filtering only (search + severity + type + source).
-  // Sort is handled server-side - no .sort() here.
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return events.filter((e) => {
-      const sev = mapSeverity(e.severity);
-      if (!activeSeverities.has(sev)) return false;
-      if (expandedTypeCodesProp && !e.types.some((t) => expandedTypeCodesProp.includes(t))) return false;
-      if (activeSources !== null && !e.signals.some((s) => activeSources.has(s.source.name))) return false;
-      if (q) {
-        const title = (e.title ?? e.description ?? e.types[0] ?? "").toLowerCase();
-        const loc = (e.generalLocation?.name ?? e.originLocation?.name ?? "").toLowerCase();
-        if (!title.includes(q) && !loc.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [events, search, activeSeverities, expandedTypeCodesProp, activeSources]);
+  }, [hasRows, hasMore, isFetchingMore, onLoadMore]);
 
   const filteredIds = useMemo(() => filtered.map((e) => e.id), [filtered]);
 
@@ -217,7 +214,7 @@ export function EventsTab({
     );
   }
 
-  const countLabel = search || activeSeverities.size < 4 || activeSources !== null || expandedTypeCodesProp
+  const countLabel = search || activeSeverities.size < 4 || expandedTypeCodesProp
     ? `${filtered.length} / ${format.number(totalCount)}`
     : format.number(totalCount);
 
