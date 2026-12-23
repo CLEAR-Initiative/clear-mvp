@@ -571,6 +571,7 @@ export const alertsRouter = createTRPCRouter({
         orderBy: z.enum(ALERT_ORDER).optional(),
         status: z.enum(["draft", "published", "archived"]).optional(),
         _v: z.number().int().optional(),
+        sourceNames: z.array(z.string()).optional(),
         ...commonFilter,
       }),
     )
@@ -594,6 +595,7 @@ export const alertsRouter = createTRPCRouter({
         offset: z.number().int().min(0).optional(),
         orderBy: z.enum(EVENT_ORDER).optional(),
         _v: z.number().int().optional(),
+        sourceNames: z.array(z.string()).optional(),
         ...commonFilter,
       }),
     )

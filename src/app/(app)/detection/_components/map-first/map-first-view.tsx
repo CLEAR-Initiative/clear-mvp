@@ -99,6 +99,7 @@ export interface FeedState<T> {
 
 interface MapFirstViewProps {
   filters: DetectionFilters;
+  sourceBuckets?: readonly { key: string; count: number }[];
   title: string;
   tab: string | null;
   onTabChange: (tab: string) => void;
@@ -156,7 +157,7 @@ const DAY_MS = 86_400_000;
 /** Desktop /detection: compact header, feed column and full-height map. */
 export function MapFirstView(props: MapFirstViewProps) {
   const {
-    filters, title, tab, onTabChange, alerts, events, signals, history, updatedAt, onCreateSignal,
+    filters, sourceBuckets, title, tab, onTabChange, alerts, events, signals, history, updatedAt, onCreateSignal,
     focusCountryPCode, focusCountryName, focusCountryGeometry, center, zoom, markers, fitBoundsGeometry,
     adminBoundaries, adminBoundaryLevel, scopeCountryIsos, mapboxAdmin1Isos, boundaryLevel, onBoundaryLevelChange,
     countryLocationId,
@@ -338,15 +339,14 @@ export function MapFirstView(props: MapFirstViewProps) {
     return events.items.map((e) => eventToItem(e, states, untitled));
   }, [feedTab, alerts.items, events.items, signals.items, states, untitled]);
 
-  // Region, date and type are server filters; severity (exact levels), sources and search apply here.
+  // Region, date, type and sources are server filters; severity (exact levels) and search apply here.
   const clientPass = useCallback(
-    (it: FeedItem, except: "sources" | "search" | null = null) => {
+    (it: FeedItem, except: "search" | null = null) => {
       if (!passesSeverity(filters.severities, it.severity)) return false;
-      if (except !== "sources" && feedTab !== "signals" && filters.sources && filters.sources.size > 0 && !it.sources.some((s) => filters.sources!.has(s))) return false;
       if (except !== "search" && !matchesSearch(it, search)) return false;
       return true;
     },
-    [filters.severities, filters.sources, feedTab, search],
+    [filters.severities, search],
   );
   const items = useMemo(() => allItems.filter((it) => clientPass(it)), [allItems, clientPass]);
   // Pins follow the list: only items that pass every filter get one.
@@ -355,7 +355,7 @@ export function MapFirstView(props: MapFirstViewProps) {
     const entityIds = new Set(items.map((item) => item.eventId ?? item.id));
     return tabMarkers.filter((marker) => marker.eventId != null && entityIds.has(marker.eventId));
   }, [tabMarkers, items]);
-  const narrowed = search.trim() !== "" || (feedTab !== "signals" && !!filters.sources) || (active.sev && filters.severities.size > 1);
+  const narrowed = search.trim() !== "" || (active.sev && filters.severities.size > 1);
 
   const loadedSourceFacet = useMemo(() => sourceCounts(allItems, { ...filterState, locIds: [], typeFilters: [] }, hierarchy), [allItems, filterState, hierarchy]);
 
@@ -370,38 +370,31 @@ export function MapFirstView(props: MapFirstViewProps) {
       severityMin: filters.severityMin,
       severityMax: filters.severityMax,
       eventTypes: filters.expandedTypeCodes ?? undefined,
-      sourceNames: feedTab === "signals" && filters.sources ? [...filters.sources] : undefined,
+      sourceNames: feedTab !== "history" && filters.sources ? [...filters.sources] : undefined,
     }),
     [filters.teamId, filters.selectedLocationId, filters.multiLocIds, filters.fromIso, filters.effectiveTo, filters.severityMin, filters.severityMax, filters.expandedTypeCodes, filters.sources, feedTab],
   );
   const countryScope = countryLocationId ?? undefined;
 
-  // Signals filter on source server-side, so their source options come from the
-  // server too: the loaded rows are one page and miss the less frequent sources.
-  const { eventTypes: _fe, sourceNames: _fs, ...sourceScope } = base;
-  const sourceStatsQ = api.alerts.entityStats.useQuery(
-    { entity: "signal", groupBy: "type", ...sourceScope },
-    { enabled: filters.locationsReady && feedTab === "signals", staleTime: 60_000, refetchOnWindowFocus: false, retry: false },
-  );
   const sourceFacet = useMemo(() => {
-    const buckets = feedTab === "signals" ? sourceStatsQ.data?.buckets : undefined;
-    if (!buckets) return loadedSourceFacet;
-    return buckets
-      .map((b): [string, number] => [b.key, b.count])
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [feedTab, sourceStatsQ.data, loadedSourceFacet]);
+    const facet = sourceBuckets
+      ? sourceBuckets
+          .map((b): [string, number] => [b.key, b.count])
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      : loadedSourceFacet;
+    return feedTab === "signals" ? facet : facet.map(([name]): [string, undefined] => [name, undefined]);
+  }, [feedTab, sourceBuckets, loadedSourceFacet]);
   allSourceNames.current = sourceFacet.map(([n]) => n);
 
   // Tab counts in the header: the active feed's own total, limit:1 queries for the others.
   const tabCountOpts = { staleTime: 60_000, refetchOnWindowFocus: false, enabled: filters.locationsReady };
-  const { sourceNames: _sn, ...pageScope } = base;
-  const alertsCountQ = api.alerts.alertsPage.useQuery({ ...pageScope, status: "published", limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "alerts" });
-  const eventsCountQ = api.alerts.eventsPage.useQuery({ ...pageScope, limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "events" });
+  const alertsCountQ = api.alerts.alertsPage.useQuery({ ...base, status: "published", limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "alerts" });
+  const eventsCountQ = api.alerts.eventsPage.useQuery({ ...base, limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "events" });
   const { eventTypes: _et, ...signalScope } = base;
   const signalsCountQ = api.signals.signalsPage.useQuery({ ...signalScope, limit: 1 }, { ...tabCountOpts, enabled: tabCountOpts.enabled && feedTab !== "signals" });
   // A tab switch swaps a count's source, and the new source loads for a moment.
   // The last count for the same scope fills that gap, so the tabs do not jump.
-  const pageScopeKey = JSON.stringify(pageScope);
+  const pageScopeKey = JSON.stringify(base);
   const tabCounts = {
     alerts: settleTabCount(tabCountMemory.current, "alerts", pageScopeKey,
       feedTab === "alerts" ? alerts.scopeTotal : (alertsCountQ.data?.totalCount ?? null)),
@@ -591,10 +584,11 @@ export function MapFirstView(props: MapFirstViewProps) {
     }
     if (active.sev) out.push({ key: "sev", scope: { ...base, severityMin: undefined, severityMax: undefined } });
     if (active.types) out.push({ key: "types", scope: { ...base, eventTypes: undefined } });
+    if (active.sources) out.push({ key: "sources", scope: { ...base, sourceNames: undefined } });
     return out;
     // Recomputed when the result set empties; the window doesn't need to track the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empty, base, active.region, active.sev, active.types, dateIsDefault, countryScope]);
+  }, [empty, base, active.region, active.sev, active.types, active.sources, dateIsDefault, countryScope]);
   const recoveryCounts = useFacetCounts(feedTab, recoveryVariants, empty);
   const recovery = useMemo(() => {
     if (!empty) return null;
@@ -605,11 +599,10 @@ export function MapFirstView(props: MapFirstViewProps) {
       const label = v.key === "date" ? dateLabel : summary(v.key as Dim);
       options.push({ key: v.key, label, count: n });
     }
-    if (active.sources) options.push({ key: "sources", label: summary("sources"), count: allItems.filter((it) => clientPass(it, "sources")).length });
     if (search.trim()) options.push({ key: "search", label: t("empty.search", { query: search.trim() }), count: allItems.filter((it) => clientPass(it, "search")).length });
     const best = options.filter((o) => o.count > 0).sort((a, b) => b.count - a.count)[0];
     return best ?? null;
-  }, [empty, recoveryVariants, recoveryCounts, active.sources, search, allItems, clientPass, summary, dateLabel, t]);
+  }, [empty, recoveryVariants, recoveryCounts, search, allItems, clientPass, summary, dateLabel, t]);
   const onRecover = useCallback(() => {
     if (!recovery) return;
     if (recovery.key === "search") setQuery("");

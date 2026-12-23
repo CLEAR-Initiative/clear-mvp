@@ -20,7 +20,7 @@ export interface FeedColumnHandle {
 interface FeedColumnProps {
   hidden: boolean;
   items: FeedItem[];
-  /** Server total for the scope (before client-side search and source filters). */
+  /** Server total for the scope (before the client-side search and severity filters). */
   totalCount: number;
   narrowed: boolean;
   /** "event" | "alert" | "signal" for the count noun. */

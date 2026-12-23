@@ -82,8 +82,7 @@ interface QueryBarProps {
   typeFilters: readonly string[];
   severities: ReadonlySet<string>;
   sources: ReadonlySet<string> | null;
-  /** Sources and their counts, most first: the scope's for signals, the loaded rows' for events and alerts. */
-  sourceFacet: readonly (readonly [string, number])[];
+  sourceFacet: readonly (readonly [string, number | undefined])[];
   dateKey: DateKey | null;
   sortChoices: readonly SortChoice[];
   sortKey: string;
@@ -132,7 +131,6 @@ interface ValueRow {
   /** A server count: its key and the scope it runs with. */
   countKey?: string;
   scope?: CountScope;
-  /** A count known here (sources come from the loaded rows). */
   count?: number;
 }
 

@@ -33,22 +33,15 @@ export const SEV_RANGE: Record<string, { severityMin: number; severityMax: numbe
 /**
  * `totalCount` for each variant, from `limit: 1` page queries on the tab's
  * feed (batched into one request by the tRPC link). A key is missing while
- * its query loads. Signals have no event types; events and alerts have no
- * server-side source filter.
+ * its query loads. Signals have no event types.
  */
 export function useFacetCounts(tab: FeedTab, variants: CountVariant[], enabled: boolean): Map<string, number> {
   const opts = (on: boolean) => ({ enabled: enabled && on, staleTime: 60_000, refetchOnWindowFocus: false });
   const events = api.useQueries((t) =>
-    variants.map((v) => {
-      const { sourceNames: _s, ...scope } = v.scope;
-      return t.alerts.eventsPage({ ...scope, limit: 1 }, opts(tab === "events"));
-    }),
+    variants.map((v) => t.alerts.eventsPage({ ...v.scope, limit: 1 }, opts(tab === "events"))),
   );
   const alerts = api.useQueries((t) =>
-    variants.map((v) => {
-      const { sourceNames: _s, ...scope } = v.scope;
-      return t.alerts.alertsPage({ ...scope, status: "published", limit: 1 }, opts(tab === "alerts"));
-    }),
+    variants.map((v) => t.alerts.alertsPage({ ...v.scope, status: "published", limit: 1 }, opts(tab === "alerts"))),
   );
   const signals = api.useQueries((t) =>
     variants.map((v) => {
