@@ -207,6 +207,25 @@ export function sameLocations(a: readonly string[], b: readonly string[]): boole
   return b.every((id) => set.has(id));
 }
 
+interface FrameParts {
+  locationIds: readonly string[];
+  eventTypes: readonly string[];
+  needSectors: readonly string[];
+}
+
+/**
+ * Same frame identity: same locations, event types and need sectors (each a
+ * set, order-independent). Two analyses over the same areas but different event
+ * types or need sectors are distinct frames, not duplicates.
+ */
+export function sameFrame(a: FrameParts, b: FrameParts): boolean {
+  return (
+    sameLocations(a.locationIds, b.locationIds) &&
+    sameLocations(a.eventTypes, b.eventTypes) &&
+    sameLocations(a.needSectors, b.needSectors)
+  );
+}
+
 type Ring = [number, number][];
 
 function inRing([x, y]: [number, number], ring: Ring): boolean {

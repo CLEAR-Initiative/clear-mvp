@@ -3618,7 +3618,16 @@
       "removeArea": "Remove {name}",
       "wholeState": "{name} (whole state)",
       "manualFallback": "This analysis could not be set to update on request, so it updates weekly for now. You can change the frequency in the list.",
-      "existing": "Your team already has this analysis, so it was opened instead."
+      "existing": "Your team already has this analysis, so it was opened instead.",
+      "eventTypes": "Event types",
+      "eventTypesHint": "Optional. Narrow the analysis to these hazards. All types when empty.",
+      "eventTypesAll": "All event types",
+      "needSectors": "Need sectors",
+      "needSectorsHint": "Optional. Narrow the analysis to these humanitarian sectors. All sectors when empty.",
+      "needSectorsAll": "All sectors",
+      "name": "Title",
+      "nameHint": "Optional. A name for this analysis. Defaults to the area names.",
+      "namePlaceholder": "Name this analysis"
     },
     "report": {
       "button": "Create report",

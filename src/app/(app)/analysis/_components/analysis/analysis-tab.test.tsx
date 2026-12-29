@@ -796,7 +796,14 @@ describe("Analysis page", () => {
 
     fireEvent.click(screen.getByText("analysis.cadence.daily"));
     fireEvent.click(screen.getByTestId("analysis-create-submit"));
-    expect(createMutate).toHaveBeenCalledWith({ teamId: "team-1", locationIds: ["sheikan"], cadence: "daily" });
+    expect(createMutate).toHaveBeenCalledWith({
+      teamId: "team-1",
+      locationIds: ["sheikan"],
+      cadence: "daily",
+      eventTypes: [],
+      needSectors: [],
+      title: undefined,
+    });
     await createOpts.onSuccess?.({ id: "auto-9", firstVersionRequested: true, existing: false, cadence: "daily" }, {});
     expect(showNotification).not.toHaveBeenCalled();
   });

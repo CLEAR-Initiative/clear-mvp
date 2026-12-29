@@ -207,3 +207,30 @@ export function getHazardName(code: string, fallback?: string): string {
 export function allDisasterTypeCodes(): string[] {
   return Object.keys(DISASTER_META);
 }
+
+export interface EventTypeOption {
+  /** Stable key for the category (its classKey, else the GLIDE code). */
+  value: string;
+  label: string;
+  /** GLIDE codes the category covers; the vocabulary a frame stores. */
+  codes: string[];
+}
+
+/**
+ * Top-level event-type categories a user can scope an analysis to, deduped the
+ * way the pills are (every conflict code collapses to one "Conflict"). Hidden
+ * types are left out. A category's `codes` are the GLIDE codes behind it: an
+ * analysis frame and clear-api's event filter both work in GLIDE codes, so a
+ * chosen category expands to its codes.
+ */
+export function analysisEventTypeOptions(): EventTypeOption[] {
+  const byKey = new Map<string, EventTypeOption>();
+  for (const [code, meta] of Object.entries(DISASTER_META)) {
+    if (meta.hidden) continue;
+    const key = meta.classKey ?? code;
+    const existing = byKey.get(key);
+    if (existing) existing.codes.push(code);
+    else byKey.set(key, { value: key, label: meta.label || code.toUpperCase(), codes: [code] });
+  }
+  return [...byKey.values()].sort((a, b) => a.label.localeCompare(b.label));
+}

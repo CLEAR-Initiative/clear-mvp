@@ -3618,7 +3618,16 @@
       "removeArea": "Retirer {name}",
       "wholeState": "{name} (tout l'État)",
       "manualFallback": "Cette analyse n'a pas pu être configurée en mise à jour sur demande ; elle est donc mise à jour chaque semaine pour l'instant. Vous pouvez modifier la fréquence dans la liste.",
-      "existing": "Votre équipe a déjà cette analyse, elle a donc été ouverte."
+      "existing": "Votre équipe a déjà cette analyse, elle a donc été ouverte.",
+      "eventTypes": "Types d'événement",
+      "eventTypesHint": "Facultatif. Limite l'analyse à ces aléas. Tous les types si vide.",
+      "eventTypesAll": "Tous les types d'événement",
+      "needSectors": "Secteurs de besoin",
+      "needSectorsHint": "Facultatif. Limite l'analyse à ces secteurs humanitaires. Tous les secteurs si vide.",
+      "needSectorsAll": "Tous les secteurs",
+      "name": "Titre",
+      "nameHint": "Facultatif. Un nom pour cette analyse. Par défaut, les noms des zones.",
+      "namePlaceholder": "Nommez cette analyse"
     },
     "report": {
       "button": "Créer un rapport",

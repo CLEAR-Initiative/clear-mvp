@@ -32,6 +32,7 @@ function stubSession(role: string) {
 
 const auto = (id: string, locationIds: string[], extra: Record<string, unknown> = {}) => ({
   id,
+  title: null,
   locationIds,
   eventTypes: [],
   needSectors: [],
@@ -669,6 +670,54 @@ describe("analysis router", () => {
     const result = await caller().analysis.create({ teamId: "t1", locationIds: ["sheikan", "umrawaba"], cadence: "daily" });
     expect(graphqlFetch).toHaveBeenCalledTimes(2);
     expect(result).toEqual({ id: "auto-1", firstVersionRequested: false, existing: true, cadence: "manual" });
+  });
+
+  it("passes chosen event types, need sectors and title to clear-api", async () => {
+    graphqlFetch
+      .mockResolvedValueOnce(myTeams)
+      .mockResolvedValueOnce({ analysisAutomations: [] })
+      .mockResolvedValueOnce({
+        createAnalysisAutomation: {
+          id: "auto-9",
+          locationIds: ["sheikan"],
+          eventTypes: ["fl", "dr"],
+          needSectors: ["health"],
+          windowStart: "2026-07-01T00:00:00.000Z",
+        },
+      })
+      .mockResolvedValueOnce({ requestAnalysis: { id: "req-1", status: "PENDING" } });
+    await caller().analysis.create({
+      teamId: "t1",
+      locationIds: ["sheikan"],
+      cadence: "weekly",
+      eventTypes: ["fl", "dr"],
+      needSectors: ["health"],
+      title: "Kordofan floods",
+    });
+    const createInput = (graphqlFetch.mock.calls[2]![1] as { input: Record<string, unknown> }).input;
+    expect(createInput).toMatchObject({
+      eventTypes: ["fl", "dr"],
+      needSectors: ["health"],
+      title: "Kordofan floods",
+    });
+  });
+
+  it("treats the same areas with different event types as a new analysis", async () => {
+    graphqlFetch
+      .mockResolvedValueOnce(myTeams)
+      .mockResolvedValueOnce({ analysisAutomations: [auto("auto-1", ["sheikan"], { eventTypes: ["fl"] })] })
+      .mockResolvedValueOnce({
+        createAnalysisAutomation: { id: "auto-9", locationIds: ["sheikan"], eventTypes: ["dr"], needSectors: [], windowStart: "2026-07-01T00:00:00.000Z" },
+      })
+      .mockResolvedValueOnce({ requestAnalysis: { id: "req-1", status: "PENDING" } });
+    const result = await caller().analysis.create({
+      teamId: "t1",
+      locationIds: ["sheikan"],
+      cadence: "weekly",
+      eventTypes: ["dr"],
+    });
+    expect(result).toMatchObject({ id: "auto-9", existing: false });
+    expect(graphqlFetch.mock.calls[2]![0]).toContain("createAnalysisAutomation");
   });
 
   it("rejects creating an analysis for a team the caller is not in", async () => {
