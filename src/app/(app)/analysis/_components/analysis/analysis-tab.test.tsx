@@ -804,8 +804,43 @@ describe("Analysis page", () => {
       needSectors: [],
       title: undefined,
     });
-    await createOpts.onSuccess?.({ id: "auto-9", firstVersionRequested: true, existing: false, cadence: "daily" }, {});
+    await createOpts.onSuccess?.(
+      { id: "auto-9", firstVersionRequested: true, existing: false, cadence: "daily" },
+      { teamId: "team-1", locationIds: ["sheikan"], cadence: "daily", eventTypes: [], needSectors: [], title: undefined },
+    );
     expect(showNotification).not.toHaveBeenCalled();
+  });
+
+  it("sends the chosen event types, need sectors and title from the form", async () => {
+    await openCreate();
+    modalMapClick();
+
+    fireEvent.click(screen.getByPlaceholderText("analysis.create.eventTypesAll"));
+    fireEvent.click(await screen.findByText("Conflict", option));
+
+    fireEvent.click(screen.getByPlaceholderText("analysis.create.needSectorsAll"));
+    fireEvent.click(await screen.findByText("analysis.kpis.sectors.protection", option));
+
+    fireEvent.change(screen.getByTestId("analysis-create-title"), { target: { value: "Kordofan conflict" } });
+
+    fireEvent.click(screen.getByTestId("analysis-create-submit"));
+
+    expect(createMutate).toHaveBeenCalledTimes(1);
+    const arg = createMutate.mock.calls[0]![0] as {
+      locationIds: string[];
+      eventTypes: string[];
+      needSectors: string[];
+      title?: string;
+    };
+    expect(arg).toMatchObject({
+      teamId: "team-1",
+      locationIds: ["sheikan"],
+      needSectors: ["protection"],
+      title: "Kordofan conflict",
+    });
+    // A chosen category expands to its GLIDE codes.
+    expect(arg.eventTypes).toEqual(expect.arrayContaining(["ba", "va"]));
+    expect(arg.eventTypes.length).toBeGreaterThan(1);
   });
 
   it("tells the user when the team already had the analysis and opens that one", async () => {

@@ -189,7 +189,9 @@ export function NewAnalysisModal({
       // switch-off failed): the server leaves it weekly, so say so.
       if (input.cadence === "manual" && res.cadence === "weekly")
         notifications.show({ color: "yellow", message: t("manualFallback") });
-      const locationIds = selected.length > 0 ? selected : input.locationIds;
+      // Build the optimistic row from the submitted input, not the live form:
+      // the form may change while creation runs, and onCreated opens this frame.
+      const locationIds = input.locationIds ?? [];
       if (locationIds.length === 0) {
         reset();
         onClose();
@@ -197,10 +199,10 @@ export function NewAnalysisModal({
       }
       const pending: CreatedAnalysis = {
         id: res.id,
-        name: displayName || locationIds.join(", "),
+        name: input.title || name || locationIds.join(", "),
         locationIds,
-        eventTypes,
-        needSectors,
+        eventTypes: input.eventTypes ?? [],
+        needSectors: input.needSectors ?? [],
         countryId,
         // Same UTC midnight the server stores. The list refetch replaces this
         // with the automation row if the two clocks disagree.
