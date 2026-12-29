@@ -26,7 +26,7 @@ import {
   ANALYSIS_CADENCES,
   MAX_CREATED_LOCATIONS,
   createdWindowStart,
-  sameLocations,
+  sameFrame,
   type AnalysisCadence,
 } from "~/lib/analysis-view";
 import { isPlatformAdmin } from "~/lib/roles";
@@ -149,6 +149,7 @@ async function fetchEventMeta(
 
 const AUTOMATION_FIELDS = `
   id
+  title
   locationIds
   eventTypes
   needSectors
@@ -689,6 +690,9 @@ export const analysisRouter = createTRPCRouter({
         teamId: z.string().min(1),
         locationIds: z.array(z.string().min(1)).min(1).max(MAX_CREATED_LOCATIONS),
         cadence: z.enum(ANALYSIS_CADENCES),
+        eventTypes: z.array(z.string().min(1)).default([]),
+        needSectors: z.array(z.string().min(1)).default([]),
+        title: z.string().trim().max(120).optional(),
       }),
     )
     .mutation(
@@ -698,7 +702,14 @@ export const analysisRouter = createTRPCRouter({
       }): Promise<{ id: string; firstVersionRequested: boolean; existing: boolean; cadence: AnalysisCadence }> => {
         const headers = cookieHeaders(ctx);
         const automations = await requireTeamAutomations(ctx, input.teamId, headers);
-        const same = automations.find((a) => sameLocations(a.locationIds, input.locationIds));
+        // Event types and need sectors are part of the frame's identity: the same
+        // areas with different types or sectors is a different analysis.
+        const same = automations.find((a) =>
+          sameFrame(
+            { locationIds: a.locationIds, eventTypes: a.eventTypes, needSectors: a.needSectors },
+            { locationIds: input.locationIds, eventTypes: input.eventTypes, needSectors: input.needSectors },
+          ),
+        );
         if (same) {
           return { id: same.id, firstVersionRequested: false, existing: true, cadence: cadenceOf(same) };
         }
@@ -709,6 +720,9 @@ export const analysisRouter = createTRPCRouter({
             input: {
               teamId: input.teamId,
               locationIds: input.locationIds,
+              eventTypes: input.eventTypes,
+              needSectors: input.needSectors,
+              ...(input.title ? { title: input.title } : {}),
               // clear-api has no "manual" cadence; the automation is disabled below.
               cadence: input.cadence === "manual" ? "weekly" : input.cadence,
               windowStart: createdWindowStart(),

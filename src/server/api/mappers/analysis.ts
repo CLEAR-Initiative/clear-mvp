@@ -313,6 +313,7 @@ export function toAnalysisEvent(e: GqlAnalysisEvent): AnalysisEvent {
 /** The GraphQL `AnalysisAutomation` row. */
 export interface GqlAutomation {
   id: string;
+  title: string | null;
   locationIds: string[];
   eventTypes: string[];
   needSectors: string[];
@@ -367,8 +368,9 @@ function countryOf(loc: GqlLabelLocation): string | null {
 }
 
 /**
- * A team automation as a created analysis, named from its locations. Without
- * the locations (lookup failed) it falls back to raw ids and a null country.
+ * A team automation as a created analysis, named from its title when one was
+ * set, else from its locations. Without the locations (lookup failed) it falls
+ * back to raw ids and a null country.
  */
 export function toCreatedAnalysis(
   a: GqlAutomation,
@@ -378,7 +380,7 @@ export function toCreatedAnalysis(
   const locs = a.locationIds.map((id) => locations.get(id)).filter((l): l is GqlLabelLocation => !!l);
   return {
     id: a.id,
-    name: scopeLabel(locs) || a.locationIds.join(", "),
+    name: a.title?.trim() || scopeLabel(locs) || a.locationIds.join(", "),
     locationIds: a.locationIds,
     eventTypes: a.eventTypes,
     needSectors: a.needSectors,

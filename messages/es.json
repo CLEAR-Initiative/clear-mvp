@@ -3618,7 +3618,16 @@
       "removeArea": "Quitar {name}",
       "wholeState": "{name} (todo el estado)",
       "manualFallback": "No se pudo configurar este análisis para actualizarse a petición, así que por ahora se actualiza semanalmente. Puede cambiar la frecuencia en la lista.",
-      "existing": "Su equipo ya tiene este análisis, así que se ha abierto."
+      "existing": "Su equipo ya tiene este análisis, así que se ha abierto.",
+      "eventTypes": "Tipos de evento",
+      "eventTypesHint": "Opcional. Limita el análisis a estas amenazas. Todos los tipos si se deja vacío.",
+      "eventTypesAll": "Todos los tipos de evento",
+      "needSectors": "Sectores de necesidad",
+      "needSectorsHint": "Opcional. Limita el análisis a estos sectores humanitarios. Todos los sectores si se deja vacío.",
+      "needSectorsAll": "Todos los sectores",
+      "name": "Título",
+      "nameHint": "Opcional. Un nombre para este análisis. Por defecto, los nombres de las zonas.",
+      "namePlaceholder": "Nombra este análisis"
     },
     "report": {
       "button": "Crear informe",

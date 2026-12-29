@@ -11,6 +11,7 @@ import {
   isStale,
   kpiValues,
   pickCountry,
+  sameFrame,
   sameLocations,
   scopeLabel,
   timelineLayout,
@@ -217,6 +218,14 @@ describe("created analysis helpers", () => {
     expect(combineGeometries([null])).toBeNull();
     expect(sameLocations(["a", "b"], ["b", "a"])).toBe(true);
     expect(sameLocations(["a"], ["a", "b"])).toBe(false);
+  });
+
+  it("treats a frame as the same only when locations, event types and need sectors all match", () => {
+    const base = { locationIds: ["a", "b"], eventTypes: ["fl"], needSectors: ["health"] };
+    expect(sameFrame(base, { locationIds: ["b", "a"], eventTypes: ["fl"], needSectors: ["health"] })).toBe(true);
+    expect(sameFrame(base, { locationIds: ["a", "b"], eventTypes: ["dr"], needSectors: ["health"] })).toBe(false);
+    expect(sameFrame(base, { locationIds: ["a", "b"], eventTypes: ["fl"], needSectors: [] })).toBe(false);
+    expect(sameFrame(base, { locationIds: ["a"], eventTypes: ["fl"], needSectors: ["health"] })).toBe(false);
   });
 });
 

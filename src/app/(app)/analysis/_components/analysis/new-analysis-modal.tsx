@@ -10,6 +10,7 @@ import {
   Combobox,
   Group,
   Modal,
+  MultiSelect,
   Pill,
   SegmentedControl,
   Stack,
@@ -20,16 +21,17 @@ import {
 import { notifications } from "@mantine/notifications";
 import { IconSearch } from "@tabler/icons-react";
 import { api } from "~/trpc/react";
-import type { CreatedAnalysis } from "~/server/api/mappers/analysis";
+import { PIN_SECTORS, type CreatedAnalysis } from "~/server/api/mappers/analysis";
 import type { MapRegion } from "~/components/map/crisis-map";
 import { resolveCountryConfig } from "~/lib/constants/country-config";
+import { analysisEventTypeOptions } from "~/lib/disaster-types";
 import {
   ANALYSIS_CADENCES,
   MAX_CREATED_LOCATIONS,
   addArea,
   containsPoint,
   createdWindowStart,
-  sameLocations,
+  sameFrame,
   scopeLabel,
   type AnalysisCadence,
   type PickableArea,
@@ -77,12 +79,24 @@ export function NewAnalysisModal({
 }) {
   const t = useTranslations("analysis.create");
   const tc = useTranslations("analysis.cadence");
+  const ts = useTranslations("analysis.kpis.sectors");
   const format = useFormatter();
   const utils = api.useUtils();
   const [selected, setSelected] = useState<string[]>([]);
+  const [eventTypeKeys, setEventTypeKeys] = useState<string[]>([]);
+  const [needSectors, setNeedSectors] = useState<string[]>([]);
+  const [title, setTitle] = useState("");
   const [cadence, setCadence] = useState<AnalysisCadence>("weekly");
   const [query, setQuery] = useState("");
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
+
+  const eventTypeOptions = useMemo(() => analysisEventTypeOptions(), []);
+  const sectorData = useMemo(() => PIN_SECTORS.map((s) => ({ value: s, label: ts(s) })), [ts]);
+  // A chosen category covers several GLIDE codes; the frame stores the codes.
+  const eventTypes = useMemo(
+    () => eventTypeOptions.filter((o) => eventTypeKeys.includes(o.value)).flatMap((o) => o.codes),
+    [eventTypeOptions, eventTypeKeys],
+  );
 
   const opts = { enabled: opened, staleTime: Infinity, refetchOnWindowFocus: false } as const;
   const statesQuery = api.locations.getAdminBoundaries.useQuery({ level: 1, countryId }, opts);
@@ -155,7 +169,9 @@ export function NewAnalysisModal({
       ],
     })),
   );
-  const duplicate = existing.find((c) => sameLocations(c.locationIds, selected));
+  const trimmedTitle = title.trim();
+  const displayName = trimmedTitle || name;
+  const duplicate = existing.find((c) => sameFrame(c, { locationIds: selected, eventTypes, needSectors }));
 
   const create = api.analysis.create.useMutation({
     onSuccess: async (res, input) => {
@@ -173,7 +189,9 @@ export function NewAnalysisModal({
       // switch-off failed): the server leaves it weekly, so say so.
       if (input.cadence === "manual" && res.cadence === "weekly")
         notifications.show({ color: "yellow", message: t("manualFallback") });
-      const locationIds = selected.length > 0 ? selected : input.locationIds;
+      // Build the optimistic row from the submitted input, not the live form:
+      // the form may change while creation runs, and onCreated opens this frame.
+      const locationIds = input.locationIds ?? [];
       if (locationIds.length === 0) {
         reset();
         onClose();
@@ -181,10 +199,10 @@ export function NewAnalysisModal({
       }
       const pending: CreatedAnalysis = {
         id: res.id,
-        name: name || locationIds.join(", "),
+        name: input.title || name || locationIds.join(", "),
         locationIds,
-        eventTypes: [],
-        needSectors: [],
+        eventTypes: input.eventTypes ?? [],
+        needSectors: input.needSectors ?? [],
         countryId,
         // Same UTC midnight the server stores. The list refetch replaces this
         // with the automation row if the two clocks disagree.
@@ -202,6 +220,9 @@ export function NewAnalysisModal({
 
   function reset() {
     setSelected([]);
+    setEventTypeKeys([]);
+    setNeedSectors([]);
+    setTitle("");
     setCadence("weekly");
     setQuery("");
     create.reset();
@@ -339,6 +360,40 @@ export function NewAnalysisModal({
           />
         </Box>
 
+        <MultiSelect
+          label={t("eventTypes")}
+          description={t("eventTypesHint")}
+          placeholder={eventTypeKeys.length === 0 ? t("eventTypesAll") : undefined}
+          data={eventTypeOptions.map((o) => ({ value: o.value, label: o.label }))}
+          value={eventTypeKeys}
+          onChange={setEventTypeKeys}
+          searchable
+          clearable
+          data-testid="analysis-create-event-types"
+        />
+
+        <MultiSelect
+          label={t("needSectors")}
+          description={t("needSectorsHint")}
+          placeholder={needSectors.length === 0 ? t("needSectorsAll") : undefined}
+          data={sectorData}
+          value={needSectors}
+          onChange={setNeedSectors}
+          searchable
+          clearable
+          data-testid="analysis-create-need-sectors"
+        />
+
+        <TextInput
+          label={t("name")}
+          description={t("nameHint")}
+          placeholder={name || t("namePlaceholder")}
+          value={title}
+          onChange={(e) => setTitle(e.currentTarget.value)}
+          maxLength={120}
+          data-testid="analysis-create-title"
+        />
+
         {duplicate ? (
           <Alert color="yellow" data-testid="analysis-create-duplicate">
             <Group justify="space-between" wrap="nowrap">
@@ -359,7 +414,7 @@ export function NewAnalysisModal({
           picked.length > 0 && (
             <Box p={14} style={{ background: "var(--color-bg-muted)" }} data-testid="analysis-create-summary">
               <Text fw={700} style={{ fontSize: 14 }}>
-                {name}
+                {displayName}
               </Text>
               <Text c="var(--color-text-secondary)" mt={4} style={{ fontSize: 13 }}>
                 {t("summary", { since, cadence: tc(cadence).toLowerCase() })}
@@ -393,7 +448,14 @@ export function NewAnalysisModal({
             loading={create.isPending}
             onClick={() => {
               if (!teamId) return;
-              create.mutate({ teamId, locationIds: selected, cadence });
+              create.mutate({
+                teamId,
+                locationIds: selected,
+                cadence,
+                eventTypes,
+                needSectors,
+                title: trimmedTitle || undefined,
+              });
             }}
             data-testid="analysis-create-submit"
           >
